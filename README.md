@@ -139,7 +139,8 @@ Tesseract만 쓸 수 있다.
 ### 5a. 표와 쪽 그림 다듬기
 
 - 표: 글자층 쪽은 PDF의 선(테두리·얇은 막대·음영)으로, 그림 쪽은 그림의 가로·세로 선으로 격자를 찾아 병합 칸까지
-  나눈다. 그림 표의 칸은 칸마다 잘라 한 장에 쌓아 다시 읽고(설정 `tables.reread`: `suspect` 기본, `all`, `none`),
+  나눈다. 그림에서 찾은 격자는 2행 이상만 표로 본다(설정 `tables.raster_min_rows`, 기본 2; 1행 격자는 글자 획·밑줄이
+  우연히 만난 것이 대부분). 그림 표의 칸은 칸마다 잘라 한 장에 쌓아 다시 읽고(설정 `tables.reread`: `suspect` 기본, `all`, `none`),
   칸 숫자는 두 번째 판독과 대조한다(관문 `cells`). 표 안의 OCR 글은 칸 단위 구간으로 바뀐다.
 - 쪽 그림(설정 `preprocess`): 기울기 보정(`deskew`, ±8° 안, 0.15° 미만은 그대로), 원본 그림이 200dpi 미만이면 300dpi로
   3차 보간으로 확대(`lowres_dpi`, `target_dpi`, `interpolation`=cubic·lanczos·linear, `sharpen`=0). 결과 좌표는 원래 쪽 좌표로 되돌려 적는다.

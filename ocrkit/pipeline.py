@@ -175,6 +175,17 @@ def _is_margin(ln: dict, frame, ratio: float) -> bool:
     return x0 >= frame[1] or x1 <= frame[0]
 
 
+def _in_tab_column(ln: dict, frame, tab_cols: list) -> bool:
+    """A piece outside the body column that lies in the same column as the page's upright margin tabs (a
+    stray letter of a tab, too short to look upright by itself) belongs to the tabs."""
+    if not frame or not tab_cols:
+        return False
+    x0, _, x1, _ = ln["bbox"]
+    if not (x0 >= frame[1] or x1 <= frame[0]):
+        return False
+    return any(min(x1, b[2]) - max(x0, b[0]) > 0.5 * (x1 - x0) for b in tab_cols)
+
+
 _MEANINGFUL = re.compile(r"[가-힣0-9A-Za-z]")
 
 
@@ -246,6 +257,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         ocr_spans, gate_words, noise, margin = [], [], [], 0
         frame = body_frame(layer_lines, ocr_lines)
         ratio = float(g.get("margin_vertical_ratio", 1.5) or 0)
+        tab_cols = [ln["bbox"] for ln in kept if _is_margin(ln, frame, ratio)]
         for ln in kept:
             span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
                     "conf": ln["conf"], "size": round(ln["bbox"][3] - ln["bbox"][1], 1), "words": ln["words"]}
@@ -254,7 +266,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
                 continue
             if _is_running(ln, bands or {}):
                 span["running"] = True
-            elif _is_margin(ln, frame, ratio):
+            elif _is_margin(ln, frame, ratio) or _in_tab_column(ln, frame, tab_cols):
                 span["margin"] = True
                 margin += 1
             else:
@@ -361,7 +373,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- OCR of one page with cache
 
-TABLES_VERSION = 2
+TABLES_VERSION = 3
 COVERAGE_VERSION = 1
 
 
@@ -591,6 +603,11 @@ def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair
     out = []
     low = float(settings["gates"].get("word_low_conf", 0.8))
     policy = str(topt.get("reread", "suspect"))
+    # a grid of one row in a picture is almost always letter strokes, underlines or arrows that happen to
+    # meet (real guideline 2c9a698db1db: 1-row "tables" 5 to 20 pt high made 14 pages fail the cell check);
+    # its words stay in the page reading, where the number checks still see them
+    min_rows = int(topt.get("raster_min_rows", 2))
+    found = [t for t in found if t["rows"] >= min_rows]
     for ti, t in enumerate(found):
         tables.fill(t, items(res["words"]), "ocr")
         if res.get("check"):

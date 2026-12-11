@@ -339,6 +339,39 @@ class GateSummary(unittest.TestCase):
         self.assertIn("check=numbers state=fail pages=2", got)
 
 
+class FalseHoldGuards(unittest.TestCase):
+    def test_one_row_grid_in_picture_is_not_a_table(self):
+        import cv2
+        import numpy as np
+        k = 300 / 72
+        im = np.full((int(200 * k), int(400 * k)), 255, np.uint8)
+
+        def line(x0, y0, x1, y1):
+            cv2.line(im, (int(x0 * k), int(y0 * k)), (int(x1 * k), int(y1 * k)), 0, 3)
+        for sg in box(50, 40, 350, 60) + [[150, 40, 150, 60], [250, 40, 250, 60]]:   # 1 row, 3 cells
+            line(*sg)
+        for sg in box(50, 100, 350, 160) + [[50, 130, 350, 130], [200, 100, 200, 160]]:  # 2 rows, 2 cols
+            line(*sg)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "p.png"
+            cv2.imwrite(str(path), im)
+            pr = {"path": str(path), "transform": {"scale": 1.0, "inverse": None}}
+            reg = {"bbox": [0, 0, 400, 200], "pixels": [im.shape[1], im.shape[0]], "dpi": 300}
+            got = pipeline.raster_tables(pr, reg, {"words": []}, {"gates": {}, "tables": {"reread": "none"}})
+            self.assertEqual([(t["rows"], t["cols"]) for t in got], [(2, 2)])
+            got1 = pipeline.raster_tables(pr, reg, {"words": []},
+                                          {"gates": {}, "tables": {"reread": "none", "raster_min_rows": 1}})
+            self.assertEqual(len(got1), 2)
+
+    def test_stray_letter_in_margin_tab_column(self):
+        frame = (70.0, 500.0)
+        tabs = [[516, 130, 527, 155], [524, 134, 536, 150]]
+        self.assertTrue(pipeline._in_tab_column({"bbox": [518, 382, 527, 391]}, frame, tabs))
+        self.assertFalse(pipeline._in_tab_column({"bbox": [300, 382, 330, 391]}, frame, tabs))   # body text
+        self.assertFalse(pipeline._in_tab_column({"bbox": [505, 382, 512, 391]}, frame, tabs))   # other column
+        self.assertFalse(pipeline._in_tab_column({"bbox": [518, 382, 527, 391]}, frame, []))     # no tabs
+
+
 class HeadingLevels(unittest.TestCase):
     """Heading levels without bookmarks come from the numbering styles a document uses; an OCR misreading of
     the outermost numeral ('Ⅰ' read as '|') must not push every other level up by one."""
