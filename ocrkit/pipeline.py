@@ -289,8 +289,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             # slightly worse on skewed copies (synthetic guideline skew3, Tesseract: emitted-text CER 0.0462 kept
             # vs 0.0497), so the rotation is only recorded (deskew) for scoring and for readers of result.json
             ocr_spans.sort(key=lambda sp: (round(sp["bbox"][1], 0), sp["bbox"][0]))
-        gate_rows["confidence"] = gates.confidence_gate(gate_words, g)
-        gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary)
+        gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary, g)
+        gate_rows["confidence"] = gates.confidence_gate(gate_words, g, gate_rows["numbers"].get("confirmed_lines"))
         gate_rows["format"] = gates.number_format(gate_words)
         if covered_words:
             gate_rows["layer"] = gates.layer_agreement(covered_words, layer_lines, float(g.get("number_min_conf", 0.90)))
@@ -304,7 +304,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["warnings"].append(f"그림의 일부로 보고 뺀 OCR 줄 {len(noise)}개(글자 {sum(_nonspace(n['text']) for n in noise)})")
     if "tables" not in out:
         out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
-    out["numbers"] = page_numbers(spans, out["tables"], secondary if plan in ("ocr", "mixed") else None)
+    out["numbers"] = page_numbers(spans, out["tables"], secondary if plan in ("ocr", "mixed") else None, g)
     for sp in spans:
         sp.pop("words", None)
     text = "\n".join(s["text"] for s in spans)
@@ -360,7 +360,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 TABLES_VERSION = 2
 
 
-def page_numbers(spans: list[dict], tables_: list[dict], secondary) -> list[dict]:
+def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
     """Every numeric token of the page (structure.py): text-layer lines, OCR words, table cells. A line that
     lies in a table gives its numbers through the table's cells, not twice."""
     tb = [t["bbox"] for t in tables_]
@@ -375,7 +375,7 @@ def page_numbers(spans: list[dict], tables_: list[dict], secondary) -> list[dict
         if sp["source"] == "text_layer":
             rows = structure.line_numbers(sp["text"], sp["bbox"], "text_layer", None, "text_layer", None)
         else:
-            rows = structure.word_numbers(sp.get("words") or [], secondary)
+            rows = structure.word_numbers(sp.get("words") or [], secondary, g)
         for r in rows:
             r["line"] = i
             if sp.get("margin"):
@@ -894,7 +894,8 @@ def ocr_image(work, image: str, engine_names: str | None = None, dpi: int = 300)
     prim = res[names[0]]["words"] if names else []
     sec = res[names[1]]["words"] if len(names) > 1 else None
     g = settings["gates"]
-    gate_rows = {"confidence": gates.confidence_gate(prim, g), "numbers": gates.number_agreement(prim, sec),
+    agreement = gates.number_agreement(prim, sec, None, g)
+    gate_rows = {"confidence": gates.confidence_gate(prim, g, agreement.get("confirmed_lines")), "numbers": agreement,
                  "format": gates.number_format(prim), "table": gates.table_check(prim)}
     return {"image": image, "engines": names, "text": {n: "\n".join(l["text"] for l in _lines_of(r["words"]))
                                                        for n, r in res.items()},

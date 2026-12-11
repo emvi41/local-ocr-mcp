@@ -23,6 +23,65 @@ def numbers(text: str) -> list[str]:
     return out
 
 
+def digits_key(n: str) -> str:
+    """A number's digits alone, without a decimal point or comma: '4.17' and '417' share a key."""
+    return n.replace(".", "").replace(",", "")
+
+
+# list bullets a check reading takes for a zero ('○ 2025년' read as '02025년'); letters o/O are left out on
+# purpose, since a zero the first model read as a letter is exactly the misreading the check must catch
+ZERO_LIKE = "○◯◦"
+
+
+def match_numbers(mine, theirs, g: dict | None = None, text: str = ""):
+    """Pair the numbers of one reading (mine, a Counter) with those of its check reading (theirs).
+
+    Exact values pair first. With gates.separator_from_primary on (default), a value whose digits are the same
+    and differ only in a decimal point or a comma pairs next: the check model drops small points (measured,
+    CI 2026-12-11: '4.17%' read as '417%' in every table cell of the synthetic guideline), so it confirms the
+    digits and the point rests on the first reading alone. With gates.zero_bullet_ok on (default), a bullet in
+    the first reading's text (ZERO_LIKE) explains one zero of the check reading: a leading zero ('02025' for
+    '2025') or a lone '0'. Returns (exact, by_digits, left_mine, left_theirs): exact is a Counter of the values of mine that
+    paired exactly (a bullet's zero included), by_digits lists (mine, theirs)
+    pairs, the left_* are Counters of what found no partner."""
+    from collections import Counter
+    g = g or {}
+    mine, theirs = Counter(mine), Counter(theirs)
+    exact = Counter()
+
+    def take(n, t, pairs=None):
+        mine[n] -= 1
+        theirs[t] -= 1
+        if pairs is not None:
+            pairs.append((n, t))
+        else:
+            exact[n] += 1
+
+    for n in list(mine):
+        while mine[n] and theirs[n] > 0:
+            take(n, n)
+    mine, theirs = +mine, +theirs
+    pairs = []
+    if g.get("zero_bullet_ok", True):
+        bullets = sum(text.count(c) for c in ZERO_LIKE)
+        for n in list(mine):
+            for t in list(theirs):
+                while bullets and mine[n] and theirs[t] and t.startswith("0") and t[1:] == n:
+                    take(n, t)
+                    bullets -= 1
+        while bullets and theirs.get("0", 0) > 0:
+            theirs["0"] -= 1
+            bullets -= 1
+        mine, theirs = +mine, +theirs
+    if g.get("separator_from_primary", True):
+        for n in list(mine):
+            for t in list(theirs):
+                while mine[n] and theirs[t] and n != t and digits_key(n) == digits_key(t):
+                    take(n, t, pairs)
+        mine, theirs = +mine, +theirs
+    return exact, pairs, mine, theirs
+
+
 def _overlap(a, b, pad=1.5) -> bool:
     return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
 
@@ -44,14 +103,20 @@ def cover_share(b, boxes) -> float:
 
 # ---------------------------------------------------------------- confidence
 
-def confidence_gate(words: list[dict], g: dict) -> dict:
+def confidence_gate(words: list[dict], g: dict, confirmed_lines=None) -> dict:
+    """confirmed_lines: lines whose every number the check reading read with the same digits. A low-confidence
+    number on such a line does not fail the page when gates.confirmed_low_conf_ok is on (default): the engine's
+    confidence is one figure for the whole line, and a long Korean line scores low for its words, not its
+    digits (CI 2026-12-11: '읍·면·동은신청일로부터14일이내에' 0.84 with 14 read the same by both models)."""
+    confirmed_lines = set(confirmed_lines or ()) if g.get("confirmed_low_conf_ok", True) else set()
     confs = [w["conf"] for w in words if w.get("conf") is not None]
     if not words:
         return {"state": "n/a", "words": 0}
     if not confs:
         return {"state": "unmeasured", "words": len(words), "reason": "엔진이 신뢰도를 주지 않음"}
     low = [w for w in words if w.get("conf") is not None and w["conf"] < g["word_low_conf"]]
-    low_nums = [w for w in words if numbers(w["text"]) and w.get("conf") is not None and w["conf"] < g["number_min_conf"]]
+    low_nums = [w for w in words if numbers(w["text"]) and w.get("conf") is not None and w["conf"] < g["number_min_conf"]
+                and w.get("line") not in confirmed_lines]
     share = len(low) / len(confs)
     fail = share > g["max_low_share"] or bool(low_nums)
     reasons = []
@@ -66,14 +131,15 @@ def confidence_gate(words: list[dict], g: dict) -> dict:
 
 # ---------------------------------------------------------------- two engines
 
-def number_agreement(primary: list[dict], secondary: list[dict] | None, primary_all: list[dict] | None = None) -> dict:
+def number_agreement(primary: list[dict], secondary: list[dict] | None, primary_all: list[dict] | None = None,
+                     g: dict | None = None) -> dict:
     """Every number the primary engine read must be read with the same value by the secondary engine at
     an overlapping place. When the secondary reading is the check model's reading of the same line boxes
     (same_box), the numbers of each line are compared as a whole, both ways: a number the check model read
     that the first reading did not have (a digit read as a letter, say) is a disagreement too."""
     mine = [(w, n) for w in primary for n in numbers(w["text"])]
     if secondary and all(o.get("same_box") for o in secondary):
-        return _line_agreement(primary, secondary, primary_all)
+        return _line_agreement(primary, secondary, primary_all, g or {})
     if not mine:
         return {"state": "n/a", "numbers": 0}
     if secondary is None:
@@ -92,41 +158,49 @@ def number_agreement(primary: list[dict], secondary: list[dict] | None, primary_
                 f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" for d in disagree[:8])] if disagree else []}
 
 
-def _line_agreement(primary: list[dict], secondary: list[dict], primary_all: list[dict] | None) -> dict:
+def _line_agreement(primary: list[dict], secondary: list[dict], primary_all: list[dict] | None, g: dict) -> dict:
     from collections import Counter, defaultdict
     by_line = defaultdict(list)
     for w in primary:
         by_line[w["line"]].append(w)
     full = Counter(w["line"] for w in (primary_all or primary))
     check = {o["line"]: o for o in secondary}
-    total, agree, disagree = 0, 0, []
+    total, agree, disagree, by_digits, confirmed = 0, 0, [], [], []
     for line, ws in by_line.items():
         mine = Counter(n for w in ws for n in numbers(w["text"]))
         o = check.get(line)
         theirs = Counter(numbers(o["text"])) if o else Counter()
         total += sum(mine.values())
-        for n, k in mine.items():
-            ok = min(k, theirs.get(n, 0))
-            agree += ok
-            for _ in range(k - ok):
+        text = " ".join(w["text"] for w in ws)
+        exact, pairs, left, extra = match_numbers(mine, theirs, g, text)
+        agree += sum(exact.values()) + len(pairs)
+        by_digits += [{"value": a, "check": b, "bbox": o["bbox"]} for a, b in pairs]
+        before = len(disagree)
+        for n, k in left.items():
+            for _ in range(k):
                 w = next((w for w in ws if n in numbers(w["text"])), ws[0])
                 disagree.append({"value": n, "text": w["text"], "bbox": w["bbox"], "secondary_saw":
-                                 sorted(set(theirs) - set(mine)) or ([] if not o else [o["text"][:40]]),
+                                 sorted(set(extra)) or ([] if not o else [o["text"][:40]]),
                                  "kind": "check_differs"})
         # numbers only the check model saw: counted where the whole line is in this comparison (part of a line
         # covered by the text layer is compared with the layer instead)
         if o and len(ws) == full.get(line, len(ws)):
-            for n, k in theirs.items():
-                for _ in range(k - min(k, mine.get(n, 0))):
-                    disagree.append({"value": n, "text": " ".join(w["text"] for w in ws)[:60],
-                                     "bbox": o["bbox"], "secondary_saw": [n], "kind": "only_check_read"})
+            for n, k in extra.items():
+                for _ in range(k):
+                    disagree.append({"value": n, "text": text[:60], "bbox": o["bbox"], "secondary_saw": [n],
+                                     "kind": "only_check_read"})
+        if mine and o and len(disagree) == before:
+            confirmed.append(line)
     if not total and not disagree:
         return {"state": "n/a", "numbers": 0, "mode": "same_box"}
-    return {"state": "fail" if disagree else "pass", "numbers": total, "agree": agree, "disagree": disagree,
-            "mode": "same_box",
-            "reasons": [f"두 엔진 숫자 불일치 {len(disagree)}건: " + ", ".join(
-                (f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" if d["kind"] == "check_differs"
-                 else f"없음↔{d['value']}") for d in disagree[:8])] if disagree else []}
+    out = {"state": "fail" if disagree else "pass", "numbers": total, "agree": agree, "disagree": disagree,
+           "mode": "same_box", "confirmed_lines": confirmed,
+           "reasons": [f"두 엔진 숫자 불일치 {len(disagree)}건: " + ", ".join(
+               (f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" if d["kind"] == "check_differs"
+                else f"없음↔{d['value']}") for d in disagree[:8])] if disagree else []}
+    if by_digits:
+        out["digits_only"] = by_digits
+    return out
 
 
 BAD_GROUP_RE = re.compile(r"(?<![\d.,])\d+(?:,\d+)+(?:\.\d+)?(?![\d,]*\d)")
@@ -299,10 +373,12 @@ def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
             n = sum(mine.values())
             total += n
             if "check_text" in c:
-                theirs = Counter(numbers(c["check_text"]))
-                if mine == theirs:
+                exact, pairs, left, extra = match_numbers(mine, Counter(numbers(c["check_text"])), g, c["text"])
+                if not left and not extra:
                     agree += n
                     c["numbers_agree"] = True
+                    if pairs:
+                        c["numbers_digits_only"] = True
                 else:
                     c["numbers_agree"] = False
                     bad.append({"table": ti, "row": c["row"], "col": c["col"], "text": c["text"],

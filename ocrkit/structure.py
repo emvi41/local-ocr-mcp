@@ -81,7 +81,7 @@ def line_numbers(text: str, bbox, source: str, conf=None, check: str = "none", a
             for t in tokens(text)]
 
 
-def word_numbers(words: list[dict], secondary: list[dict] | None) -> list[dict]:
+def word_numbers(words: list[dict], secondary: list[dict] | None, g: dict | None = None) -> list[dict]:
     """Numbers of OCR words with the second reading's verdict per token. Same-box check readings (one per line,
     same line id) are compared per line as multisets: a value counts as agreeing as many times as the check
     reading has it. A separate engine agrees when a word of its own at the same place holds the value."""
@@ -90,24 +90,42 @@ def word_numbers(words: list[dict], secondary: list[dict] | None) -> list[dict]:
         return out
     same_box = bool(secondary) and all(o.get("same_box") for o in secondary)
     if same_box:
-        check = {o["line"]: Counter(gates.numbers(o["text"])) for o in secondary}
+        # per line, the same pairing as the number gate (gates.match_numbers): exact values first, then a bullet's
+        # zero, then values that differ only in a point or comma (agree, with digits_only marked)
+        texts = {o["line"]: o["text"] for o in secondary}
+        exact_ok, digit_ok = {}, {}
+        lines: dict = {}
+        for w in words:
+            lines.setdefault(w.get("line"), []).append(w)
+        for ln, ws in lines.items():
+            mine = Counter(t["value"] for w in ws for t in tokens(w["text"]))
+            ex, pairs, _, _ = gates.match_numbers(mine, Counter(gates.numbers(texts.get(ln, ""))), g,
+                                                  " ".join(w["text"] for w in ws))
+            exact_ok[ln] = ex
+            digit_ok[ln] = Counter(a for a, _ in pairs)
     else:
         other = [(o, set(gates.numbers(o["text"]))) for o in (secondary or [])]
-    used: dict = {}
     for w in words:
         for t in tokens(w["text"]):
+            by_digits = False
             if secondary is None:
                 agree, chk = None, "none"
             elif same_box:
-                c = check.get(w.get("line"))
-                k = (w.get("line"), t["value"])
-                used[k] = used.get(k, 0) + 1
-                agree, chk = bool(c) and c.get(t["value"], 0) >= used[k], "second_reading"
+                ln, v = w.get("line"), t["value"]
+                chk, agree = "second_reading", False
+                if exact_ok.get(ln, {}).get(v, 0) > 0:
+                    exact_ok[ln][v] -= 1
+                    agree = True
+                elif digit_ok.get(ln, {}).get(v, 0) > 0:
+                    digit_ok[ln][v] -= 1
+                    agree, by_digits = True, True
             else:
                 agree = any(t["value"] in vals for o, vals in other if gates._overlap(w["bbox"], o["bbox"]))
                 chk = "second_reading"
             out.append({"value": t["value"], "raw": t["raw"], "bbox": [round(v, 2) for v in w["bbox"]],
                         "bbox_basis": "word", "conf": w.get("conf"), "source": "ocr", "check": chk, "agree": agree})
+            if by_digits:
+                out[-1]["digits_only"] = True
     return out
 
 
@@ -117,15 +135,18 @@ def cell_numbers(tables: list[dict]) -> list[dict]:
         for c in t["cells"]:
             src = c.get("source")
             for tk in tokens(c.get("text", "")):
+                extra = {}
                 if src == "text_layer":
                     chk, agree = "text_layer", None
                 elif "check_text" in c:
                     chk, agree = "second_reading", bool(c.get("numbers_agree"))
+                    if agree and c.get("numbers_digits_only"):
+                        extra = {"digits_only": True}
                 else:
                     chk, agree = "none", None
                 out.append({"value": tk["value"], "raw": tk["raw"], "bbox": c["bbox"], "bbox_basis": "cell",
                             "conf": c.get("conf"), "source": "text_layer" if src == "text_layer" else "ocr",
-                            "check": chk, "agree": agree, "table": ti, "cell": [c["row"], c["col"]]})
+                            "check": chk, "agree": agree, "table": ti, "cell": [c["row"], c["col"]], **extra})
     return out
 
 

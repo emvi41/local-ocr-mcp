@@ -83,6 +83,10 @@ DEFAULT = {
         "max_low_share": 0.15,          # page fails when more than this share of its OCR words is low
         "number_min_conf": 0.90,        # every number below this confidence fails the page
         "require_two_engines": True,    # numbers count only when two engines read the same value
+        "separator_from_primary": True, # same digits, only a point/comma/leading zero differs: the check model
+                                        # confirms the digits, the point rests on the first reading
+        "zero_bullet_ok": True,         # a '0' only the check model read where a bullet (○) stands is ignored
+        "confirmed_low_conf_ok": True,  # a low-confidence number both models read the same does not fail
         "check_tables": True,
         "check_toc": True,
         "margin_vertical_ratio": 1.5,   # upright text (height >= this x width) outside the body column is

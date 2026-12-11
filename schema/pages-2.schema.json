@@ -55,6 +55,7 @@
         "source": {"enum": ["text_layer", "ocr"]},
         "check": {"enum": ["text_layer", "second_reading", "none"]},
         "agree": {"type": ["boolean", "null"], "description": "두 번째 판독과 같은 값인가. text_layer·none이면 null"},
+        "digits_only": {"type": "boolean", "description": "두 번째 판독은 숫자만 같고 소수점·쉼표가 달랐음(예: 4.17↔417). 소수점은 첫 판독만의 근거"},
         "line": {"type": "integer", "minimum": 0},
         "table": {"type": "integer", "minimum": 0},
         "cell": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},

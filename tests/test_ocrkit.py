@@ -563,6 +563,50 @@ class CheckPathTests(unittest.TestCase):
         ok = gates.number_agreement(prim[:2], chk[:1])
         self.assertEqual((ok["state"], ok["agree"]), ("pass", 1))
 
+    def test_check_reading_point_and_bullet(self):
+        # the check model drops the point of 4.17% and reads the bullet ○ as a zero: the digits still agree,
+        # and the pairing by digits is kept in the result for a person to see
+        prim = [W("○ 2025년 소득환산율 4.17%", 0, 0, 90, 10, line=0)]
+        chk = [{"text": "02025년 소득환산율 417%", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        r = gates.number_agreement(prim, chk, None, {})
+        self.assertEqual(r["state"], "pass")
+        self.assertEqual(r["digits_only"][0]["value"], "4.17")
+        self.assertEqual(r["confirmed_lines"], [0])
+        strict = gates.number_agreement(prim, chk, None, {"separator_from_primary": False, "zero_bullet_ok": False})
+        self.assertEqual(strict["state"], "fail")
+        # a different digit is still a disagreement, and a lone zero needs a bullet to be explained
+        bad = [{"text": "02025년 소득환산율 4.71%", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        self.assertEqual(gates.number_agreement(prim, bad, None, {})["state"], "fail")
+        nob = [W("2025년", 0, 0, 90, 10, line=0)]
+        chk0 = [{"text": "0 2025년", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        self.assertEqual(gates.number_agreement(nob, chk0, None, {})["state"], "fail")
+        self.assertEqual(gates.number_agreement([W("○ 2025년", 0, 0, 90, 10, line=0)], chk0, None, {})["state"], "pass")
+
+    def test_word_numbers_digits_only(self):
+        from ocrkit import structure
+        ws = [W("환산율 4.17%", 0, 0, 60, 10, line=0), W("6.26%", 62, 0, 90, 10, line=0)]
+        chk = [{"text": "환산율 417% 6.26%", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        rows = structure.word_numbers(ws, chk, {})
+        self.assertEqual([(r["value"], r["agree"], r.get("digits_only", False)) for r in rows],
+                         [("4.17", True, True), ("6.26", True, False)])
+        rows = structure.word_numbers(ws, chk, {"separator_from_primary": False})
+        self.assertEqual([r["agree"] for r in rows], [False, True])
+
+    def test_low_confidence_confirmed_number(self):
+        G = {"word_low_conf": 0.80, "max_low_share": 0.5, "number_min_conf": 0.90}
+        ws = [W("읍·면·동은 신청일로부터 14일 이내에", 0, 0, 90, 10, conf=0.84, line=0)]
+        self.assertEqual(gates.confidence_gate(ws, G)["state"], "fail")
+        self.assertEqual(gates.confidence_gate(ws, G, [0])["state"], "pass")
+        self.assertEqual(gates.confidence_gate(ws, dict(G, confirmed_low_conf_ok=False), [0])["state"], "fail")
+
+    def test_cell_numbers_by_digits(self):
+        t = [{"cells": [{"row": 1, "col": 1, "source": "ocr", "text": "4.17%", "check_text": "417%"}]}]
+        r = gates.cell_numbers(t, {}, True)
+        self.assertEqual(r["state"], "pass")
+        self.assertTrue(t[0]["cells"][0]["numbers_digits_only"])
+        t[0]["cells"][0]["check_text"] = "41.7%"
+        self.assertEqual(gates.cell_numbers(t, {"separator_from_primary": False}, True)["state"], "fail")
+
     def test_check_only_numbers_ignored_on_partial_lines(self):
         # half the line is covered by the text layer: only the OCR part is compared, so a number the check model
         # read elsewhere on that line is not counted against it
