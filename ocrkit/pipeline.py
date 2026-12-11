@@ -1,0 +1,625 @@
+"""PDF -> per-page text with sources, coordinates, confidence and quality gates.
+
+Per page the scan decides the plan:
+  text_layer  text layer only (no content image): text comes from the text layer, no OCR
+  mixed       usable text layer plus content images: OCR the whole page, keep OCR lines the text layer
+              does not cover, and use the covered words to cross-check visible numbers against the layer
+  ocr         no usable text layer: text comes from OCR only
+  empty       nothing on the page
+
+Output in <work>/docs/<doc_id>/:
+  result.json   full record (schema local-ocr/1)
+  pages.json    the page contract welfare-rule-audit reads (schema local-ocr/pages-1)
+  pages/p0001.md
+  ocr/          per-page engine results (cache: a rerun skips pages already read with the same settings)
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+
+from . import __version__, config, engines, gates, pdfscan, raster, store
+
+CID_RE = re.compile(r"\(cid:\d+\)")
+UNKNOWN_GLYPH = "�"
+
+
+def _nonspace(s: str) -> int:
+    return sum(1 for ch in s if not ch.isspace())
+
+
+def _covered(b, boxes) -> float:
+    a = gates.area(b) or 1e-9
+    tot = 0.0
+    for o in boxes:
+        x0, y0, x1, y1 = max(b[0], o[0]), max(b[1], o[1]), min(b[2], o[2]), min(b[3], o[3])
+        if x1 > x0 and y1 > y0:
+            tot += (x1 - x0) * (y1 - y0)
+    return min(1.0, tot / a)
+
+
+def _lines_of(words: list[dict]) -> list[dict]:
+    groups: dict = {}
+    order = []
+    for w in words:
+        k = w["line"]
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(w)
+    out = []
+    for k in order:
+        ws = groups[k]
+        confs = [w["conf"] for w in ws if w.get("conf") is not None]
+        out.append({"text": " ".join(w["text"] for w in ws), "words": ws,
+                    "bbox": [min(w["bbox"][0] for w in ws), min(w["bbox"][1] for w in ws),
+                             max(w["bbox"][2] for w in ws), max(w["bbox"][3] for w in ws)],
+                    "conf": round(sum(confs) / len(confs), 4) if confs else None})
+    return out
+
+
+# ---------------------------------------------------------------- registration
+
+def _squash(t: str) -> str:
+    return re.sub(r"[\s･·ㆍ.,()\[\]⦁•○◦·]", "", CID_RE.sub("", t or ""))
+
+
+def register(ocr_lines: list[dict], layer_lines: list[dict]) -> dict:
+    """Offset between what is visible (OCR) and the text layer. Some PDFs carry an invisible text layer
+    placed away from the printed text, or a picture of the text over a shifted layer. OCR lines whose text
+    matches one text-layer line give the translation; the median is used when the matches agree."""
+    from difflib import SequenceMatcher
+    lay = [(_squash(ln["text"]), ln) for ln in layer_lines]
+    pairs = []
+    for ol in ocr_lines:
+        a = _squash(ol["text"])
+        if len(a) < 4:
+            continue
+        best, bl = 0.0, None
+        for b, ln in lay:
+            if len(b) < 4 or abs(len(a) - len(b)) > max(len(a), len(b)) * 0.5:
+                continue
+            sm = SequenceMatcher(None, a, b, autojunk=False)
+            if sm.quick_ratio() < 0.7:
+                continue
+            r = sm.ratio()
+            if r > best:
+                best, bl = r, ln
+        if bl is not None and best >= 0.7:
+            ob, lb = ol["bbox"], bl["bbox"]
+            pairs.append((ob[0] - lb[0], (ob[1] + ob[3]) / 2 - (lb[1] + lb[3]) / 2))
+    if len(pairs) < 3:
+        return {"dx": 0.0, "dy": 0.0, "matches": len(pairs), "applied": False}
+    dxs = sorted(p[0] for p in pairs)
+    dys = sorted(p[1] for p in pairs)
+    mdx, mdy = dxs[len(dxs) // 2], dys[len(dys) // 2]
+    near = [p for p in pairs if abs(p[0] - mdx) <= 4 and abs(p[1] - mdy) <= 3]
+    applied = len(near) >= max(3, len(pairs) // 2) and (abs(mdx) > 1.5 or abs(mdy) > 1.5)
+    return {"dx": round(mdx, 2), "dy": round(mdy, 2), "matches": len(pairs), "agreeing": len(near),
+            "applied": applied}
+
+
+def _shift(lines: list[dict], dx: float, dy: float) -> list[dict]:
+    return [dict(ln, bbox=[ln["bbox"][0] + dx, ln["bbox"][1] + dy, ln["bbox"][2] + dx, ln["bbox"][3] + dy])
+            for ln in lines]
+
+
+# ---------------------------------------------------------------- one page
+
+def _band_key(b):
+    return (round(((b[1] + b[3]) / 2) / 6), round(b[0] / 12))
+
+
+def running_bands(ocr_by_page: dict[int, list[dict]], min_pages: int = 3) -> dict:
+    """OCR lines printed at the same place on several pages (running heads, page numbers). They stay in
+    the text but do not decide a page's quality, since a decorative heading read badly on every page would
+    otherwise hold every page."""
+    from collections import Counter, defaultdict
+    groups = defaultdict(list)
+    for page, words in ocr_by_page.items():
+        for ln in _lines_of(words or []):
+            groups[_band_key(ln["bbox"])].append((page, _squash(ln["text"])))
+    bands = {}
+    for key, rows in groups.items():
+        pages = {p for p, _ in rows}
+        if len(pages) < min_pages:
+            continue
+        rep = Counter(t for _, t in rows).most_common(1)[0][0]
+        bands[key] = {"rep": rep, "pages": len(pages)}
+    return bands
+
+
+def _is_running(ln: dict, bands: dict) -> bool:
+    if not bands:
+        return False
+    from difflib import SequenceMatcher
+    k = _band_key(ln["bbox"])
+    t = _squash(ln["text"])
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            b = bands.get((k[0] + dy, k[1] + dx))
+            if not b:
+                continue
+            if t.isdigit() and len(t) <= 4:
+                return True
+            if t and b["rep"] and SequenceMatcher(None, t, b["rep"], autojunk=False).ratio() >= 0.5:
+                return True
+    return False
+
+
+_MEANINGFUL = re.compile(r"[가-힣0-9A-Za-z]")
+
+
+def _is_noise(ln: dict, secondary: list[dict] | None, korean: bool = True) -> bool:
+    """A line that is probably part of a drawing: nothing but symbols, or read with low confidence by one
+    engine while the other engine read nothing there."""
+    t = _squash(ln["text"])
+    if not _MEANINGFUL.search(t):
+        return True
+    # Korean documents: a short Latin-only token read with low confidence is almost always a drawing
+    if korean and re.fullmatch(r"[A-Za-z'‘’|]{1,4}", t) and ln["conf"] is not None and ln["conf"] < 0.7:
+        return True
+    if secondary is None or ln["conf"] is None or ln["conf"] >= 0.6:
+        return False
+    return not any(gates._overlap(ln["bbox"], w["bbox"]) for w in secondary)
+
+
+def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: list[str], warnings=None,
+             bands: dict | None = None) -> dict:
+    """Combine the text layer and OCR of one page. ocr: {engine: [words in points]} (None: no OCR run)."""
+    plan = page_row["plan"]
+    g = settings["gates"]
+    layer_lines = page_row.get("lines", []) if page_row.get("text_layer_usable") else []
+    layer_boxes = [ln["bbox"] for ln in layer_lines]
+    spans = [{"source": "text_layer", "bbox": ln["bbox"], "text": CID_RE.sub(UNKNOWN_GLYPH, ln["text"])}
+             for ln in layer_lines]
+    kept, covered_words = [], []
+    out = {"page": page_row["page"], "plan": plan, "measured_chars": page_row.get("measured_chars", 0)
+           if page_row.get("text_layer_usable") else 0, "warnings": list(warnings or [])}
+    if page_row.get("measured_chars") and not page_row.get("text_layer_usable"):
+        out["warnings"].append(f"글자층 글자 {page_row['measured_chars']}개를 쓰지 않음({'; '.join(page_row['reasons'])})")
+    gate_rows = {}
+    if plan in ("ocr", "mixed"):
+        if not ocr or not engines_used:
+            out.update(text="\n".join(s["text"] for s in spans), source="text_layer" if spans else "missing",
+                       ocr_chars=0, spans=spans)
+            out["chars"] = _nonspace(out["text"])
+            reason = "OCR 엔진이 없어 그림 속 글자를 읽지 못함" if not engines_used else "OCR 결과 없음"
+            out["quality"] = {"gate": "missing", "states": {}, "reasons": [reason]}
+            return out
+        primary = ocr.get(engines_used[0]) or []
+        secondary = ocr.get(engines_used[1]) if len(engines_used) > 1 else None
+        ocr_lines = _lines_of(primary)
+        if layer_lines:
+            reg = register(ocr_lines, layer_lines)
+            out["registration"] = reg
+            if reg["applied"]:
+                out["warnings"].append(f"보이는 글자와 글자층의 위치가 어긋남(가로 {reg['dx']}pt, 세로 {reg['dy']}pt, "
+                                       f"일치 줄 {reg['agreeing']}/{reg['matches']}): 글자층을 옮겨 대조함")
+                layer_lines = _shift(layer_lines, reg["dx"], reg["dy"])
+                layer_boxes = [ln["bbox"] for ln in layer_lines]
+            elif reg["matches"] >= 3 and reg.get("agreeing", 0) < max(3, reg["matches"] // 2):
+                out["warnings"].append("보이는 글자와 글자층의 위치 관계를 정하지 못함(일치 줄의 어긋남이 제각각)")
+        for ln in ocr_lines:
+            # word by word: a word the text layer already holds is not text again, only a cross-check
+            run: list[dict] = []
+            for w in ln["words"]:
+                if layer_boxes and _covered(w["bbox"], layer_boxes) >= 0.5:
+                    covered_words.append(w)
+                    if run:
+                        kept.append(_lines_of(run)[0])
+                        run = []
+                else:
+                    run.append(w)
+            if run:
+                kept.append(_lines_of(run)[0])
+        ocr_spans, gate_words, noise = [], [], []
+        for ln in kept:
+            span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
+                    "conf": ln["conf"]}
+            if _is_noise(ln, secondary, "kor" in str(settings.get("lang", ""))):
+                noise.append(dict(span, source="ocr_noise"))
+                continue
+            if _is_running(ln, bands or {}):
+                span["running"] = True
+            else:
+                gate_words += ln["words"]
+            ocr_spans.append(span)
+        gate_rows["confidence"] = gates.confidence_gate(gate_words, g)
+        gate_rows["numbers"] = gates.number_agreement(gate_words, secondary)
+        if covered_words:
+            gate_rows["layer"] = gates.layer_agreement(covered_words, layer_lines, float(g.get("number_min_conf", 0.90)))
+        if g.get("check_tables", True):
+            gate_rows["table"] = gates.table_check(gate_words)
+        spans = _merge_spans(spans, ocr_spans) if spans else ocr_spans
+        if noise:
+            out["noise"] = noise
+            out["warnings"].append(f"그림의 일부로 보고 뺀 OCR 줄 {len(noise)}개(글자 {sum(_nonspace(n['text']) for n in noise)})")
+    text = "\n".join(s["text"] for s in spans)
+    ocr_chars = sum(_nonspace(s["text"]) for s in spans if s["source"] == "ocr")
+    out.update(text=text, chars=_nonspace(text), ocr_chars=ocr_chars, spans=spans,
+               source="ocr" if ocr_chars and not layer_lines else ("mixed" if ocr_chars else
+                                                                    ("text_layer" if layer_lines else "empty")))
+    out["gates"] = gate_rows
+    out["quality"] = gates.verdict(out, g) if gate_rows else {"gate": "pass", "states": {}, "reasons": []}
+    if page_row.get("assembled_chars") is not None and page_row.get("assembled_chars") != page_row.get("measured_chars"):
+        out["quality"]["gate"] = "hold"
+        out["quality"]["reasons"].append("글자층에서 줄로 모은 글자 수와 글리프 수가 다름")
+    return out
+
+
+def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
+    """Keep the text layer's reading order; put each OCR line before the first layer line below it."""
+    out = list(layer)
+    for s in sorted(ocr, key=lambda s: (s["bbox"][1], s["bbox"][0])):
+        cy = (s["bbox"][1] + s["bbox"][3]) / 2
+        idx = next((i for i, t in enumerate(out) if t["source"] == "text_layer" and t["bbox"][1] > cy), len(out))
+        out.insert(idx, s)
+    return out
+
+
+# ---------------------------------------------------------------- OCR of one page with cache
+
+def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> str:
+    parts = {"dpi": dpi, "render": settings["render"], "engines": {n: settings["engines"].get(n) for n in names},
+             "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
+    return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status: dict, names: list[str],
+             dpi: int, runners: dict) -> tuple[dict, list[str]]:
+    d = store.doc_dir(work, doc_id)
+    key = _settings_key(settings, names, status, dpi)
+    cache = d / "ocr" / f"p{page_row['page']:04d}.json"
+    old = store.read_json(cache)
+    if old and old.get("key") == key:
+        return old["words"], old.get("warnings", [])
+    rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
+    words = {}
+    for n in names:
+        eng = runners.setdefault(n, engines.build(settings, n))
+        allw = []
+        for i, reg in enumerate(rendered["regions"]):
+            res = eng.recognize(reg["path"], reg["dpi"])
+            for w in raster.to_points(res["words"], reg):
+                w["line"] = f"r{i}.{w['line']}"
+                allw.append(w)
+        words[n] = allw
+    rec = {"key": key, "page": page_row["page"], "renderer": rendered["renderer"], "tried": rendered["tried"],
+           "regions": [{k: v for k, v in r.items() if k != "path"} | {"file": Path(r["path"]).name}
+                       for r in rendered["regions"]],
+           "warnings": rendered["warnings"], "words": words, "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+    store.write_json(cache, rec)
+    return words, rendered["warnings"]
+
+
+# ---------------------------------------------------------------- document
+
+def scan_pdf(work, pdf: str, pages=None) -> dict:
+    sc = pdfscan.scan(pdf, pages)
+    d = store.doc_dir(work, sc["doc_id"])
+    store.write_json(d / "scan.json", pdfscan.public(sc))
+    return {"doc_dir": str(d), **pdfscan.summary(sc)}
+
+
+def parse_pages(spec) -> list[int] | None:
+    if spec in (None, "", "all"):
+        return None
+    if isinstance(spec, list):
+        return [int(x) for x in spec]
+    out = []
+    for part in str(spec).split(","):
+        part = part.strip()
+        if "-" in part:
+            a, b = part.split("-", 1)
+            out += list(range(int(a), int(b) + 1))
+        elif part:
+            out.append(int(part))
+    return out
+
+
+def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | None = None,
+        force_ocr: bool = False, progress=None) -> dict:
+    """Full extraction. pages: '1-10,77' or None for all. force_ocr: OCR text_layer pages too."""
+    t0 = time.time()
+    settings = config.load(work)
+    dpi = int(dpi or settings.get("dpi", 300))
+    status = engines.check_all(settings)
+    try:
+        names = engines.choose(settings, status, engine_names)
+    except engines.EngineError as e:
+        if engine_names:
+            raise
+        names, choose_error = [], str(e)
+    else:
+        choose_error = None
+    sc = pdfscan.scan(pdf, None)
+    doc_id = sc["doc_id"]
+    d = store.doc_dir(work, doc_id)
+    store.write_json(d / "scan.json", pdfscan.public(sc))
+    wanted = set(parse_pages(pages) or [p["page"] for p in sc["pages"]])
+    runners: dict = {}
+    out_pages, errors = [], []
+    todo = [p for p in sc["pages"] if p["page"] in wanted]
+    read = {}
+    try:
+        for i, prow in enumerate(todo, 1):
+            if force_ocr and prow["plan"] == "text_layer":
+                prow = dict(prow, plan="mixed")
+            ocr, warn = None, []
+            if prow["plan"] in ("ocr", "mixed") and names:
+                try:
+                    ocr, warn = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, runners)
+                except (raster.RenderError, engines.EngineError, OSError) as e:
+                    errors.append({"page": prow["page"], "error": str(e)})
+                    warn = [f"OCR 실패: {e}"]
+            read[prow["page"]] = (prow, ocr, warn)
+            if progress and (i % 5 == 0 or i == len(todo)):
+                progress(f"{i}/{len(todo)}쪽 (p.{prow['page']})")
+    finally:
+        for r in runners.values():
+            if hasattr(r, "close"):
+                r.close()
+    bands = running_bands(_cached_primary(work, doc_id, names))
+    for prow, ocr, warn in read.values():
+        out_pages.append(assemble(prow, ocr, settings, names if ocr else [], warn, bands))
+    toc = None
+    entries = [o for o in sc.get("outlines", []) if o.get("page") and o.get("title")]
+    if entries and settings["gates"].get("check_toc", True):
+        toc = gates.toc_check(entries, {p["page"]: p["text"] for p in out_pages})
+    result = {
+        "schema": "local-ocr/1", "kit": __version__, "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "source": sc["source"], "doc_id": doc_id, "dpi": dpi,
+        "engines": {"used": names, "choose_error": choose_error,
+                    "status": {k: {kk: v.get(kk) for kk in ("usable", "version", "reason")} |
+                               {"hash": (v.get("hash") or {}).get("state", v.get("state"))}
+                               for k, v in status.items()}},
+        "scan": pdfscan.summary(sc), "toc": toc, "errors": errors,
+        "seconds": round(time.time() - t0, 1), "pages": out_pages,
+    }
+    write_outputs(work, result)
+    return summarize(result, d)
+
+
+def _cached_primary(work, doc_id: str, names: list[str]) -> dict[int, list[dict]]:
+    """Primary-engine words of every page read so far (all runs), for running heads."""
+    if not names:
+        return {}
+    out = {}
+    for f in sorted((store.doc_dir(work, doc_id) / "ocr").glob("p*.json")):
+        rec = store.read_json(f) or {}
+        if names[0] in rec.get("words", {}):
+            out[rec["page"]] = rec["words"][names[0]]
+    return out
+
+
+def write_outputs(work, result: dict) -> None:
+    d = store.doc_dir(work, result["doc_id"])
+    old = store.read_json(d / "result.json")
+    if old and old.get("source", {}).get("sha256") == result["source"]["sha256"]:
+        # a partial run (pages=...) updates only its pages
+        keep = {p["page"]: p for p in old.get("pages", [])}
+        for p in result["pages"]:
+            keep[p["page"]] = p
+        result = dict(result, pages=[keep[k] for k in sorted(keep)])
+    store.write_json(d / "result.json", result)
+    store.write_json(d / "pages.json", export_pages(result))
+    for p in result["pages"]:
+        store.write_text(d / "pages" / f"p{p['page']:04d}.md", page_markdown(p))
+    store.write_text(d / "index.md", index_markdown(result))
+
+
+def export_pages(result: dict) -> dict:
+    """The page contract for welfare-rule-audit (rulekit guideline ingest)."""
+    rows = []
+    for p in result["pages"]:
+        rows.append({"page": p["page"], "text": p["text"], "source": p["source"], "plan": p["plan"],
+                     "chars": p["chars"], "measured_chars": p["measured_chars"], "ocr_chars": p["ocr_chars"],
+                     "quality": {"gate": p["quality"]["gate"], "reasons": p["quality"]["reasons"]},
+                     "warnings": p.get("warnings", []),
+                     "spans": [{k: s.get(k) for k in ("source", "engine", "bbox", "conf") if s.get(k) is not None}
+                               | {"chars": _nonspace(s["text"])} for s in p["spans"]]})
+    return {"schema": "local-ocr/pages-1", "doc_id": result["doc_id"], "source": result["source"],
+            "engines": result["engines"]["used"], "coordinates": "pt, 쪽 CropBox 왼쪽 위 원점",
+            "pages": rows}
+
+
+def page_markdown(p: dict) -> str:
+    q = p["quality"]
+    head = [f"# p.{p['page']}", "",
+            f"- 계획: {p['plan']} / 출처: {p['source']} / 품질: {q['gate']}",
+            f"- 글자: 전체 {p['chars']} = 글자층 {p['chars'] - p['ocr_chars']} + OCR {p['ocr_chars']} "
+            f"(PDF에서 잰 글자층 {p['measured_chars']})"]
+    for r in q["reasons"]:
+        head.append(f"- 보류 사유: {r}")
+    for w in p.get("warnings", []):
+        head.append(f"- 주의: {w}")
+    body = []
+    for s in p["spans"]:
+        mark = "" if s["source"] == "text_layer" else f"  <!-- ocr {s.get('engine')} conf={s.get('conf')} -->"
+        body.append(s["text"] + mark)
+    return "\n".join(head + ["", "---", ""] + body) + "\n"
+
+
+def index_markdown(result: dict) -> str:
+    from collections import Counter
+    pages = result["pages"]
+    gates_c = Counter(p["quality"]["gate"] for p in pages)
+    src_c = Counter(p["source"] for p in pages)
+    lines = [f"# {result['source']['name']}", "",
+             f"- sha256: {result['source']['sha256']}", f"- 쪽: {result['source']['pages']} (이번 결과 {len(pages)})",
+             f"- 엔진: {', '.join(result['engines']['used']) or '없음'}",
+             f"- 품질: " + ", ".join(f"{k} {v}" for k, v in sorted(gates_c.items())),
+             f"- 출처: " + ", ".join(f"{k} {v}" for k, v in sorted(src_c.items())), "",
+             "| 쪽 | 계획 | 출처 | 품질 | 사유 |", "|---|---|---|---|---|"]
+    for p in pages:
+        if p["quality"]["gate"] != "pass" or p["source"] in ("ocr", "mixed", "missing"):
+            lines.append(f"| {p['page']} | {p['plan']} | {p['source']} | {p['quality']['gate']} | "
+                         f"{'; '.join(p['quality']['reasons'])[:200]} |")
+    return "\n".join(lines) + "\n"
+
+
+def summarize(result: dict, d: Path) -> dict:
+    from collections import Counter
+    pages = result["pages"]
+    return {"doc_id": result["doc_id"], "doc_dir": str(d), "pages": len(pages),
+            "engines": result["engines"]["used"], "choose_error": result["engines"]["choose_error"],
+            "quality": dict(Counter(p["quality"]["gate"] for p in pages)),
+            "source": dict(Counter(p["source"] for p in pages)),
+            "hold_pages": [p["page"] for p in pages if p["quality"]["gate"] == "hold"][:200],
+            "missing_pages": [p["page"] for p in pages if p["quality"]["gate"] == "missing"][:200],
+            "errors": result["errors"][:20], "seconds": result["seconds"],
+            "outputs": {"pages_json": str(d / "pages.json"), "result_json": str(d / "result.json"),
+                        "index_md": str(d / "index.md")}}
+
+
+# ---------------------------------------------------------------- single image, bench, toc
+
+def ocr_image(work, image: str, engine_names: str | None = None, dpi: int = 300) -> dict:
+    settings = config.load(work)
+    status = engines.check_all(settings)
+    names = engines.choose(settings, status, engine_names)
+    res = {}
+    for n in names:
+        eng = engines.build(settings, n)
+        try:
+            res[n] = eng.recognize(image, dpi)
+        finally:
+            if hasattr(eng, "close"):
+                eng.close()
+    prim = res[names[0]]["words"] if names else []
+    sec = res[names[1]]["words"] if len(names) > 1 else None
+    g = settings["gates"]
+    gate_rows = {"confidence": gates.confidence_gate(prim, g), "numbers": gates.number_agreement(prim, sec),
+                 "table": gates.table_check(prim)}
+    return {"image": image, "engines": names, "text": {n: "\n".join(l["text"] for l in _lines_of(r["words"]))
+                                                       for n, r in res.items()},
+            "words": {n: r["words"] for n, r in res.items()}, "gates": gate_rows,
+            "quality": gates.verdict({"gates": gate_rows}, g)}
+
+
+def _edit_distance(a: str, b: str) -> int:
+    if len(a) < len(b):
+        a, b = b, a
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | None = None, limit: int = 5,
+          progress=None) -> dict:
+    """Read text-layer pages with OCR and compare with the text layer: character error rate (CER, spaces
+    removed) and the share of text-layer numbers OCR read. A measure of the engines on this document's
+    print, not of image-only pages."""
+    settings = config.load(work)
+    dpi = int(dpi or settings.get("dpi", 300))
+    status = engines.check_all(settings)
+    names = engines.choose(settings, status, engine_names or ",".join(
+        [n for n in settings["engines"]["order"] if status.get(n, {}).get("usable")]))
+    sc = pdfscan.scan(pdf, None)
+    want = parse_pages(pages)
+    cands = [p for p in sc["pages"] if p["plan"] == "text_layer" and (not want or p["page"] in want)]
+    if not want:
+        step = max(1, len(cands) // max(1, limit))
+        cands = cands[::step][:limit]
+    runners: dict = {}
+    rows = []
+    bench_settings = dict(settings)
+    try:
+        for i, prow in enumerate(cands, 1):
+            words, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status, names,
+                                dpi, runners)
+            ref = "".join(CID_RE.sub(UNKNOWN_GLYPH, ln["text"]) for ln in prow["lines"])
+            ref = re.sub(r"\s+", "", ref)
+            ref_nums = gates.numbers(" ".join(ln["text"] for ln in prow["lines"]))
+            row = {"page": prow["page"], "ref_chars": len(ref)}
+            for n in names:
+                hyp = re.sub(r"\s+", "", "".join(w["text"] for w in words[n]))
+                dist = _edit_distance(ref, hyp)
+                got = gates.numbers(" ".join(w["text"] for w in words[n]))
+                pool = list(got)
+                hit = 0
+                for x in ref_nums:
+                    if x in pool:
+                        pool.remove(x)
+                        hit += 1
+                row[n] = {"cer": round(dist / max(1, len(ref)), 4), "numbers": len(ref_nums), "numbers_read": hit,
+                          "mean_conf": _mean([w.get("conf") for w in words[n]])}
+            rows.append(row)
+            if progress:
+                progress(f"{i}/{len(cands)}쪽 (p.{prow['page']})")
+    finally:
+        for r in runners.values():
+            if hasattr(r, "close"):
+                r.close()
+    total = {}
+    for n in names:
+        chars = sum(r["ref_chars"] for r in rows)
+        total[n] = {"cer": round(sum(r[n]["cer"] * r["ref_chars"] for r in rows) / max(1, chars), 4),
+                    "number_recall": round(sum(r[n]["numbers_read"] for r in rows) /
+                                           max(1, sum(r[n]["numbers"] for r in rows)), 4)}
+    out = {"doc_id": sc["doc_id"], "dpi": dpi, "engines": names, "pages": rows, "total": total,
+           "note": "글자층이 있는 쪽을 OCR로 읽어 글자층과 비교한 값. 그림 글자의 정확도와 같지 않음(인쇄 품질이 다름)"}
+    store.write_json(store.doc_dir(work, sc["doc_id"]) / "bench.json", out)
+    return out
+
+
+def _mean(xs):
+    xs = [x for x in xs if x is not None]
+    return round(sum(xs) / len(xs), 4) if xs else None
+
+
+def load_result(work, doc_id: str) -> dict:
+    r = store.read_json(store.doc_dir(work, doc_id) / "result.json")
+    if r is None:
+        raise FileNotFoundError(f"결과 없음: {doc_id} (먼저 run)")
+    return r
+
+
+def toc(work, doc_id: str, entries: list[dict], offset: int = 0) -> dict:
+    """entries [{title, page}] with printed page numbers; offset = PDF page - printed page."""
+    r = load_result(work, doc_id)
+    fixed = [{"title": e["title"], "page": int(e["page"]) + offset} for e in entries if e.get("title") and e.get("page")]
+    res = gates.toc_check(fixed, {p["page"]: p["text"] for p in r["pages"]})
+    r["toc"] = res | {"offset": offset, "given": len(entries)}
+    store.write_json(store.doc_dir(work, doc_id) / "result.json", r)
+    return r["toc"]
+
+
+def page(work, doc_id: str, no: int, words: bool = False) -> dict:
+    r = load_result(work, doc_id)
+    p = next((p for p in r["pages"] if p["page"] == int(no)), None)
+    if p is None:
+        raise KeyError(f"p.{no} 없음")
+    if words:
+        cache = store.read_json(store.doc_dir(work, doc_id) / "ocr" / f"p{int(no):04d}.json")
+        p = dict(p, ocr_words=(cache or {}).get("words"))
+    return p
+
+
+def regate(work, doc_id: str) -> dict:
+    """Recompute every page's gates with the current settings (after changing gates.*), from the cache."""
+    settings = config.load(work)
+    r = load_result(work, doc_id)
+    sc = store.read_json(store.doc_dir(work, doc_id) / "scan.json")
+    rows = {p["page"]: p for p in sc["pages"]}
+    new = []
+    bands = running_bands(_cached_primary(work, doc_id, r["engines"]["used"]))
+    for old in r["pages"]:
+        prow = rows[old["page"]]
+        if old["plan"] != prow["plan"]:
+            prow = dict(prow, plan=old["plan"])
+        cache = store.read_json(store.doc_dir(work, doc_id) / "ocr" / f"p{old['page']:04d}.json")
+        names = r["engines"]["used"] if cache else []
+        new.append(assemble(prow, cache["words"] if cache else None, settings, names,
+                            (cache or {}).get("warnings", []), bands))
+    r["pages"] = new
+    write_outputs(work, r)
+    return summarize(r, store.doc_dir(work, doc_id))

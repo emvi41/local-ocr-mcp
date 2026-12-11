@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+/work/
+/ocr-work/
+/dist/*.tmp

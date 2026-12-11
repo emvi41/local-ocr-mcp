@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local-ocr/pages-1",
+  "title": "쪽별 지침 본문(welfare-rule-audit 지침 장부 입력)",
+  "type": "object",
+  "required": ["schema", "doc_id", "source", "pages"],
+  "properties": {
+    "schema": {"const": "local-ocr/pages-1"},
+    "doc_id": {"type": "string", "description": "PDF sha256 앞 12자"},
+    "source": {"type": "object", "required": ["name", "sha256", "pages"],
+               "properties": {"name": {"type": "string"}, "sha256": {"type": "string"}, "pages": {"type": "integer"}}},
+    "engines": {"type": "array", "items": {"type": "string"}, "description": "주 엔진이 먼저"},
+    "coordinates": {"type": "string", "description": "pt, 쪽 CropBox 왼쪽 위 원점"},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}}
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "required": ["page", "text", "source", "chars", "measured_chars", "ocr_chars", "quality"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1, "description": "PDF 쪽 번호(인쇄 쪽 번호 아님)"},
+        "text": {"type": "string", "description": "읽는 순서의 본문. 글자층 글자와 OCR 줄. 유니코드 대응이 없는 글리프는 U+FFFD"},
+        "source": {"enum": ["text_layer", "ocr", "mixed", "empty", "missing"],
+                   "description": "missing: 그림 속 글자를 읽지 못해 원문 미확보"},
+        "plan": {"enum": ["text_layer", "mixed", "ocr", "empty"]},
+        "chars": {"type": "integer", "description": "text의 공백 아닌 글자 수"},
+        "measured_chars": {"type": "integer", "description": "PDF 글자층에서 직접 센 글리프 수(조립과 독립)"},
+        "ocr_chars": {"type": "integer", "description": "text 중 OCR에서 온 공백 아닌 글자 수"},
+        "quality": {"type": "object", "required": ["gate", "reasons"],
+                    "properties": {"gate": {"enum": ["pass", "hold", "missing"]},
+                                   "reasons": {"type": "array", "items": {"type": "string"}}}},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "spans": {"type": "array", "items": {"type": "object", "required": ["source", "bbox", "chars"],
+          "properties": {"source": {"enum": ["text_layer", "ocr"]}, "engine": {"type": "string"},
+                         "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+                         "conf": {"type": ["number", "null"]}, "chars": {"type": "integer"}}}}
+      }
+    }
+  }
+}

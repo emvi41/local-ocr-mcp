@@ -1,0 +1,240 @@
+"""Quality gates for OCR text (design 5.2/5.4): word confidence, two-engine number agreement,
+visible-vs-text-layer number agreement, table total and monotonic checks, table-of-contents match.
+
+A page whose OCR content fails any gate is 'hold': rules made from it must not get a verdict until a
+person checks it. These are checks of consistency, not proof that the text is right.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+NUM_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,]*\d)")
+TOTAL_RE = re.compile(r"^(합\s*계|총\s*계|소\s*계|계)$")
+ORDINAL_RE = re.compile(r"^(\d+)\s*(인|명|구간|단계|가구|급)")
+
+
+def numbers(text: str) -> list[str]:
+    """Normalized numeric values in text: '3,044,848' -> '3044848', '2.5' -> '2.5'."""
+    out = []
+    for m in NUM_RE.finditer(text or ""):
+        whole = m.group(1).replace(",", "")
+        out.append(whole + ("." + m.group(2) if m.group(2) else ""))
+    return out
+
+
+def _overlap(a, b, pad=1.5) -> bool:
+    return not (a[2] + pad < b[0] or b[2] + pad < a[0] or a[3] + pad < b[1] or b[3] + pad < a[1])
+
+
+def area(b) -> float:
+    return max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+
+
+def cover_share(b, boxes) -> float:
+    """Share of box b covered by any of boxes (max single overlap, enough for line boxes)."""
+    best = 0.0
+    a = area(b) or 1e-9
+    for o in boxes:
+        x0, y0, x1, y1 = max(b[0], o[0]), max(b[1], o[1]), min(b[2], o[2]), min(b[3], o[3])
+        if x1 > x0 and y1 > y0:
+            best = max(best, (x1 - x0) * (y1 - y0) / a)
+    return best
+
+
+# ---------------------------------------------------------------- confidence
+
+def confidence_gate(words: list[dict], g: dict) -> dict:
+    confs = [w["conf"] for w in words if w.get("conf") is not None]
+    if not words:
+        return {"state": "n/a", "words": 0}
+    if not confs:
+        return {"state": "unmeasured", "words": len(words), "reason": "엔진이 신뢰도를 주지 않음"}
+    low = [w for w in words if w.get("conf") is not None and w["conf"] < g["word_low_conf"]]
+    low_nums = [w for w in words if numbers(w["text"]) and w.get("conf") is not None and w["conf"] < g["number_min_conf"]]
+    share = len(low) / len(confs)
+    fail = share > g["max_low_share"] or bool(low_nums)
+    reasons = []
+    if share > g["max_low_share"]:
+        reasons.append(f"낮은 신뢰도 단어 {len(low)}/{len(confs)}({share:.0%})")
+    if low_nums:
+        reasons.append("신뢰도 낮은 숫자: " + ", ".join(f"{w['text']}({w['conf']:.2f})" for w in low_nums[:8]))
+    return {"state": "fail" if fail else "pass", "words": len(words), "mean_conf": round(sum(confs) / len(confs), 4),
+            "low_share": round(share, 4), "low_numbers": [{"text": w["text"], "conf": w["conf"], "bbox": w["bbox"]}
+                                                          for w in low_nums], "reasons": reasons}
+
+
+# ---------------------------------------------------------------- two engines
+
+def number_agreement(primary: list[dict], secondary: list[dict] | None) -> dict:
+    """Every number the primary engine read must be read with the same value by the secondary engine at
+    an overlapping place."""
+    mine = [(w, n) for w in primary for n in numbers(w["text"])]
+    if not mine:
+        return {"state": "n/a", "numbers": 0}
+    if secondary is None:
+        return {"state": "unverified", "numbers": len(mine), "reason": "두 번째 엔진 결과 없음"}
+    other = [(w, set(numbers(w["text"]))) for w in secondary]
+    agree, disagree = 0, []
+    for w, n in mine:
+        near = [vals for o, vals in other if _overlap(w["bbox"], o["bbox"])]
+        if any(n in vals for vals in near):
+            agree += 1
+        else:
+            seen = sorted({v for vals in near for v in vals})
+            disagree.append({"value": n, "text": w["text"], "bbox": w["bbox"], "secondary_saw": seen})
+    return {"state": "fail" if disagree else "pass", "numbers": len(mine), "agree": agree, "disagree": disagree,
+            "reasons": [f"두 엔진 숫자 불일치 {len(disagree)}건: " + ", ".join(
+                f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" for d in disagree[:8])] if disagree else []}
+
+
+def layer_agreement(covered_words: list[dict], text_lines: list[dict], min_conf: float = 0.90) -> dict:
+    """Numbers OCR sees where the text layer also has text must match the text layer (a visible figure
+    that differs from the hidden text layer is a known way PDFs mislead extraction).
+
+    Where the text layer has text but no number, a number OCR reads with low confidence is a misread of small
+    print (diagram labels read as digits), not a disagreement: it is kept in ocr_only_low_conf and not counted.
+    The same reading with confidence at or above min_conf is counted."""
+    checks, bad, weak = 0, [], []
+    for w in covered_words:
+        ns = numbers(w["text"])
+        if not ns:
+            continue
+        layer_nums = set()
+        for ln in text_lines:
+            if _overlap(w["bbox"], ln["bbox"], pad=0.5):
+                layer_nums.update(numbers(ln["text"]))
+        for n in ns:
+            if not layer_nums and (w.get("conf") is None or w["conf"] < min_conf):
+                weak.append({"value": n, "ocr_text": w["text"], "bbox": w["bbox"], "conf": w.get("conf")})
+                continue
+            checks += 1
+            if n not in layer_nums:
+                bad.append({"value": n, "ocr_text": w["text"], "bbox": w["bbox"], "layer": sorted(layer_nums)[:10]})
+    if not checks:
+        return {"state": "n/a", "numbers": 0, "ocr_only_low_conf": weak[:30]}
+    # OCR misreads of the text layer are expected; a page fails only when most numbers disagree
+    share = len(bad) / checks
+    return {"state": "fail" if share > 0.5 else "pass", "numbers": checks, "disagree": bad[:30],
+            "disagree_share": round(share, 4), "ocr_only_low_conf": weak[:30],
+            "reasons": [f"보이는 숫자와 글자층 숫자가 대부분 다름({len(bad)}/{checks})"] if share > 0.5 else []}
+
+
+# ---------------------------------------------------------------- tables
+
+def rows_from_words(words: list[dict]) -> list[list[dict]]:
+    if not words:
+        return []
+    hs = sorted(w["bbox"][3] - w["bbox"][1] for w in words)
+    tol = max(2.0, hs[len(hs) // 2] * 0.6)
+    rows: list[list[dict]] = []
+    for w in sorted(words, key=lambda w: ((w["bbox"][1] + w["bbox"][3]) / 2, w["bbox"][0])):
+        cy = (w["bbox"][1] + w["bbox"][3]) / 2
+        if rows and abs(cy - rows[-1][0]["_cy"]) <= tol:
+            rows[-1].append(dict(w, _cy=rows[-1][0]["_cy"]))
+        else:
+            rows.append([dict(w, _cy=cy)])
+    return [sorted(r, key=lambda w: w["bbox"][0]) for r in rows]
+
+
+CELL_NUM = re.compile(r"^[(\[]?-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?[)\]]?(원|%|천원|만원|명|개|건|배)?$")
+
+
+def _row_parts(row):
+    """(label, values): leading words are the label ('1인' and '합계' included), then numeric cells."""
+    label, nums, i = [], [], 0
+    if row and (ORDINAL_RE.match(row[0]["text"]) or TOTAL_RE.match(row[0]["text"])):
+        label.append(row[0]["text"])
+        i = 1
+    while i < len(row) and not CELL_NUM.match(row[i]["text"]):
+        label.append(row[i]["text"])
+        i += 1
+    for w in row[i:]:
+        if CELL_NUM.match(w["text"]):
+            nums.append(float(numbers(w["text"])[0]))
+    return " ".join(label).strip(), nums
+
+
+def table_check(words: list[dict]) -> dict:
+    rows = [_row_parts(r) for r in rows_from_words(words)]
+    findings, checked = [], 0
+    # totals
+    for i, (label, nums) in enumerate(rows):
+        if not TOTAL_RE.match(label.replace(" ", "")) or not nums:
+            continue
+        body = []
+        for lab, ns in reversed(rows[:i]):
+            if TOTAL_RE.match(lab.replace(" ", "")) or len(ns) != len(nums):
+                break
+            body.append(ns)
+        if len(body) < 2:
+            continue
+        for c in range(len(nums)):
+            checked += 1
+            s = sum(r[c] for r in body)
+            if abs(s - nums[c]) > 1e-6 * max(1.0, abs(nums[c])):
+                findings.append({"kind": "total", "row": label, "column": c + 1, "sum": s, "printed": nums[c]})
+    # monotonic over ordinal labels (1인, 2인 ...): one decreasing step in an otherwise rising column
+    run = [(int(m.group(1)), nums) for label, nums in rows if (m := ORDINAL_RE.match(label)) and nums]
+    if len(run) >= 3 and all(b[0] == a[0] + 1 for a, b in zip(run, run[1:])):
+        width = min(len(ns) for _, ns in run)
+        for c in range(width):
+            col = [ns[c] for _, ns in run]
+            ups = sum(1 for a, b in zip(col, col[1:]) if b > a)
+            downs = [(run[k + 1][0], col[k], col[k + 1]) for k in range(len(col) - 1) if col[k + 1] < col[k]]
+            checked += 1
+            if downs and ups >= len(col) - 1 - len(downs) and len(downs) == 1 and ups >= 2:
+                findings.append({"kind": "monotonic", "column": c + 1, "at": downs[0][0], "before": downs[0][1],
+                                 "value": downs[0][2]})
+    if not checked:
+        return {"state": "n/a"}
+    return {"state": "fail" if findings else "pass", "checked": checked, "findings": findings,
+            "reasons": [f"표 검산 불일치 {len(findings)}건"] if findings else []}
+
+
+# ---------------------------------------------------------------- table of contents
+
+_STRIP = re.compile(r"^(제\s*\d+\s*[편장절관]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+|\d+(\.\d+)*\.?|[가-하]\.|\(\d+\)|[①-⑳])\s*")
+
+
+def norm_title(t: str) -> str:
+    t = unicodedata.normalize("NFKC", t or "")
+    t = re.sub(r"\[[^\]]*\]$", "", t.strip())
+    t = _STRIP.sub("", t)
+    return re.sub(r"[\s·･.,:：\-–—()\[\]「」『』<>]", "", t)
+
+
+def toc_check(entries: list[dict], page_texts: dict[int, str]) -> dict:
+    """entries [{title, page}] (PDF page numbers). A title is found when its normalized form appears in the
+    normalized text of its page or the next one."""
+    found, missing = [], []
+    normed = {p: norm_title(t).replace("\n", "") for p, t in page_texts.items()}
+    for e in entries:
+        p = e.get("page")
+        key = norm_title(e.get("title", ""))
+        if not p or not key or (p not in normed and p + 1 not in normed):
+            continue
+        hit = any(key in normed.get(q, "") for q in (p, p + 1))
+        (found if hit else missing).append({"title": e.get("title"), "page": p})
+    return {"entries": len(found) + len(missing), "found": len(found), "missing": missing}
+
+
+# ---------------------------------------------------------------- verdict
+
+def verdict(page: dict, g: dict) -> dict:
+    """Combine the gates of one OCR'd page."""
+    reasons, states = [], {}
+    for key in ("confidence", "numbers", "layer", "table", "toc"):
+        r = page.get("gates", {}).get(key)
+        if not r:
+            continue
+        states[key] = r["state"]
+        if r["state"] == "fail":
+            reasons += r.get("reasons", [f"{key} 실패"])
+    num = states.get("numbers")
+    if num == "unverified" and g.get("require_two_engines", True):
+        reasons.append("숫자를 두 번째 엔진으로 확인하지 못함")
+    conf = states.get("confidence")
+    if conf == "unmeasured" and num not in ("pass", "n/a"):
+        reasons.append("신뢰도 없음(Windows OCR)·숫자 교차 확인 없음")
+    return {"gate": "hold" if reasons else "pass", "states": states, "reasons": reasons}
