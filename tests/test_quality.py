@@ -352,5 +352,17 @@ class RotateKeepsCorners(unittest.TestCase):
         self.assertLess(abs(box[1] - 4), 3)
 
 
+@unittest.skipUnless(HAVE_CV, "OpenCV 없음")
+class EnlargeInterpolation(unittest.TestCase):
+    def test_choices(self):
+        import numpy as np
+        g = np.full((20, 30), 255, np.uint8)
+        g[5:15, 10:12] = 0
+        for name in ("lanczos", "cubic", "linear"):
+            self.assertEqual(prep.enlarge(g, 2.5, 0.0, name).shape, (50, 75))
+        with self.assertRaises(ValueError):
+            prep.enlarge(g, 2.0, 0.0, "nearest-ish")
+
+
 if __name__ == "__main__":
     unittest.main()

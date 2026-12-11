@@ -23,7 +23,10 @@ DEFAULTS = {
     "lowres_dpi": 200,          # source pictures below this resolution are enlarged here instead of by the renderer
     "target_dpi": 300,
     "sharpen": 0.6,             # unsharp mask amount after enlarging (0: none)
+    "interpolation": "lanczos", # lanczos | cubic | linear: how a low-resolution picture is enlarged
 }
+
+INTERPOLATION = {"lanczos": "INTER_LANCZOS4", "cubic": "INTER_CUBIC", "linear": "INTER_LINEAR"}
 
 
 def settings_of(settings: dict) -> dict:
@@ -139,10 +142,13 @@ def map_words(words: list[dict], transform: dict | None) -> list[dict]:
     return out
 
 
-def enlarge(gray, factor: float, sharpen: float):
+def enlarge(gray, factor: float, sharpen: float, interpolation: str = "lanczos"):
     import cv2
     h, w = gray.shape
-    big = cv2.resize(gray, (int(round(w * factor)), int(round(h * factor))), interpolation=cv2.INTER_LANCZOS4)
+    name = INTERPOLATION.get(str(interpolation).lower())
+    if not name:
+        raise ValueError(f"preprocess.interpolation은 {', '.join(INTERPOLATION)} 중 하나: {interpolation}")
+    big = cv2.resize(gray, (int(round(w * factor)), int(round(h * factor))), interpolation=getattr(cv2, name))
     if sharpen > 0:
         blur = cv2.GaussianBlur(big, (0, 0), max(0.8, factor * 0.5))
         big = cv2.addWeighted(big, 1 + sharpen, blur, -sharpen, 0)
@@ -160,7 +166,7 @@ def prepare(path, opts: dict, source_dpi: float | None = None, render_dpi: float
     if source_dpi and render_dpi and source_dpi < float(opts["lowres_dpi"]) and render_dpi < float(opts["target_dpi"]):
         gray = _load_gray(path)
         factor = float(opts["target_dpi"]) / float(render_dpi)
-        gray = enlarge(gray, factor, float(opts["sharpen"]))
+        gray = enlarge(gray, factor, float(opts["sharpen"]), opts.get("interpolation", "lanczos"))
         transform["scale"] = factor
         changed = True
         notes.append(f"저해상도 원본(약 {source_dpi:.0f}dpi)을 {opts['target_dpi']}dpi로 확대해 읽음")
