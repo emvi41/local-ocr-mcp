@@ -201,6 +201,10 @@ def score_page(tp: dict, op: dict | None) -> dict:
            "missed_numbers": sorted((ref_nums - hyp_nums).elements())[:12],
            "gate": op.get("quality", {}).get("gate"), "source": op.get("source")}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
+    th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
+    oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}
+    row["headings"] = {"truth": len(th), "found": len(oh), "correct": len(set(th) & set(oh)),
+                       "level_ok": sum(1 for k in set(th) & set(oh) if th[k] == oh[k])}
     return row
 
 
@@ -218,6 +222,8 @@ def score(result: dict, truth: dict) -> dict:
             tot["pass_pages"] += 1
         for k in ("tables", "found", "tables_exact", "cells", "cells_structure_ok", "cells_text_ok"):
             tot["t_" + k] += r.get("tables", {}).get(k, 0)
+        for k in ("truth", "found", "correct", "level_ok"):
+            tot["h_" + k] += r.get("headings", {}).get(k, 0)
     total = {
         "pages": len(rows), "pass_pages": tot["pass_pages"], "chars": tot["ref_chars"],
         "cer": round(tot["errors"] / max(1, tot["ref_chars"]), 4),
@@ -228,6 +234,9 @@ def score(result: dict, truth: dict) -> dict:
         "tables": tot["t_tables"], "tables_found": tot["t_found"], "tables_exact": tot["t_tables_exact"],
         "cells": tot["t_cells"], "cell_structure_acc": round(tot["t_cells_structure_ok"] / max(1, tot["t_cells"]), 4),
         "cell_text_acc": round(tot["t_cells_text_ok"] / max(1, tot["t_cells"]), 4),
+        "heading_recall": round(tot["h_correct"] / max(1, tot["h_truth"]), 4),
+        "heading_precision": round(tot["h_correct"] / max(1, tot["h_found"]), 4),
+        "heading_level_acc": round(tot["h_level_ok"] / max(1, tot["h_correct"]), 4),
     }
     return {"total": total, "pages": rows}
 
@@ -267,7 +276,8 @@ def bench(work, pdf: str, truth_path: str, variants: str | None = None, engine_n
             progress(f"{kind}: {json.dumps(sc['total'], ensure_ascii=False)}")
     out["summary"] = {k: {kk: v["total"].get(kk) for kk in (
         "cer", "line_cer", "number_error_rate", "numbers_extra", "wrong_numbers_on_pass_pages",
-        "cell_structure_acc", "cell_text_acc", "pass_pages", "pages", "seconds_per_page")}
+        "cell_structure_acc", "cell_text_acc", "heading_recall", "heading_precision", "heading_level_acc",
+        "pass_pages", "pages", "seconds_per_page")}
         for k, v in out["runs"].items()}
     store.write_json(Path(work) / f"truth-bench-{Path(pdf).stem}.json", out)
     return out

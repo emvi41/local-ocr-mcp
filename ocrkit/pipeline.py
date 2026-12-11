@@ -21,7 +21,7 @@ import re
 import time
 from pathlib import Path
 
-from . import __version__, config, engines, gates, pdfscan, prep, raster, store
+from . import __version__, config, engines, gates, pdfscan, prep, raster, store, structure
 
 CID_RE = re.compile(r"\(cid:\d+\)")
 UNKNOWN_GLYPH = "�"
@@ -199,7 +199,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
     layer_lines = page_row.get("lines", []) if page_row.get("text_layer_usable") else []
     layer_boxes = [ln["bbox"] for ln in layer_lines]
     spans = [{"source": "text_layer", "bbox": ln["bbox"], "text": CID_RE.sub(UNKNOWN_GLYPH, ln["text"])}
-             for ln in layer_lines]
+             | {k: ln[k] for k in ("size", "bold") if k in ln} for ln in layer_lines]
     kept, covered_words = [], []
     out = {"page": page_row["page"], "plan": plan, "measured_chars": page_row.get("measured_chars", 0)
            if page_row.get("text_layer_usable") else 0, "warnings": list(warnings or [])}
@@ -214,6 +214,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             reason = "OCR 엔진이 없어 그림 속 글자를 읽지 못함" if not engines_used else "OCR 결과 없음"
             out["quality"] = {"gate": "missing", "states": {}, "reasons": [reason]}
             out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
+            out["numbers"] = page_numbers(spans, out["tables"], None)
             return out
         primary = ocr.get(engines_used[0]) or []
         secondary = ocr.get(engines_used[1]) if len(engines_used) > 1 else None
@@ -246,9 +247,9 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         ratio = float(g.get("margin_vertical_ratio", 1.5) or 0)
         for ln in kept:
             span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
-                    "conf": ln["conf"]}
+                    "conf": ln["conf"], "size": round(ln["bbox"][3] - ln["bbox"][1], 1), "words": ln["words"]}
             if _is_noise(ln, secondary, "kor" in str(settings.get("lang", ""))):
-                noise.append(dict(span, source="ocr_noise"))
+                noise.append({k: v for k, v in span.items() if k != "words"} | {"source": "ocr_noise"})
                 continue
             if _is_running(ln, bands or {}):
                 span["running"] = True
@@ -295,6 +296,9 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["warnings"].append(f"그림의 일부로 보고 뺀 OCR 줄 {len(noise)}개(글자 {sum(_nonspace(n['text']) for n in noise)})")
     if "tables" not in out:
         out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
+    out["numbers"] = page_numbers(spans, out["tables"], secondary if plan in ("ocr", "mixed") else None)
+    for sp in spans:
+        sp.pop("words", None)
     text = "\n".join(s["text"] for s in spans)
     ocr_chars = sum(_nonspace(s["text"]) for s in spans if s["source"] == "ocr")
     out.update(text=text, chars=_nonspace(text), ocr_chars=ocr_chars, spans=spans,
@@ -321,6 +325,32 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 TABLES_VERSION = 2
+
+
+def page_numbers(spans: list[dict], tables_: list[dict], secondary) -> list[dict]:
+    """Every numeric token of the page (structure.py): text-layer lines, OCR words, table cells. A line that
+    lies in a table gives its numbers through the table's cells, not twice."""
+    tb = [t["bbox"] for t in tables_]
+
+    def in_table(b):
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        return any(t[0] <= cx <= t[2] and t[1] <= cy <= t[3] for t in tb)
+    out = []
+    for i, sp in enumerate(spans):
+        if "table" in sp or in_table(sp["bbox"]):
+            continue
+        if sp["source"] == "text_layer":
+            rows = structure.line_numbers(sp["text"], sp["bbox"], "text_layer", None, "text_layer", None)
+        else:
+            rows = structure.word_numbers(sp.get("words") or [], secondary)
+        for r in rows:
+            r["line"] = i
+            if sp.get("margin"):
+                r["margin"] = True
+            if sp.get("running"):
+                r["running"] = True
+        out += rows
+    return out + structure.cell_numbers(tables_)
 
 
 def page_tables(page_row: dict, usable: bool, ocr_words: list[dict], check_words: list[dict] | None) -> list[dict]:
@@ -648,6 +678,8 @@ def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | 
                                {"hash": (v.get("hash") or {}).get("state", v.get("state"))}
                                for k, v in status.items()}},
         "scan": pdfscan.summary(sc), "toc": toc, "errors": errors,
+        "bookmarks": [{"title": o["title"], "page": o["page"], "level": o.get("level")}
+                      for o in sc.get("outlines", []) if o.get("title")],
         "parallel": {"workers": nworkers, "threads_each": threads, "ocr_pages": len(need),
                      "check": "same_box" if check_pair(settings, names) else ("separate" if len(names) > 1 else "none")},
         "seconds": round(time.time() - t0, 1), "pages": out_pages,
@@ -677,8 +709,14 @@ def write_outputs(work, result: dict) -> None:
         for p in result["pages"]:
             keep[p["page"]] = p
         result = dict(result, pages=[keep[k] for k in sorted(keep)])
+    lines = {p["page"]: page_lines(p) for p in result["pages"]}
+    hd = structure.headings([{"page": k, "lines": v} for k, v in lines.items()], result.get("bookmarks", []),
+                            (config.load(work).get("structure") or {}))
+    for p in result["pages"]:
+        p["headings"] = hd.get(p["page"], [])
     store.write_json(d / "result.json", result)
     store.write_json(d / "pages.json", export_pages(result))
+    store.write_json(d / "pages-2.json", export_pages2(result, lines))
     for p in result["pages"]:
         store.write_text(d / "pages" / f"p{p['page']:04d}.md", page_markdown(p))
     store.write_text(d / "index.md", index_markdown(result))
@@ -697,6 +735,53 @@ def export_pages(result: dict) -> dict:
     return {"schema": "local-ocr/pages-1", "doc_id": result["doc_id"], "source": result["source"],
             "engines": result["engines"]["used"], "coordinates": "pt, 쪽 CropBox 왼쪽 위 원점",
             "pages": rows}
+
+
+def page_lines(p: dict) -> list[dict]:
+    """pages-2 lines[]: every text span of the page in reading order, with where it came from."""
+    tb = [t["bbox"] for t in p.get("tables", [])]
+    out = []
+    for i, sp in enumerate(p.get("spans", [])):
+        row = {"text": sp["text"], "bbox": sp["bbox"], "source": sp["source"], "conf": sp.get("conf")}
+        if sp.get("engine"):
+            row["engine"] = sp["engine"]
+        for k in ("size", "bold", "margin", "running"):
+            if sp.get(k):
+                row[k] = sp[k]
+        if sp.get("source") == "ocr" and sp.get("size"):
+            row["size_basis"] = "box_height"
+        if "table" in sp:
+            row["table"], row["cell"] = sp["table"], sp["cell"]
+        else:
+            cx, cy = (sp["bbox"][0] + sp["bbox"][2]) / 2, (sp["bbox"][1] + sp["bbox"][3]) / 2
+            ti = next((j for j, t in enumerate(tb) if t[0] <= cx <= t[2] and t[1] <= cy <= t[3]), None)
+            if ti is not None:
+                row["table"] = ti
+        out.append(row)
+    return out
+
+
+PAGES2 = "local-ocr/pages-2"
+
+
+def export_pages2(result: dict, lines: dict | None = None) -> dict:
+    """The pages-2 contract (welfare-rule-audit design 8.1): everything pages-1 has, and per page lines[],
+    numbers[], tables[], headings[] and gate; per document bookmarks[]. Schema: schema/pages-2.schema.json."""
+    base = export_pages(result)
+    by = {p["page"]: p for p in result["pages"]}
+    rows = []
+    for r in base["pages"]:
+        p = by[r["page"]]
+        q = p["quality"]
+        rows.append(dict(r, lines=(lines or {}).get(r["page"]) or page_lines(p),
+                         numbers=p.get("numbers", []),
+                         tables=p.get("tables", []),
+                         headings=[{k: h.get(k) for k in ("text", "level", "level_basis", "basis", "bbox", "line",
+                                                          "style")} for h in p.get("headings", [])],
+                         gate={"result": q["gate"], "reasons": q["reasons"], "states": q.get("states", {})}))
+    return {"schema": PAGES2, "doc_id": base["doc_id"], "source": base["source"], "page_count": base["source"]["pages"],
+            "engines": base["engines"], "coordinates": base["coordinates"], "kit": result.get("kit"),
+            "bookmarks": result.get("bookmarks", []), "pages": rows}
 
 
 def page_markdown(p: dict) -> str:
@@ -744,7 +829,8 @@ def summarize(result: dict, d: Path) -> dict:
             "hold_pages": [p["page"] for p in pages if p["quality"]["gate"] == "hold"][:200],
             "missing_pages": [p["page"] for p in pages if p["quality"]["gate"] == "missing"][:200],
             "errors": result["errors"][:20], "seconds": result["seconds"],
-            "outputs": {"pages_json": str(d / "pages.json"), "result_json": str(d / "result.json"),
+            "outputs": {"pages_json": str(d / "pages.json"), "pages2_json": str(d / "pages-2.json"),
+                        "result_json": str(d / "result.json"),
                         "index_md": str(d / "index.md")}}
 
 

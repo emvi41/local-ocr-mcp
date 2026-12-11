@@ -38,6 +38,7 @@ jobs:
       - name: Unit tests (build host, with the package's own pinned libraries)
         run: |
           python -m pip install --only-binary=:all: --no-deps --require-hashes -r portable/requirements-win64.txt
+          python -m pip install jsonschema   # contract test only; not in the package
           python -X utf8 -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Download Python embeddable (amd64)

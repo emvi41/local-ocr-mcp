@@ -1,0 +1,461 @@
+{
+ "schema": "local-ocr/pages-2",
+ "doc_id": "70d091ab97da",
+ "source": {
+  "name": "s.pdf",
+  "sha256": "70d091ab97da52c30dded9c0b92e2417afe95f6069cc0e019fc9a697710aa9ba",
+  "pages": 4
+ },
+ "page_count": 4,
+ "engines": [
+  "fake",
+  "fake2"
+ ],
+ "coordinates": "pt, 쪽 CropBox 왼쪽 위 원점",
+ "bookmarks": [],
+ "pages": [
+  {
+   "page": 1,
+   "text": "Rule one: income below 1,500,000 won\nSecond line of text here",
+   "source": "text_layer",
+   "plan": "text_layer",
+   "chars": 51,
+   "measured_chars": 51,
+   "ocr_chars": 0,
+   "quality": {
+    "gate": "pass",
+    "reasons": []
+   },
+   "warnings": [],
+   "spans": [
+    {
+     "source": "text_layer",
+     "bbox": [
+      30.0,
+      42.48,
+      240.11,
+      54.48
+     ],
+     "chars": 31
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      30.0,
+      72.48,
+      156.07,
+      84.48
+     ],
+     "chars": 20
+    }
+   ],
+   "lines": [
+    {
+     "text": "Rule one: income below 1,500,000 won",
+     "bbox": [
+      30.0,
+      42.48,
+      240.11,
+      54.48
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.0
+    },
+    {
+     "text": "Second line of text here",
+     "bbox": [
+      30.0,
+      72.48,
+      156.07,
+      84.48
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.0
+    }
+   ],
+   "numbers": [
+    {
+     "value": "1500000",
+     "raw": "1,500,000",
+     "bbox": [
+      164.24,
+      42.48,
+      216.76,
+      54.48
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 0
+    }
+   ],
+   "tables": [],
+   "headings": [],
+   "gate": {
+    "result": "pass",
+    "reasons": [],
+    "states": {}
+   }
+  },
+  {
+   "page": 2,
+   "text": "기준액 1,500,000원\n소득인정액 30%",
+   "source": "ocr",
+   "plan": "ocr",
+   "chars": 21,
+   "measured_chars": 0,
+   "ocr_chars": 21,
+   "quality": {
+    "gate": "hold",
+    "reasons": [
+     "두 엔진 숫자 불일치 1건: 30↔80"
+    ]
+   },
+   "warnings": [
+    "쪽 전체를 그리지 못해 그림 원본만 OCR함: 그림 위에 그린 글자·도형은 빠질 수 있음"
+   ],
+   "spans": [
+    {
+     "source": "ocr",
+     "engine": "fake",
+     "bbox": [
+      54.0,
+      54.0,
+      230.0,
+      70.0
+     ],
+     "conf": 0.965,
+     "chars": 13
+    },
+    {
+     "source": "ocr",
+     "engine": "fake",
+     "bbox": [
+      54.0,
+      90.0,
+      170.0,
+      106.0
+     ],
+     "conf": 0.92,
+     "chars": 8
+    }
+   ],
+   "lines": [
+    {
+     "text": "기준액 1,500,000원",
+     "bbox": [
+      54.0,
+      54.0,
+      230.0,
+      70.0
+     ],
+     "source": "ocr",
+     "conf": 0.965,
+     "engine": "fake",
+     "size": 16.0,
+     "size_basis": "box_height"
+    },
+    {
+     "text": "소득인정액 30%",
+     "bbox": [
+      54.0,
+      90.0,
+      170.0,
+      106.0
+     ],
+     "source": "ocr",
+     "conf": 0.92,
+     "engine": "fake",
+     "size": 16.0,
+     "size_basis": "box_height"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "1500000",
+     "raw": "1,500,000원",
+     "bbox": [
+      120.0,
+      54.0,
+      230.0,
+      70.0
+     ],
+     "bbox_basis": "word",
+     "conf": 0.96,
+     "source": "ocr",
+     "check": "second_reading",
+     "agree": true,
+     "line": 0
+    },
+    {
+     "value": "30",
+     "raw": "30%",
+     "bbox": [
+      140.0,
+      90.0,
+      170.0,
+      106.0
+     ],
+     "bbox_basis": "word",
+     "conf": 0.91,
+     "source": "ocr",
+     "check": "second_reading",
+     "agree": false,
+     "line": 1
+    }
+   ],
+   "tables": [],
+   "headings": [
+    {
+     "text": "기준액 1,500,000원",
+     "level": 1,
+     "level_basis": "font",
+     "basis": [
+      "font:16.0pt"
+     ],
+     "bbox": [
+      54.0,
+      54.0,
+      230.0,
+      70.0
+     ],
+     "line": 0,
+     "style": null
+    },
+    {
+     "text": "소득인정액 30%",
+     "level": 1,
+     "level_basis": "font",
+     "basis": [
+      "font:16.0pt"
+     ],
+     "bbox": [
+      54.0,
+      90.0,
+      170.0,
+      106.0
+     ],
+     "line": 1,
+     "style": null
+    }
+   ],
+   "gate": {
+    "result": "hold",
+    "reasons": [
+     "두 엔진 숫자 불일치 1건: 30↔80"
+    ],
+    "states": {
+     "confidence": "pass",
+     "numbers": "fail",
+     "format": "pass",
+     "table": "n/a"
+    }
+   }
+  },
+  {
+   "page": 3,
+   "text": "",
+   "source": "empty",
+   "plan": "empty",
+   "chars": 0,
+   "measured_chars": 0,
+   "ocr_chars": 0,
+   "quality": {
+    "gate": "pass",
+    "reasons": []
+   },
+   "warnings": [],
+   "spans": [],
+   "lines": [],
+   "numbers": [],
+   "tables": [],
+   "headings": [],
+   "gate": {
+    "result": "pass",
+    "reasons": [],
+    "states": {}
+   }
+  },
+  {
+   "page": 4,
+   "text": "Header text of the mixed page is long\n기준액 1,500,000원\n소득인정액 30%",
+   "source": "mixed",
+   "plan": "mixed",
+   "chars": 51,
+   "measured_chars": 30,
+   "ocr_chars": 21,
+   "quality": {
+    "gate": "hold",
+    "reasons": [
+     "두 엔진 숫자 불일치 1건: 30↔80"
+    ]
+   },
+   "warnings": [
+    "쪽 전체를 그리지 못해 그림 원본만 OCR함: 그림 위에 그린 글자·도형은 빠질 수 있음"
+   ],
+   "spans": [
+    {
+     "source": "text_layer",
+     "bbox": [
+      30.0,
+      22.48,
+      228.77,
+      34.48
+     ],
+     "chars": 30
+    },
+    {
+     "source": "ocr",
+     "engine": "fake",
+     "bbox": [
+      54.0,
+      104.0,
+      230.0,
+      120.0
+     ],
+     "conf": 0.965,
+     "chars": 13
+    },
+    {
+     "source": "ocr",
+     "engine": "fake",
+     "bbox": [
+      54.0,
+      140.0,
+      170.0,
+      156.0
+     ],
+     "conf": 0.92,
+     "chars": 8
+    }
+   ],
+   "lines": [
+    {
+     "text": "Header text of the mixed page is long",
+     "bbox": [
+      30.0,
+      22.48,
+      228.77,
+      34.48
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.0
+    },
+    {
+     "text": "기준액 1,500,000원",
+     "bbox": [
+      54.0,
+      104.0,
+      230.0,
+      120.0
+     ],
+     "source": "ocr",
+     "conf": 0.965,
+     "engine": "fake",
+     "size": 16.0,
+     "size_basis": "box_height"
+    },
+    {
+     "text": "소득인정액 30%",
+     "bbox": [
+      54.0,
+      140.0,
+      170.0,
+      156.0
+     ],
+     "source": "ocr",
+     "conf": 0.92,
+     "engine": "fake",
+     "size": 16.0,
+     "size_basis": "box_height"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "1500000",
+     "raw": "1,500,000원",
+     "bbox": [
+      120.0,
+      104.0,
+      230.0,
+      120.0
+     ],
+     "bbox_basis": "word",
+     "conf": 0.96,
+     "source": "ocr",
+     "check": "second_reading",
+     "agree": true,
+     "line": 1
+    },
+    {
+     "value": "30",
+     "raw": "30%",
+     "bbox": [
+      140.0,
+      140.0,
+      170.0,
+      156.0
+     ],
+     "bbox_basis": "word",
+     "conf": 0.91,
+     "source": "ocr",
+     "check": "second_reading",
+     "agree": false,
+     "line": 2
+    }
+   ],
+   "tables": [],
+   "headings": [
+    {
+     "text": "기준액 1,500,000원",
+     "level": 1,
+     "level_basis": "font",
+     "basis": [
+      "font:16.0pt"
+     ],
+     "bbox": [
+      54.0,
+      104.0,
+      230.0,
+      120.0
+     ],
+     "line": 1,
+     "style": null
+    },
+    {
+     "text": "소득인정액 30%",
+     "level": 1,
+     "level_basis": "font",
+     "basis": [
+      "font:16.0pt"
+     ],
+     "bbox": [
+      54.0,
+      140.0,
+      170.0,
+      156.0
+     ],
+     "line": 2,
+     "style": null
+    }
+   ],
+   "gate": {
+    "result": "hold",
+    "reasons": [
+     "두 엔진 숫자 불일치 1건: 30↔80"
+    ],
+    "states": {
+     "confidence": "pass",
+     "numbers": "fail",
+     "format": "pass",
+     "table": "n/a"
+    }
+   }
+  }
+ ]
+}

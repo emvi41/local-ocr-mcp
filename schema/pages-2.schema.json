@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "local-ocr/pages-2",
+  "title": "쪽별 지침 본문과 구조(welfare-rule-audit 설계 8.1 pages-2 계약)",
+  "description": "pages-1의 모든 칸에 쪽마다 lines·numbers·tables·headings·gate, 문서에 bookmarks를 더한 것. 좌표는 pt, 쪽 CropBox 왼쪽 위 원점(x 오른쪽, y 아래).",
+  "type": "object",
+  "required": ["schema", "doc_id", "source", "page_count", "bookmarks", "pages"],
+  "properties": {
+    "schema": {"const": "local-ocr/pages-2"},
+    "doc_id": {"type": "string", "description": "PDF sha256 앞 12자"},
+    "source": {"type": "object", "required": ["name", "sha256", "pages"],
+               "properties": {"name": {"type": "string"}, "sha256": {"type": "string"}, "pages": {"type": "integer", "minimum": 0}}},
+    "page_count": {"type": "integer", "minimum": 0, "description": "PDF 쪽 트리의 쪽 수(source.pages와 같음)"},
+    "engines": {"type": "array", "items": {"type": "string"}, "description": "주 엔진이 먼저"},
+    "coordinates": {"type": "string"},
+    "kit": {"type": ["string", "null"], "description": "local-ocr 판"},
+    "bookmarks": {"type": "array", "items": {"$ref": "#/$defs/bookmark"}},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}}
+  },
+  "$defs": {
+    "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+    "conf": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "OCR 신뢰도 0~1, 글자층은 null"},
+    "bookmark": {
+      "type": "object", "required": ["title", "page", "level"],
+      "properties": {"title": {"type": "string"}, "page": {"type": ["integer", "null"], "minimum": 1,
+                     "description": "PDF 쪽 번호, 대상을 풀지 못하면 null"},
+                     "level": {"type": ["integer", "null"], "minimum": 1}}
+    },
+    "line": {
+      "type": "object", "required": ["text", "bbox", "source", "conf"],
+      "properties": {
+        "text": {"type": "string"},
+        "bbox": {"$ref": "#/$defs/bbox"},
+        "source": {"enum": ["text_layer", "ocr"]},
+        "engine": {"type": "string"},
+        "conf": {"$ref": "#/$defs/conf"},
+        "size": {"type": "number", "description": "글자 크기 pt(글자층: 글리프 크기 중앙값, OCR: 상자 높이 = size_basis box_height)"},
+        "size_basis": {"const": "box_height"},
+        "bold": {"type": "boolean"},
+        "margin": {"type": "boolean", "description": "본문 밖 여백의 세로 글자(편 표시 등): 쪽 판정에서 뺌"},
+        "running": {"type": "boolean", "description": "여러 쪽 같은 자리에 되풀이되는 머리말·꼬리말"},
+        "table": {"type": "integer", "minimum": 0, "description": "이 줄이 놓인 표(tables[] 번호)"},
+        "cell": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
+                 "description": "OCR 표 칸에서 온 줄이면 [행, 열]"}
+      }
+    },
+    "number": {
+      "type": "object", "required": ["value", "raw", "bbox", "bbox_basis", "conf", "source", "check", "agree"],
+      "properties": {
+        "value": {"type": "string", "pattern": "^\\d+(\\.\\d+)?$", "description": "쉼표 뺀 값"},
+        "raw": {"type": "string", "description": "쓰인 그대로(앞 부호·뒤 단위 포함)"},
+        "bbox": {"$ref": "#/$defs/bbox"},
+        "bbox_basis": {"enum": ["word", "cell", "line_share"], "description": "line_share는 줄 상자를 글자 비율로 나눈 추정"},
+        "conf": {"$ref": "#/$defs/conf"},
+        "source": {"enum": ["text_layer", "ocr"]},
+        "check": {"enum": ["text_layer", "second_reading", "none"]},
+        "agree": {"type": ["boolean", "null"], "description": "두 번째 판독과 같은 값인가. text_layer·none이면 null"},
+        "line": {"type": "integer", "minimum": 0},
+        "table": {"type": "integer", "minimum": 0},
+        "cell": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+        "margin": {"type": "boolean"},
+        "running": {"type": "boolean"}
+      }
+    },
+    "cell": {
+      "type": "object", "required": ["row", "col", "rowspan", "colspan", "bbox", "text", "header", "source", "conf"],
+      "properties": {
+        "row": {"type": "integer", "minimum": 0}, "col": {"type": "integer", "minimum": 0},
+        "rowspan": {"type": "integer", "minimum": 1}, "colspan": {"type": "integer", "minimum": 1},
+        "bbox": {"$ref": "#/$defs/bbox"},
+        "text": {"type": "string", "description": "칸 안 줄은 \\n으로 나눔"},
+        "header": {"type": "boolean"},
+        "source": {"enum": ["text_layer", "ocr", "mixed"]},
+        "conf": {"$ref": "#/$defs/conf", "description": "칸 OCR 단어 신뢰도의 최솟값"},
+        "check_text": {"type": "string", "description": "같은 칸의 두 번째 판독"},
+        "numbers_agree": {"type": "boolean"},
+        "reread": {"type": "boolean", "description": "칸 그림만 따로 다시 읽은 결과"},
+        "shaded": {"type": "boolean"},
+        "straddle": {"type": "boolean", "description": "단어 상자가 칸 경계를 넘음(구조 또는 판독 의심)"}
+      }
+    },
+    "table": {
+      "type": "object", "required": ["bbox", "rows", "cols", "header_rows", "source", "cells"],
+      "properties": {
+        "bbox": {"$ref": "#/$defs/bbox"},
+        "rows": {"type": "integer", "minimum": 1}, "cols": {"type": "integer", "minimum": 1},
+        "header_rows": {"type": "integer", "minimum": 0},
+        "source": {"enum": ["text_layer", "ocr", "mixed"]},
+        "irregular": {"type": "integer", "minimum": 0},
+        "cells": {"type": "array", "items": {"$ref": "#/$defs/cell"}}
+      }
+    },
+    "heading": {
+      "type": "object", "required": ["text", "level", "level_basis", "basis"],
+      "properties": {
+        "text": {"type": "string"},
+        "level": {"type": "integer", "minimum": 1, "description": "수준 추정(bookmark 근거일 때만 확정값)"},
+        "level_basis": {"enum": ["bookmark", "numbering_rank", "font"]},
+        "basis": {"type": "array", "items": {"type": "string"}, "minItems": 1,
+                  "description": "bookmark, numbering:<양식>, font:<크기·굵기>"},
+        "bbox": {"$ref": "#/$defs/bbox"},
+        "line": {"type": "integer", "minimum": 0, "description": "lines[] 번호"},
+        "style": {"type": ["string", "null"]}
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": ["page", "text", "source", "chars", "measured_chars", "ocr_chars", "quality", "lines", "numbers",
+                   "tables", "headings", "gate"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "text": {"type": "string"},
+        "source": {"enum": ["text_layer", "ocr", "mixed", "empty", "missing"]},
+        "plan": {"enum": ["text_layer", "mixed", "ocr", "empty"]},
+        "chars": {"type": "integer"}, "measured_chars": {"type": "integer"}, "ocr_chars": {"type": "integer"},
+        "quality": {"type": "object", "required": ["gate", "reasons"],
+                    "properties": {"gate": {"enum": ["pass", "hold", "missing"]},
+                                   "reasons": {"type": "array", "items": {"type": "string"}}}},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "spans": {"type": "array"},
+        "lines": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+        "numbers": {"type": "array", "items": {"$ref": "#/$defs/number"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "headings": {"type": "array", "items": {"$ref": "#/$defs/heading"}},
+        "gate": {"type": "object", "required": ["result", "reasons"],
+                 "properties": {"result": {"enum": ["pass", "hold", "missing"]},
+                                "reasons": {"type": "array", "items": {"type": "string"}},
+                                "states": {"type": "object"}}}
+      }
+    }
+  }
+}

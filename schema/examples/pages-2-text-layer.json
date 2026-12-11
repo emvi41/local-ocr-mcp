@@ -1,0 +1,6107 @@
+{
+ "schema": "local-ocr/pages-2",
+ "doc_id": "500df85ba294",
+ "source": {
+  "name": "synth.pdf",
+  "sha256": "500df85ba294965e90b51169ca76f9a60cd3031034778c7116e47655a8e3a6e7",
+  "pages": 7
+ },
+ "page_count": 7,
+ "engines": [],
+ "coordinates": "pt, 쪽 CropBox 왼쪽 위 원점",
+ "bookmarks": [
+  {
+   "title": "Ⅰ. 사업 개요",
+   "page": 1,
+   "level": 1
+  },
+  {
+   "title": "4. 급여 지급 절차",
+   "page": 1,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 1,
+   "level": 3
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 1,
+   "level": 3
+  },
+  {
+   "title": "2. 재산의 범위",
+   "page": 1,
+   "level": 2
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 1,
+   "level": 3
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 1,
+   "level": 3
+  },
+  {
+   "title": "Ⅱ. 선정기준",
+   "page": 2,
+   "level": 1
+  },
+  {
+   "title": "3. 부양의무자 기준",
+   "page": 2,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 2,
+   "level": 3
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 2,
+   "level": 3
+  },
+  {
+   "title": "2. 재산의 범위",
+   "page": 2,
+   "level": 2
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 2,
+   "level": 3
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 2,
+   "level": 3
+  },
+  {
+   "title": "Ⅲ. 급여의 종류와 수준",
+   "page": 3,
+   "level": 1
+  },
+  {
+   "title": "5. 확인조사",
+   "page": 3,
+   "level": 2
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 3,
+   "level": 3
+  },
+  {
+   "title": "다. 특례",
+   "page": 3,
+   "level": 3
+  },
+  {
+   "title": "3. 부양의무자 기준",
+   "page": 3,
+   "level": 2
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 3,
+   "level": 3
+  },
+  {
+   "title": "다. 특례",
+   "page": 3,
+   "level": 3
+  },
+  {
+   "title": "Ⅳ. 신청 및 조사",
+   "page": 4,
+   "level": 1
+  },
+  {
+   "title": "1. 소득인정액 산정",
+   "page": 4,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 4,
+   "level": 3
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 4,
+   "level": 3
+  },
+  {
+   "title": "5. 확인조사",
+   "page": 4,
+   "level": 2
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 4,
+   "level": 3
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 4,
+   "level": 3
+  },
+  {
+   "title": "Ⅴ. 사후관리",
+   "page": 5,
+   "level": 1
+  },
+  {
+   "title": "3. 부양의무자 기준",
+   "page": 5,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 5,
+   "level": 3
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 5,
+   "level": 3
+  },
+  {
+   "title": "6. 지급 중지와 환수",
+   "page": 5,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 5,
+   "level": 3
+  },
+  {
+   "title": "나. 공제 대상",
+   "page": 5,
+   "level": 3
+  },
+  {
+   "title": "Ⅵ. 급여 지급",
+   "page": 6,
+   "level": 1
+  },
+  {
+   "title": "2. 재산의 범위",
+   "page": 6,
+   "level": 2
+  },
+  {
+   "title": "다. 특례",
+   "page": 6,
+   "level": 3
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 6,
+   "level": 3
+  },
+  {
+   "title": "4. 급여 지급 절차",
+   "page": 6,
+   "level": 2
+  },
+  {
+   "title": "가. 기본 원칙",
+   "page": 6,
+   "level": 3
+  },
+  {
+   "title": "라. 예외 사항",
+   "page": 6,
+   "level": 3
+  }
+ ],
+ "pages": [
+  {
+   "page": 1,
+   "text": "Ⅰ. 사업 개요\n4. 급여 지급 절차\n가. 기본 원칙\n- ※ 금융재산 중 2,557,580원 이하는 생활준비금으로 보아 재산에서 제외한다.\n- 연간 지원 한도는 1인당 5,277,370원이고, 초과분은 본인이 부담한다.\n- 다만, 한부모가족에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.\n※ 장제급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 4종이다.\n나. 공제 대상\n- 다만, 장애인가구에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.\n○ 읍·면·동은 신청일로부터 14일 이내에 조사를 마치고 결과를 통지하여야 한다.\n기준 중위소득 대비 선정기준\n비고\n생계(32%)\n주거(48%)\n교육(50%)\n785,020\n1,177,531\n1,226,595\n단독가구\n1,090,204\n1,635,307\n1,703,445\n1,400,652\n2,100,979\n2,188,520\n1,783,363\n2,675,044\n2,786,505\n2,199,078\n3,298,617\n3,436,060\n2,587,414\n3,881,121\n4,042,835\n구 분\n1인\n2인\n3인\n4인\n5인\n6인\n2. 재산의 범위\n라. 예외 사항\n생계급여은 소득인정액이 기준 중위소득의 75% 이하인 가구에 지급한다.\n○ 재산의 소득환산율은 일반재산 월 1.04%, 금융재산 월 6.26%, 자동차 월 100%를 적용한다.\n장애인가구은 근로소득의 30%를 공제한 후 소득인정액을 산정한다.\n※ 주거급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 3종이다.\n나. 공제 대상\n○ 교육급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 5종이다.\n다만, 차상위계층에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.\n※ 주거급여 임차가구의 기준임대료는 1급지 5,089,190원, 4급지 738,990원이다.\n- 1 -",
+   "source": "text_layer",
+   "plan": "text_layer",
+   "chars": 753,
+   "measured_chars": 753,
+   "ocr_chars": 0,
+   "quality": {
+    "gate": "pass",
+    "reasons": []
+   },
+   "warnings": [],
+   "spans": [
+    {
+     "source": "text_layer",
+     "bbox": [
+      62.0,
+      74.0,
+      145.45,
+      89.0
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      70.0,
+      106.0,
+      162.36,
+      118.5
+     ],
+     "chars": 8
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      131.0,
+      139.19,
+      142.0
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      148.6,
+      430.51,
+      159.1
+     ],
+     "chars": 38
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      165.61,
+      395.96,
+      176.11
+     ],
+     "chars": 36
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      182.62,
+      442.5,
+      193.12
+     ],
+     "chars": 36
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      199.63,
+      409.54,
+      208.13
+     ],
+     "chars": 41
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      218.4,
+      139.19,
+      229.4
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      236.0,
+      442.5,
+      246.5
+     ],
+     "chars": 36
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      253.01,
+      435.84,
+      263.51
+     ],
+     "chars": 36
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      230.07,
+      280.19,
+      345.21,
+      289.69
+     ],
+     "chars": 12
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      473.71,
+      291.12,
+      491.57,
+      300.62
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.33,
+      302.04,
+      210.95,
+      311.54
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.33,
+      302.04,
+      310.95,
+      311.54
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.33,
+      302.04,
+      410.95,
+      311.54
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      168.93,
+      323.89,
+      206.35,
+      333.39
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      323.89,
+      310.67,
+      333.39
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      323.89,
+      410.67,
+      333.39
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      464.78,
+      323.89,
+      500.5,
+      333.39
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.61,
+      345.74,
+      210.67,
+      355.24
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      345.74,
+      310.67,
+      355.24
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      345.74,
+      410.67,
+      355.24
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.61,
+      367.59,
+      210.67,
+      377.09
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      367.59,
+      310.67,
+      377.09
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      367.59,
+      410.67,
+      377.09
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.61,
+      389.44,
+      210.67,
+      398.94
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      389.44,
+      310.67,
+      398.94
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      389.44,
+      410.67,
+      398.94
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.61,
+      411.29,
+      210.67,
+      420.79
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      411.29,
+      310.67,
+      420.79
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      411.29,
+      410.67,
+      420.79
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      164.61,
+      433.14,
+      210.67,
+      442.64
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      264.61,
+      433.14,
+      310.67,
+      442.64
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      364.61,
+      433.14,
+      410.67,
+      442.64
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      92.38,
+      291.12,
+      112.9,
+      300.62
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      323.89,
+      109.98,
+      333.39
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      345.74,
+      109.98,
+      355.24
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      367.59,
+      109.98,
+      377.09
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      389.44,
+      109.98,
+      398.94
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      411.29,
+      109.98,
+      420.79
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      95.3,
+      433.14,
+      109.98,
+      442.64
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      70.0,
+      468.82,
+      147.11,
+      481.32
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      493.82,
+      139.19,
+      504.82
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      511.42,
+      402.78,
+      521.92
+     ],
+     "chars": 32
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      528.43,
+      497.94,
+      538.93
+     ],
+     "chars": 46
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      545.44,
+      379.68,
+      555.94
+     ],
+     "chars": 30
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      562.45,
+      409.54,
+      570.95
+     ],
+     "chars": 41
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      581.22,
+      139.19,
+      592.22
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      598.82,
+      492.24,
+      609.32
+     ],
+     "chars": 41
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      615.83,
+      432.64,
+      626.33
+     ],
+     "chars": 35
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      632.84,
+      376.56,
+      641.34
+     ],
+     "chars": 44
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      289.13,
+      805.89,
+      306.15,
+      814.89
+     ],
+     "chars": 3
+    }
+   ],
+   "lines": [
+    {
+     "text": "Ⅰ. 사업 개요",
+     "bbox": [
+      62.0,
+      74.0,
+      145.45,
+      89.0
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 15.0,
+     "bold": true
+    },
+    {
+     "text": "4. 급여 지급 절차",
+     "bbox": [
+      70.0,
+      106.0,
+      162.36,
+      118.5
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.5,
+     "bold": true
+    },
+    {
+     "text": "가. 기본 원칙",
+     "bbox": [
+      78.0,
+      131.0,
+      139.19,
+      142.0
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "- ※ 금융재산 중 2,557,580원 이하는 생활준비금으로 보아 재산에서 제외한다.",
+     "bbox": [
+      78.0,
+      148.6,
+      430.51,
+      159.1
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "- 연간 지원 한도는 1인당 5,277,370원이고, 초과분은 본인이 부담한다.",
+     "bbox": [
+      78.0,
+      165.61,
+      395.96,
+      176.11
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "- 다만, 한부모가족에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.",
+     "bbox": [
+      78.0,
+      182.62,
+      442.5,
+      193.12
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 장제급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 4종이다.",
+     "bbox": [
+      78.0,
+      199.63,
+      409.54,
+      208.13
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "나. 공제 대상",
+     "bbox": [
+      78.0,
+      218.4,
+      139.19,
+      229.4
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "- 다만, 장애인가구에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.",
+     "bbox": [
+      78.0,
+      236.0,
+      442.5,
+      246.5
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "○ 읍·면·동은 신청일로부터 14일 이내에 조사를 마치고 결과를 통지하여야 한다.",
+     "bbox": [
+      78.0,
+      253.01,
+      435.84,
+      263.51
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "기준 중위소득 대비 선정기준",
+     "bbox": [
+      230.07,
+      280.19,
+      345.21,
+      289.69
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "비고",
+     "bbox": [
+      473.71,
+      291.12,
+      491.57,
+      300.62
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "생계(32%)",
+     "bbox": [
+      164.33,
+      302.04,
+      210.95,
+      311.54
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "주거(48%)",
+     "bbox": [
+      264.33,
+      302.04,
+      310.95,
+      311.54
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "교육(50%)",
+     "bbox": [
+      364.33,
+      302.04,
+      410.95,
+      311.54
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "785,020",
+     "bbox": [
+      168.93,
+      323.89,
+      206.35,
+      333.39
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,177,531",
+     "bbox": [
+      264.61,
+      323.89,
+      310.67,
+      333.39
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,226,595",
+     "bbox": [
+      364.61,
+      323.89,
+      410.67,
+      333.39
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "단독가구",
+     "bbox": [
+      464.78,
+      323.89,
+      500.5,
+      333.39
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,090,204",
+     "bbox": [
+      164.61,
+      345.74,
+      210.67,
+      355.24
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,635,307",
+     "bbox": [
+      264.61,
+      345.74,
+      310.67,
+      355.24
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,703,445",
+     "bbox": [
+      364.61,
+      345.74,
+      410.67,
+      355.24
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,400,652",
+     "bbox": [
+      164.61,
+      367.59,
+      210.67,
+      377.09
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,100,979",
+     "bbox": [
+      264.61,
+      367.59,
+      310.67,
+      377.09
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,188,520",
+     "bbox": [
+      364.61,
+      367.59,
+      410.67,
+      377.09
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1,783,363",
+     "bbox": [
+      164.61,
+      389.44,
+      210.67,
+      398.94
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,675,044",
+     "bbox": [
+      264.61,
+      389.44,
+      310.67,
+      398.94
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,786,505",
+     "bbox": [
+      364.61,
+      389.44,
+      410.67,
+      398.94
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,199,078",
+     "bbox": [
+      164.61,
+      411.29,
+      210.67,
+      420.79
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "3,298,617",
+     "bbox": [
+      264.61,
+      411.29,
+      310.67,
+      420.79
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "3,436,060",
+     "bbox": [
+      364.61,
+      411.29,
+      410.67,
+      420.79
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,587,414",
+     "bbox": [
+      164.61,
+      433.14,
+      210.67,
+      442.64
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "3,881,121",
+     "bbox": [
+      264.61,
+      433.14,
+      310.67,
+      442.64
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "4,042,835",
+     "bbox": [
+      364.61,
+      433.14,
+      410.67,
+      442.64
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "구 분",
+     "bbox": [
+      92.38,
+      291.12,
+      112.9,
+      300.62
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "1인",
+     "bbox": [
+      95.3,
+      323.89,
+      109.98,
+      333.39
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2인",
+     "bbox": [
+      95.3,
+      345.74,
+      109.98,
+      355.24
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "3인",
+     "bbox": [
+      95.3,
+      367.59,
+      109.98,
+      377.09
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "4인",
+     "bbox": [
+      95.3,
+      389.44,
+      109.98,
+      398.94
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "5인",
+     "bbox": [
+      95.3,
+      411.29,
+      109.98,
+      420.79
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "6인",
+     "bbox": [
+      95.3,
+      433.14,
+      109.98,
+      442.64
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2. 재산의 범위",
+     "bbox": [
+      70.0,
+      468.82,
+      147.11,
+      481.32
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.5,
+     "bold": true
+    },
+    {
+     "text": "라. 예외 사항",
+     "bbox": [
+      78.0,
+      493.82,
+      139.19,
+      504.82
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "생계급여은 소득인정액이 기준 중위소득의 75% 이하인 가구에 지급한다.",
+     "bbox": [
+      78.0,
+      511.42,
+      402.78,
+      521.92
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "○ 재산의 소득환산율은 일반재산 월 1.04%, 금융재산 월 6.26%, 자동차 월 100%를 적용한다.",
+     "bbox": [
+      78.0,
+      528.43,
+      497.94,
+      538.93
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "장애인가구은 근로소득의 30%를 공제한 후 소득인정액을 산정한다.",
+     "bbox": [
+      78.0,
+      545.44,
+      379.68,
+      555.94
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 주거급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 3종이다.",
+     "bbox": [
+      78.0,
+      562.45,
+      409.54,
+      570.95
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "나. 공제 대상",
+     "bbox": [
+      78.0,
+      581.22,
+      139.19,
+      592.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "○ 교육급여 신청 시 제출서류는 신청서, 소득·재산 신고서, 금융정보 제공 동의서 등 5종이다.",
+     "bbox": [
+      78.0,
+      598.82,
+      492.24,
+      609.32
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "다만, 차상위계층에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.",
+     "bbox": [
+      78.0,
+      615.83,
+      432.64,
+      626.33
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 주거급여 임차가구의 기준임대료는 1급지 5,089,190원, 4급지 738,990원이다.",
+     "bbox": [
+      78.0,
+      632.84,
+      376.56,
+      641.34
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "- 1 -",
+     "bbox": [
+      289.13,
+      805.89,
+      306.15,
+      814.89
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.0
+    }
+   ],
+   "numbers": [
+    {
+     "value": "4",
+     "raw": "4",
+     "bbox": [
+      70.0,
+      106.0,
+      78.4,
+      118.5
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 1
+    },
+    {
+     "value": "2557580",
+     "raw": "2,557,580원",
+     "bbox": [
+      160.5,
+      148.6,
+      228.0,
+      159.1
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 3
+    },
+    {
+     "value": "1",
+     "raw": "1인",
+     "bbox": [
+      164.72,
+      165.61,
+      171.94,
+      176.11
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 4
+    },
+    {
+     "value": "5277370",
+     "raw": "5,277,370원",
+     "bbox": [
+      193.62,
+      165.61,
+      258.66,
+      176.11
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 4
+    },
+    {
+     "value": "12",
+     "raw": "12개월",
+     "bbox": [
+      260.25,
+      182.62,
+      276.1,
+      193.12
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 5
+    },
+    {
+     "value": "4",
+     "raw": "4",
+     "bbox": [
+      378.26,
+      199.63,
+      384.52,
+      208.13
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 6
+    },
+    {
+     "value": "12",
+     "raw": "12개월",
+     "bbox": [
+      260.25,
+      236.0,
+      276.1,
+      246.5
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 8
+    },
+    {
+     "value": "14",
+     "raw": "14일",
+     "bbox": [
+      205.23,
+      253.01,
+      221.14,
+      263.51
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 9
+    },
+    {
+     "value": "2",
+     "raw": "2",
+     "bbox": [
+      70.0,
+      468.82,
+      78.57,
+      481.32
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 41
+    },
+    {
+     "value": "75",
+     "raw": "75%",
+     "bbox": [
+      261.21,
+      511.42,
+      277.86,
+      521.92
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 43
+    },
+    {
+     "value": "1.04",
+     "raw": "1.04%",
+     "bbox": [
+      222.81,
+      528.43,
+      251.77,
+      538.93
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 44
+    },
+    {
+     "value": "6.26",
+     "raw": "6.26%",
+     "bbox": [
+      324.17,
+      528.43,
+      353.13,
+      538.93
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 44
+    },
+    {
+     "value": "100",
+     "raw": "100%",
+     "bbox": [
+      418.3,
+      528.43,
+      440.02,
+      538.93
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 44
+    },
+    {
+     "value": "30",
+     "raw": "30%",
+     "bbox": [
+      186.94,
+      545.44,
+      203.7,
+      555.94
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 45
+    },
+    {
+     "value": "3",
+     "raw": "3",
+     "bbox": [
+      378.26,
+      562.45,
+      384.52,
+      570.95
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 46
+    },
+    {
+     "value": "5",
+     "raw": "5",
+     "bbox": [
+      453.16,
+      598.82,
+      460.98,
+      609.32
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 48
+    },
+    {
+     "value": "12",
+     "raw": "12개월",
+     "bbox": [
+      247.26,
+      615.83,
+      263.38,
+      626.33
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 49
+    },
+    {
+     "value": "1",
+     "raw": "1급",
+     "bbox": [
+      195.08,
+      632.84,
+      200.94,
+      641.34
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 50
+    },
+    {
+     "value": "5089190",
+     "raw": "5,089,190원",
+     "bbox": [
+      218.5,
+      632.84,
+      271.19,
+      641.34
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 50
+    },
+    {
+     "value": "4",
+     "raw": "4급",
+     "bbox": [
+      288.75,
+      632.84,
+      294.6,
+      641.34
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 50
+    },
+    {
+     "value": "738990",
+     "raw": "738,990원",
+     "bbox": [
+      312.16,
+      632.84,
+      353.14,
+      641.34
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 50
+    },
+    {
+     "value": "1",
+     "raw": "1",
+     "bbox": [
+      295.94,
+      805.89,
+      299.34,
+      814.89
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 51
+    },
+    {
+     "value": "32",
+     "raw": "32%",
+     "bbox": [
+      137.64,
+      295.87,
+      237.64,
+      317.72
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      1,
+      1
+     ]
+    },
+    {
+     "value": "48",
+     "raw": "48%",
+     "bbox": [
+      237.64,
+      295.87,
+      337.64,
+      317.72
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "value": "50",
+     "raw": "50%",
+     "bbox": [
+      337.64,
+      295.87,
+      437.64,
+      317.72
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      1,
+      3
+     ]
+    },
+    {
+     "value": "1",
+     "raw": "1인",
+     "bbox": [
+      67.64,
+      317.72,
+      137.64,
+      339.57
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "value": "785020",
+     "raw": "785,020",
+     "bbox": [
+      137.64,
+      317.72,
+      237.64,
+      339.57
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "value": "1177531",
+     "raw": "1,177,531",
+     "bbox": [
+      237.64,
+      317.72,
+      337.64,
+      339.57
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      2
+     ]
+    },
+    {
+     "value": "1226595",
+     "raw": "1,226,595",
+     "bbox": [
+      337.64,
+      317.72,
+      437.64,
+      339.57
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      3
+     ]
+    },
+    {
+     "value": "2",
+     "raw": "2인",
+     "bbox": [
+      67.64,
+      339.57,
+      137.64,
+      361.42
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      0
+     ]
+    },
+    {
+     "value": "1090204",
+     "raw": "1,090,204",
+     "bbox": [
+      137.64,
+      339.57,
+      237.64,
+      361.42
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      1
+     ]
+    },
+    {
+     "value": "1635307",
+     "raw": "1,635,307",
+     "bbox": [
+      237.64,
+      339.57,
+      337.64,
+      361.42
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      2
+     ]
+    },
+    {
+     "value": "1703445",
+     "raw": "1,703,445",
+     "bbox": [
+      337.64,
+      339.57,
+      437.64,
+      361.42
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      3
+     ]
+    },
+    {
+     "value": "3",
+     "raw": "3인",
+     "bbox": [
+      67.64,
+      361.42,
+      137.64,
+      383.27
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      0
+     ]
+    },
+    {
+     "value": "1400652",
+     "raw": "1,400,652",
+     "bbox": [
+      137.64,
+      361.42,
+      237.64,
+      383.27
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      1
+     ]
+    },
+    {
+     "value": "2100979",
+     "raw": "2,100,979",
+     "bbox": [
+      237.64,
+      361.42,
+      337.64,
+      383.27
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      2
+     ]
+    },
+    {
+     "value": "2188520",
+     "raw": "2,188,520",
+     "bbox": [
+      337.64,
+      361.42,
+      437.64,
+      383.27
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      3
+     ]
+    },
+    {
+     "value": "4",
+     "raw": "4인",
+     "bbox": [
+      67.64,
+      383.27,
+      137.64,
+      405.12
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      5,
+      0
+     ]
+    },
+    {
+     "value": "1783363",
+     "raw": "1,783,363",
+     "bbox": [
+      137.64,
+      383.27,
+      237.64,
+      405.12
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      5,
+      1
+     ]
+    },
+    {
+     "value": "2675044",
+     "raw": "2,675,044",
+     "bbox": [
+      237.64,
+      383.27,
+      337.64,
+      405.12
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      5,
+      2
+     ]
+    },
+    {
+     "value": "2786505",
+     "raw": "2,786,505",
+     "bbox": [
+      337.64,
+      383.27,
+      437.64,
+      405.12
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      5,
+      3
+     ]
+    },
+    {
+     "value": "5",
+     "raw": "5인",
+     "bbox": [
+      67.64,
+      405.12,
+      137.64,
+      426.97
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      6,
+      0
+     ]
+    },
+    {
+     "value": "2199078",
+     "raw": "2,199,078",
+     "bbox": [
+      137.64,
+      405.12,
+      237.64,
+      426.97
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      6,
+      1
+     ]
+    },
+    {
+     "value": "3298617",
+     "raw": "3,298,617",
+     "bbox": [
+      237.64,
+      405.12,
+      337.64,
+      426.97
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      6,
+      2
+     ]
+    },
+    {
+     "value": "3436060",
+     "raw": "3,436,060",
+     "bbox": [
+      337.64,
+      405.12,
+      437.64,
+      426.97
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      6,
+      3
+     ]
+    },
+    {
+     "value": "6",
+     "raw": "6인",
+     "bbox": [
+      67.64,
+      426.97,
+      137.64,
+      448.82
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      7,
+      0
+     ]
+    },
+    {
+     "value": "2587414",
+     "raw": "2,587,414",
+     "bbox": [
+      137.64,
+      426.97,
+      237.64,
+      448.82
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      7,
+      1
+     ]
+    },
+    {
+     "value": "3881121",
+     "raw": "3,881,121",
+     "bbox": [
+      237.64,
+      426.97,
+      337.64,
+      448.82
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      7,
+      2
+     ]
+    },
+    {
+     "value": "4042835",
+     "raw": "4,042,835",
+     "bbox": [
+      337.64,
+      426.97,
+      437.64,
+      448.82
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      7,
+      3
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "bbox": [
+      67.64,
+      274.02,
+      527.64,
+      448.82
+     ],
+     "rows": 8,
+     "cols": 5,
+     "irregular": 0,
+     "source": "text_layer",
+     "header_rows": 2,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "rowspan": 2,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        274.02,
+        137.64,
+        317.72
+       ],
+       "shaded": true,
+       "text": "구 분",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 3,
+       "bbox": [
+        137.64,
+        274.02,
+        437.64,
+        295.87
+       ],
+       "shaded": true,
+       "text": "기준 중위소득 대비 선정기준",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 4,
+       "rowspan": 2,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        274.02,
+        527.64,
+        317.72
+       ],
+       "shaded": true,
+       "text": "비고",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 1,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        295.87,
+        237.64,
+        317.72
+       ],
+       "shaded": true,
+       "text": "생계(32%)",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        295.87,
+        337.64,
+        317.72
+       ],
+       "shaded": true,
+       "text": "주거(48%)",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        295.87,
+        437.64,
+        317.72
+       ],
+       "shaded": true,
+       "text": "교육(50%)",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 2,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        317.72,
+        137.64,
+        339.57
+       ],
+       "text": "1인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        317.72,
+        237.64,
+        339.57
+       ],
+       "text": "785,020",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        317.72,
+        337.64,
+        339.57
+       ],
+       "text": "1,177,531",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        317.72,
+        437.64,
+        339.57
+       ],
+       "text": "1,226,595",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        317.72,
+        527.64,
+        339.57
+       ],
+       "text": "단독가구",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        339.57,
+        137.64,
+        361.42
+       ],
+       "text": "2인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        339.57,
+        237.64,
+        361.42
+       ],
+       "text": "1,090,204",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        339.57,
+        337.64,
+        361.42
+       ],
+       "text": "1,635,307",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        339.57,
+        437.64,
+        361.42
+       ],
+       "text": "1,703,445",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        339.57,
+        527.64,
+        361.42
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        361.42,
+        137.64,
+        383.27
+       ],
+       "text": "3인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        361.42,
+        237.64,
+        383.27
+       ],
+       "text": "1,400,652",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        361.42,
+        337.64,
+        383.27
+       ],
+       "text": "2,100,979",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        361.42,
+        437.64,
+        383.27
+       ],
+       "text": "2,188,520",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        361.42,
+        527.64,
+        383.27
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        383.27,
+        137.64,
+        405.12
+       ],
+       "text": "4인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        383.27,
+        237.64,
+        405.12
+       ],
+       "text": "1,783,363",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        383.27,
+        337.64,
+        405.12
+       ],
+       "text": "2,675,044",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        383.27,
+        437.64,
+        405.12
+       ],
+       "text": "2,786,505",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        383.27,
+        527.64,
+        405.12
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 6,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        405.12,
+        137.64,
+        426.97
+       ],
+       "text": "5인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 6,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        405.12,
+        237.64,
+        426.97
+       ],
+       "text": "2,199,078",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 6,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        405.12,
+        337.64,
+        426.97
+       ],
+       "text": "3,298,617",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 6,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        405.12,
+        437.64,
+        426.97
+       ],
+       "text": "3,436,060",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 6,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        405.12,
+        527.64,
+        426.97
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 7,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        426.97,
+        137.64,
+        448.82
+       ],
+       "text": "6인",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 7,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        137.64,
+        426.97,
+        237.64,
+        448.82
+       ],
+       "text": "2,587,414",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 7,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        237.64,
+        426.97,
+        337.64,
+        448.82
+       ],
+       "text": "3,881,121",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 7,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        337.64,
+        426.97,
+        437.64,
+        448.82
+       ],
+       "text": "4,042,835",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 7,
+       "col": 4,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        437.64,
+        426.97,
+        527.64,
+        448.82
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      }
+     ]
+    }
+   ],
+   "headings": [
+    {
+     "text": "Ⅰ. 사업 개요",
+     "level": 1,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:roman",
+      "font:15.0pt bold"
+     ],
+     "bbox": [
+      62.0,
+      74.0,
+      145.45,
+      89.0
+     ],
+     "line": 0,
+     "style": "roman"
+    },
+    {
+     "text": "4. 급여 지급 절차",
+     "level": 2,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:arabic",
+      "font:12.5pt bold"
+     ],
+     "bbox": [
+      70.0,
+      106.0,
+      162.36,
+      118.5
+     ],
+     "line": 1,
+     "style": "arabic"
+    },
+    {
+     "text": "가. 기본 원칙",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      131.0,
+      139.19,
+      142.0
+     ],
+     "line": 2,
+     "style": "hangul"
+    },
+    {
+     "text": "나. 공제 대상",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      218.4,
+      139.19,
+      229.4
+     ],
+     "line": 7,
+     "style": "hangul"
+    },
+    {
+     "text": "2. 재산의 범위",
+     "level": 2,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:arabic",
+      "font:12.5pt bold"
+     ],
+     "bbox": [
+      70.0,
+      468.82,
+      147.11,
+      481.32
+     ],
+     "line": 41,
+     "style": "arabic"
+    },
+    {
+     "text": "라. 예외 사항",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      493.82,
+      139.19,
+      504.82
+     ],
+     "line": 42,
+     "style": "hangul"
+    },
+    {
+     "text": "나. 공제 대상",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      581.22,
+      139.19,
+      592.22
+     ],
+     "line": 47,
+     "style": "hangul"
+    }
+   ],
+   "gate": {
+    "result": "pass",
+    "reasons": [],
+    "states": {}
+   }
+  },
+  {
+   "page": 2,
+   "text": "재산 종류\n환산율(월)\n공제액\n적용 대상\n일반재산\n금융재산\n자동차\n주거용재산\n합 계\n1.04%\n100%\n4.17%\n4.17%\n2,690,000원\n24,230,000원\n64,480,000원\n98,170,000원\n차상위\n수급자\n전 가구\n차상위\n-\nⅡ. 선정기준\n3. 부양의무자 기준\n가. 기본 원칙\n급여는 매월 17일에 지급하며, 지급일이 공휴일이면 그 전날 지급한다.\n○ 재산의 소득환산율은 일반재산 월 6.26%, 금융재산 월 6.26%, 자동차 월 4.17%를 적용한다.\n다만, 차상위계층에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.\n※ 시·도은 신청일로부터 60일 이내에 조사를 마치고 결과를 통지하여야 한다.\n라. 예외 사항\n의료급여 1종 수급자의 본인부담금은 외래 1회당 1,500원, 약국 1,000원이다.\n○ 기본재산액은 대도시 482,790원, 중소도시 4,782,910원, 농어촌 3,776,990원으로 한다.\n※ 주거급여은 소득인정액이 기준 중위소득의 46% 이하인 가구에 지급한다.\n단계\n1단계 신청 접수\n2단계 소득·재산 조사\n3단계 보장 결정\n처리 기관\n읍·면·동\n시·군·구\n시·군·구\n4단계 급여 지급\n보장기관\n기한\n7일 이내\n7일 이내\n30일 이내\n30일 이내\n근거\n제18조\n제26조\n제26조\n2. 재산의 범위\n라. 예외 사항\n자활급여은 소득인정액이 기준 중위소득의 40% 이하인 가구에 지급한다.\n○ 한부모가족은 근로소득의 46%를 공제한 후 소득인정액을 산정한다.\n나. 공제 대상\n- 교육급여은 소득인정액이 기준 중위소득의 30% 이하인 가구에 지급한다.\n※ 금융재산 중 4,155,060원 이하는 생활준비금으로 보아 재산에서 제외한다.\n- 확인조사는 연 4회 실시하되, 변동이 잦은 가구는 4회까지 늘릴 수 있다.\n※ 읍·면·동은 신청일로부터 30일 이내에 조사를 마치고 결과를 통지하여야 한다.\n- 2 -",
+   "source": "text_layer",
+   "plan": "text_layer",
+   "chars": 721,
+   "measured_chars": 721,
+   "ocr_chars": 0,
+   "quality": {
+    "gate": "pass",
+    "reasons": []
+   },
+   "warnings": [],
+   "spans": [
+    {
+     "source": "text_layer",
+     "bbox": [
+      103.45,
+      70.17,
+      141.83,
+      79.67
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      201.33,
+      70.17,
+      243.95,
+      79.67
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      324.25,
+      70.17,
+      351.04,
+      79.67
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      448.45,
+      70.17,
+      486.83,
+      79.67
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      104.78,
+      92.02,
+      140.5,
+      101.52
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      104.78,
+      113.88,
+      140.5,
+      123.38
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      109.25,
+      135.72,
+      136.03,
+      145.22
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      100.31,
+      157.57,
+      144.97,
+      167.07
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      157.38,
+      179.42,
+      177.9,
+      188.92
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      207.39,
+      92.02,
+      237.89,
+      101.52
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      208.83,
+      113.88,
+      236.45,
+      123.38
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      207.39,
+      135.72,
+      237.89,
+      145.22
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      207.39,
+      157.57,
+      237.89,
+      167.07
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      310.15,
+      92.02,
+      365.13,
+      101.52
+     ],
+     "chars": 10
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      307.27,
+      113.88,
+      368.01,
+      123.38
+     ],
+     "chars": 11
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      307.27,
+      135.72,
+      368.01,
+      145.22
+     ],
+     "chars": 11
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      307.27,
+      157.57,
+      368.01,
+      167.07
+     ],
+     "chars": 11
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      454.25,
+      92.02,
+      481.04,
+      101.52
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      454.25,
+      113.88,
+      481.04,
+      123.38
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      452.92,
+      135.72,
+      482.37,
+      145.22
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      454.25,
+      157.57,
+      481.04,
+      167.07
+     ],
+     "chars": 3
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      465.92,
+      179.42,
+      469.36,
+      188.92
+     ],
+     "chars": 1
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      62.0,
+      217.1,
+      141.25,
+      232.1
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      70.0,
+      249.1,
+      170.61,
+      261.6
+     ],
+     "chars": 9
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      274.1,
+      139.19,
+      285.1
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      291.7,
+      389.59,
+      302.2
+     ],
+     "chars": 31
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      308.71,
+      500.81,
+      319.21
+     ],
+     "chars": 47
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      325.72,
+      432.64,
+      336.22
+     ],
+     "chars": 35
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      342.73,
+      354.46,
+      351.23
+     ],
+     "chars": 34
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      361.5,
+      139.19,
+      372.5
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      379.1,
+      420.49,
+      389.6
+     ],
+     "chars": 39
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      396.11,
+      478.39,
+      406.61
+     ],
+     "chars": 52
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      413.12,
+      350.89,
+      421.62
+     ],
+     "chars": 33
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      143.71,
+      437.06,
+      161.57,
+      446.56
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      120.31,
+      458.91,
+      184.97,
+      468.41
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      110.0,
+      480.76,
+      195.28,
+      490.26
+     ],
+     "chars": 10
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      120.31,
+      502.61,
+      184.97,
+      512.12
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      248.45,
+      437.06,
+      286.83,
+      446.56
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      251.49,
+      458.91,
+      283.79,
+      468.41
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      251.49,
+      480.76,
+      283.79,
+      490.26
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      251.49,
+      502.61,
+      283.79,
+      512.12
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      120.31,
+      524.46,
+      184.97,
+      533.96
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      249.78,
+      524.46,
+      285.5,
+      533.96
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      353.71,
+      437.06,
+      371.57,
+      446.56
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      345.04,
+      458.91,
+      380.24,
+      468.41
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      345.04,
+      480.76,
+      380.24,
+      490.26
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      342.16,
+      502.61,
+      383.12,
+      512.12
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      342.16,
+      524.46,
+      383.12,
+      533.96
+     ],
+     "chars": 5
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      448.71,
+      437.06,
+      466.57,
+      446.56
+     ],
+     "chars": 2
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      442.95,
+      458.91,
+      472.33,
+      468.41
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      442.95,
+      491.69,
+      472.33,
+      501.19
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      442.95,
+      524.46,
+      472.33,
+      533.96
+     ],
+     "chars": 4
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      70.0,
+      560.14,
+      147.11,
+      572.64
+     ],
+     "chars": 7
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      585.14,
+      139.19,
+      596.14
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      602.74,
+      402.78,
+      613.24
+     ],
+     "chars": 32
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      619.75,
+      392.81,
+      630.25
+     ],
+     "chars": 31
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      641.76,
+      139.19,
+      652.76
+     ],
+     "chars": 6
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      659.36,
+      412.64,
+      669.86
+     ],
+     "chars": 33
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      676.37,
+      420.65,
+      686.87
+     ],
+     "chars": 37
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      693.38,
+      405.74,
+      703.88
+     ],
+     "chars": 32
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      78.0,
+      710.39,
+      364.92,
+      718.89
+     ],
+     "chars": 36
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      289.13,
+      805.89,
+      306.15,
+      814.89
+     ],
+     "chars": 3
+    }
+   ],
+   "lines": [
+    {
+     "text": "재산 종류",
+     "bbox": [
+      103.45,
+      70.17,
+      141.83,
+      79.67
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "환산율(월)",
+     "bbox": [
+      201.33,
+      70.17,
+      243.95,
+      79.67
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "공제액",
+     "bbox": [
+      324.25,
+      70.17,
+      351.04,
+      79.67
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "적용 대상",
+     "bbox": [
+      448.45,
+      70.17,
+      486.83,
+      79.67
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 0
+    },
+    {
+     "text": "일반재산",
+     "bbox": [
+      104.78,
+      92.02,
+      140.5,
+      101.52
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "금융재산",
+     "bbox": [
+      104.78,
+      113.88,
+      140.5,
+      123.38
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "자동차",
+     "bbox": [
+      109.25,
+      135.72,
+      136.03,
+      145.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "주거용재산",
+     "bbox": [
+      100.31,
+      157.57,
+      144.97,
+      167.07
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "합 계",
+     "bbox": [
+      157.38,
+      179.42,
+      177.9,
+      188.92
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "1.04%",
+     "bbox": [
+      207.39,
+      92.02,
+      237.89,
+      101.52
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "100%",
+     "bbox": [
+      208.83,
+      113.88,
+      236.45,
+      123.38
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "4.17%",
+     "bbox": [
+      207.39,
+      135.72,
+      237.89,
+      145.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "4.17%",
+     "bbox": [
+      207.39,
+      157.57,
+      237.89,
+      167.07
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "2,690,000원",
+     "bbox": [
+      310.15,
+      92.02,
+      365.13,
+      101.52
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "24,230,000원",
+     "bbox": [
+      307.27,
+      113.88,
+      368.01,
+      123.38
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "64,480,000원",
+     "bbox": [
+      307.27,
+      135.72,
+      368.01,
+      145.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "98,170,000원",
+     "bbox": [
+      307.27,
+      157.57,
+      368.01,
+      167.07
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "차상위",
+     "bbox": [
+      454.25,
+      92.02,
+      481.04,
+      101.52
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "수급자",
+     "bbox": [
+      454.25,
+      113.88,
+      481.04,
+      123.38
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "전 가구",
+     "bbox": [
+      452.92,
+      135.72,
+      482.37,
+      145.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "차상위",
+     "bbox": [
+      454.25,
+      157.57,
+      481.04,
+      167.07
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "-",
+     "bbox": [
+      465.92,
+      179.42,
+      469.36,
+      188.92
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 0
+    },
+    {
+     "text": "Ⅱ. 선정기준",
+     "bbox": [
+      62.0,
+      217.1,
+      141.25,
+      232.1
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 15.0,
+     "bold": true
+    },
+    {
+     "text": "3. 부양의무자 기준",
+     "bbox": [
+      70.0,
+      249.1,
+      170.61,
+      261.6
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.5,
+     "bold": true
+    },
+    {
+     "text": "가. 기본 원칙",
+     "bbox": [
+      78.0,
+      274.1,
+      139.19,
+      285.1
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "급여는 매월 17일에 지급하며, 지급일이 공휴일이면 그 전날 지급한다.",
+     "bbox": [
+      78.0,
+      291.7,
+      389.59,
+      302.2
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "○ 재산의 소득환산율은 일반재산 월 6.26%, 금융재산 월 6.26%, 자동차 월 4.17%를 적용한다.",
+     "bbox": [
+      78.0,
+      308.71,
+      500.81,
+      319.21
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "다만, 차상위계층에 해당하는 경우에는 12개월 이내에서 지급을 유예할 수 있다.",
+     "bbox": [
+      78.0,
+      325.72,
+      432.64,
+      336.22
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 시·도은 신청일로부터 60일 이내에 조사를 마치고 결과를 통지하여야 한다.",
+     "bbox": [
+      78.0,
+      342.73,
+      354.46,
+      351.23
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "라. 예외 사항",
+     "bbox": [
+      78.0,
+      361.5,
+      139.19,
+      372.5
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "의료급여 1종 수급자의 본인부담금은 외래 1회당 1,500원, 약국 1,000원이다.",
+     "bbox": [
+      78.0,
+      379.1,
+      420.49,
+      389.6
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "○ 기본재산액은 대도시 482,790원, 중소도시 4,782,910원, 농어촌 3,776,990원으로 한다.",
+     "bbox": [
+      78.0,
+      396.11,
+      478.39,
+      406.61
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 주거급여은 소득인정액이 기준 중위소득의 46% 이하인 가구에 지급한다.",
+     "bbox": [
+      78.0,
+      413.12,
+      350.89,
+      421.62
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "단계",
+     "bbox": [
+      143.71,
+      437.06,
+      161.57,
+      446.56
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 1
+    },
+    {
+     "text": "1단계 신청 접수",
+     "bbox": [
+      120.31,
+      458.91,
+      184.97,
+      468.41
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "2단계 소득·재산 조사",
+     "bbox": [
+      110.0,
+      480.76,
+      195.28,
+      490.26
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "3단계 보장 결정",
+     "bbox": [
+      120.31,
+      502.61,
+      184.97,
+      512.12
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "처리 기관",
+     "bbox": [
+      248.45,
+      437.06,
+      286.83,
+      446.56
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 1
+    },
+    {
+     "text": "읍·면·동",
+     "bbox": [
+      251.49,
+      458.91,
+      283.79,
+      468.41
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "시·군·구",
+     "bbox": [
+      251.49,
+      480.76,
+      283.79,
+      490.26
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "시·군·구",
+     "bbox": [
+      251.49,
+      502.61,
+      283.79,
+      512.12
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "4단계 급여 지급",
+     "bbox": [
+      120.31,
+      524.46,
+      184.97,
+      533.96
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "보장기관",
+     "bbox": [
+      249.78,
+      524.46,
+      285.5,
+      533.96
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "기한",
+     "bbox": [
+      353.71,
+      437.06,
+      371.57,
+      446.56
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 1
+    },
+    {
+     "text": "7일 이내",
+     "bbox": [
+      345.04,
+      458.91,
+      380.24,
+      468.41
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "7일 이내",
+     "bbox": [
+      345.04,
+      480.76,
+      380.24,
+      490.26
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "30일 이내",
+     "bbox": [
+      342.16,
+      502.61,
+      383.12,
+      512.12
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "30일 이내",
+     "bbox": [
+      342.16,
+      524.46,
+      383.12,
+      533.96
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "근거",
+     "bbox": [
+      448.71,
+      437.06,
+      466.57,
+      446.56
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "bold": true,
+     "table": 1
+    },
+    {
+     "text": "제18조",
+     "bbox": [
+      442.95,
+      458.91,
+      472.33,
+      468.41
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "제26조",
+     "bbox": [
+      442.95,
+      491.69,
+      472.33,
+      501.19
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "제26조",
+     "bbox": [
+      442.95,
+      524.46,
+      472.33,
+      533.96
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.5,
+     "table": 1
+    },
+    {
+     "text": "2. 재산의 범위",
+     "bbox": [
+      70.0,
+      560.14,
+      147.11,
+      572.64
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 12.5,
+     "bold": true
+    },
+    {
+     "text": "라. 예외 사항",
+     "bbox": [
+      78.0,
+      585.14,
+      139.19,
+      596.14
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "자활급여은 소득인정액이 기준 중위소득의 40% 이하인 가구에 지급한다.",
+     "bbox": [
+      78.0,
+      602.74,
+      402.78,
+      613.24
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "○ 한부모가족은 근로소득의 46%를 공제한 후 소득인정액을 산정한다.",
+     "bbox": [
+      78.0,
+      619.75,
+      392.81,
+      630.25
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "나. 공제 대상",
+     "bbox": [
+      78.0,
+      641.76,
+      139.19,
+      652.76
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 11.0,
+     "bold": true
+    },
+    {
+     "text": "- 교육급여은 소득인정액이 기준 중위소득의 30% 이하인 가구에 지급한다.",
+     "bbox": [
+      78.0,
+      659.36,
+      412.64,
+      669.86
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 금융재산 중 4,155,060원 이하는 생활준비금으로 보아 재산에서 제외한다.",
+     "bbox": [
+      78.0,
+      676.37,
+      420.65,
+      686.87
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "- 확인조사는 연 4회 실시하되, 변동이 잦은 가구는 4회까지 늘릴 수 있다.",
+     "bbox": [
+      78.0,
+      693.38,
+      405.74,
+      703.88
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 10.5
+    },
+    {
+     "text": "※ 읍·면·동은 신청일로부터 30일 이내에 조사를 마치고 결과를 통지하여야 한다.",
+     "bbox": [
+      78.0,
+      710.39,
+      364.92,
+      718.89
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 8.5
+    },
+    {
+     "text": "- 2 -",
+     "bbox": [
+      289.13,
+      805.89,
+      306.15,
+      814.89
+     ],
+     "source": "text_layer",
+     "conf": null,
+     "size": 9.0
+    }
+   ],
+   "numbers": [
+    {
+     "value": "3",
+     "raw": "3",
+     "bbox": [
+      70.0,
+      249.1,
+      79.15,
+      261.6
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 23
+    },
+    {
+     "value": "17",
+     "raw": "17일",
+     "bbox": [
+      133.93,
+      291.7,
+      149.91,
+      302.2
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 25
+    },
+    {
+     "value": "6.26",
+     "raw": "6.26%",
+     "bbox": [
+      221.33,
+      308.71,
+      249.99,
+      319.21
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 26
+    },
+    {
+     "value": "6.26",
+     "raw": "6.26%",
+     "bbox": [
+      321.65,
+      308.71,
+      350.32,
+      319.21
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 26
+    },
+    {
+     "value": "4.17",
+     "raw": "4.17%",
+     "bbox": [
+      414.81,
+      308.71,
+      443.48,
+      319.21
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 26
+    },
+    {
+     "value": "12",
+     "raw": "12개월",
+     "bbox": [
+      247.26,
+      325.72,
+      263.38,
+      336.22
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 27
+    },
+    {
+     "value": "60",
+     "raw": "60일",
+     "bbox": [
+      168.01,
+      342.73,
+      180.87,
+      351.23
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 28
+    },
+    {
+     "value": "1",
+     "raw": "1",
+     "bbox": [
+      114.44,
+      379.1,
+      121.72,
+      389.6
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 30
+    },
+    {
+     "value": "1",
+     "raw": "1회",
+     "bbox": [
+      245.6,
+      379.1,
+      252.89,
+      389.6
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 30
+    },
+    {
+     "value": "1500",
+     "raw": "1,500원",
+     "bbox": [
+      274.75,
+      379.1,
+      311.18,
+      389.6
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 30
+    },
+    {
+     "value": "1000",
+     "raw": "1,000원",
+     "bbox": [
+      354.91,
+      379.1,
+      391.34,
+      389.6
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 30
+    },
+    {
+     "value": "482790",
+     "raw": "482,790원",
+     "bbox": [
+      164.75,
+      396.11,
+      211.46,
+      406.61
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 31
+    },
+    {
+     "value": "4782910",
+     "raw": "4,782,910원",
+     "bbox": [
+      264.85,
+      396.11,
+      324.91,
+      406.61
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 31
+    },
+    {
+     "value": "3776990",
+     "raw": "3,776,990원",
+     "bbox": [
+      371.62,
+      396.11,
+      431.68,
+      406.61
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 31
+    },
+    {
+     "value": "46",
+     "raw": "46%",
+     "bbox": [
+      237.74,
+      413.12,
+      251.05,
+      421.62
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 32
+    },
+    {
+     "value": "2",
+     "raw": "2",
+     "bbox": [
+      70.0,
+      560.14,
+      78.57,
+      572.64
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 52
+    },
+    {
+     "value": "40",
+     "raw": "40%",
+     "bbox": [
+      261.21,
+      602.74,
+      277.86,
+      613.24
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 54
+    },
+    {
+     "value": "46",
+     "raw": "46%",
+     "bbox": [
+      202.27,
+      619.75,
+      218.84,
+      630.25
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 55
+    },
+    {
+     "value": "30",
+     "raw": "30%",
+     "bbox": [
+      273.89,
+      659.36,
+      290.21,
+      669.86
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 57
+    },
+    {
+     "value": "4155060",
+     "raw": "4,155,060원",
+     "bbox": [
+      146.53,
+      676.37,
+      215.06,
+      686.87
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 58
+    },
+    {
+     "value": "4",
+     "raw": "4회",
+     "bbox": [
+      154.22,
+      693.38,
+      161.84,
+      703.88
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 59
+    },
+    {
+     "value": "4",
+     "raw": "4회",
+     "bbox": [
+      306.66,
+      693.38,
+      314.28,
+      703.88
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 59
+    },
+    {
+     "value": "30",
+     "raw": "30일",
+     "bbox": [
+      180.02,
+      710.39,
+      192.77,
+      718.89
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 60
+    },
+    {
+     "value": "2",
+     "raw": "2",
+     "bbox": [
+      295.94,
+      805.89,
+      299.34,
+      814.89
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 61
+    },
+    {
+     "value": "1.04",
+     "raw": "1.04%",
+     "bbox": [
+      177.64,
+      85.85,
+      267.64,
+      107.7
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      1,
+      1
+     ]
+    },
+    {
+     "value": "2690000",
+     "raw": "2,690,000원",
+     "bbox": [
+      267.64,
+      85.85,
+      407.64,
+      107.7
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "value": "100",
+     "raw": "100%",
+     "bbox": [
+      177.64,
+      107.7,
+      267.64,
+      129.55
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      1
+     ]
+    },
+    {
+     "value": "24230000",
+     "raw": "24,230,000원",
+     "bbox": [
+      267.64,
+      107.7,
+      407.64,
+      129.55
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      2,
+      2
+     ]
+    },
+    {
+     "value": "4.17",
+     "raw": "4.17%",
+     "bbox": [
+      177.64,
+      129.55,
+      267.64,
+      151.4
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      1
+     ]
+    },
+    {
+     "value": "64480000",
+     "raw": "64,480,000원",
+     "bbox": [
+      267.64,
+      129.55,
+      407.64,
+      151.4
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      3,
+      2
+     ]
+    },
+    {
+     "value": "4.17",
+     "raw": "4.17%",
+     "bbox": [
+      177.64,
+      151.4,
+      267.64,
+      173.25
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      1
+     ]
+    },
+    {
+     "value": "98170000",
+     "raw": "98,170,000원",
+     "bbox": [
+      267.64,
+      151.4,
+      407.64,
+      173.25
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 0,
+     "cell": [
+      4,
+      2
+     ]
+    },
+    {
+     "value": "1",
+     "raw": "1단계",
+     "bbox": [
+      87.64,
+      452.74,
+      217.64,
+      474.59
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "value": "7",
+     "raw": "7일",
+     "bbox": [
+      317.64,
+      452.74,
+      407.64,
+      474.59
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      1,
+      2
+     ]
+    },
+    {
+     "value": "18",
+     "raw": "18조",
+     "bbox": [
+      407.64,
+      452.74,
+      507.64,
+      474.59
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      1,
+      3
+     ]
+    },
+    {
+     "value": "2",
+     "raw": "2단계",
+     "bbox": [
+      87.64,
+      474.59,
+      217.64,
+      496.44
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "value": "7",
+     "raw": "7일",
+     "bbox": [
+      317.64,
+      474.59,
+      407.64,
+      496.44
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      2,
+      2
+     ]
+    },
+    {
+     "value": "26",
+     "raw": "26조",
+     "bbox": [
+      407.64,
+      474.59,
+      507.64,
+      518.29
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      2,
+      3
+     ]
+    },
+    {
+     "value": "3",
+     "raw": "3단계",
+     "bbox": [
+      87.64,
+      496.44,
+      217.64,
+      518.29
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      3,
+      0
+     ]
+    },
+    {
+     "value": "30",
+     "raw": "30일",
+     "bbox": [
+      317.64,
+      496.44,
+      407.64,
+      518.29
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      3,
+      2
+     ]
+    },
+    {
+     "value": "4",
+     "raw": "4단계",
+     "bbox": [
+      87.64,
+      518.29,
+      217.64,
+      540.14
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      4,
+      0
+     ]
+    },
+    {
+     "value": "30",
+     "raw": "30일",
+     "bbox": [
+      317.64,
+      518.29,
+      407.64,
+      540.14
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      4,
+      2
+     ]
+    },
+    {
+     "value": "26",
+     "raw": "26조",
+     "bbox": [
+      407.64,
+      518.29,
+      507.64,
+      540.14
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 1,
+     "cell": [
+      4,
+      3
+     ]
+    }
+   ],
+   "tables": [
+    {
+     "bbox": [
+      67.64,
+      64.0,
+      527.64,
+      195.1
+     ],
+     "rows": 6,
+     "cols": 4,
+     "irregular": 0,
+     "source": "text_layer",
+     "header_rows": 1,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        64.0,
+        177.64,
+        85.85
+       ],
+       "shaded": true,
+       "text": "재산 종류",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        177.64,
+        64.0,
+        267.64,
+        85.85
+       ],
+       "shaded": true,
+       "text": "환산율(월)",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        64.0,
+        407.64,
+        85.85
+       ],
+       "shaded": true,
+       "text": "공제액",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        64.0,
+        527.64,
+        85.85
+       ],
+       "shaded": true,
+       "text": "적용 대상",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 1,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        85.85,
+        177.64,
+        107.7
+       ],
+       "text": "일반재산",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        177.64,
+        85.85,
+        267.64,
+        107.7
+       ],
+       "text": "1.04%",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        85.85,
+        407.64,
+        107.7
+       ],
+       "text": "2,690,000원",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        85.85,
+        527.64,
+        107.7
+       ],
+       "text": "차상위",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        107.7,
+        177.64,
+        129.55
+       ],
+       "text": "금융재산",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        177.64,
+        107.7,
+        267.64,
+        129.55
+       ],
+       "text": "100%",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        107.7,
+        407.64,
+        129.55
+       ],
+       "text": "24,230,000원",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        107.7,
+        527.64,
+        129.55
+       ],
+       "text": "수급자",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        129.55,
+        177.64,
+        151.4
+       ],
+       "text": "자동차",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        177.64,
+        129.55,
+        267.64,
+        151.4
+       ],
+       "text": "4.17%",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        129.55,
+        407.64,
+        151.4
+       ],
+       "text": "64,480,000원",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        129.55,
+        527.64,
+        151.4
+       ],
+       "text": "전 가구",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        67.64,
+        151.4,
+        177.64,
+        173.25
+       ],
+       "text": "주거용재산",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        177.64,
+        151.4,
+        267.64,
+        173.25
+       ],
+       "text": "4.17%",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        151.4,
+        407.64,
+        173.25
+       ],
+       "text": "98,170,000원",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        151.4,
+        527.64,
+        173.25
+       ],
+       "text": "차상위",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 2,
+       "bbox": [
+        67.64,
+        173.25,
+        267.64,
+        195.1
+       ],
+       "text": "합 계",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        267.64,
+        173.25,
+        407.64,
+        195.1
+       ],
+       "text": "",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 5,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        173.25,
+        527.64,
+        195.1
+       ],
+       "text": "-",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      }
+     ]
+    },
+    {
+     "bbox": [
+      87.64,
+      430.89,
+      507.64,
+      540.14
+     ],
+     "rows": 5,
+     "cols": 4,
+     "irregular": 0,
+     "source": "text_layer",
+     "header_rows": 1,
+     "cells": [
+      {
+       "row": 0,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        87.64,
+        430.89,
+        217.64,
+        452.74
+       ],
+       "shaded": true,
+       "text": "단계",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        217.64,
+        430.89,
+        317.64,
+        452.74
+       ],
+       "shaded": true,
+       "text": "처리 기관",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        317.64,
+        430.89,
+        407.64,
+        452.74
+       ],
+       "shaded": true,
+       "text": "기한",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 0,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        430.89,
+        507.64,
+        452.74
+       ],
+       "shaded": true,
+       "text": "근거",
+       "source": "text_layer",
+       "conf": null,
+       "header": true
+      },
+      {
+       "row": 1,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        87.64,
+        452.74,
+        217.64,
+        474.59
+       ],
+       "text": "1단계 신청 접수",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        217.64,
+        452.74,
+        317.64,
+        474.59
+       ],
+       "text": "읍·면·동",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        317.64,
+        452.74,
+        407.64,
+        474.59
+       ],
+       "text": "7일 이내",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 1,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        452.74,
+        507.64,
+        474.59
+       ],
+       "text": "제18조",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        87.64,
+        474.59,
+        217.64,
+        496.44
+       ],
+       "text": "2단계 소득·재산 조사",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        217.64,
+        474.59,
+        317.64,
+        496.44
+       ],
+       "text": "시·군·구",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        317.64,
+        474.59,
+        407.64,
+        496.44
+       ],
+       "text": "7일 이내",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 2,
+       "col": 3,
+       "rowspan": 2,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        474.59,
+        507.64,
+        518.29
+       ],
+       "text": "제26조",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        87.64,
+        496.44,
+        217.64,
+        518.29
+       ],
+       "text": "3단계 보장 결정",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        217.64,
+        496.44,
+        317.64,
+        518.29
+       ],
+       "text": "시·군·구",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 3,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        317.64,
+        496.44,
+        407.64,
+        518.29
+       ],
+       "text": "30일 이내",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 0,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        87.64,
+        518.29,
+        217.64,
+        540.14
+       ],
+       "text": "4단계 급여 지급",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 1,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        217.64,
+        518.29,
+        317.64,
+        540.14
+       ],
+       "text": "보장기관",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 2,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        317.64,
+        518.29,
+        407.64,
+        540.14
+       ],
+       "text": "30일 이내",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      },
+      {
+       "row": 4,
+       "col": 3,
+       "rowspan": 1,
+       "colspan": 1,
+       "bbox": [
+        407.64,
+        518.29,
+        507.64,
+        540.14
+       ],
+       "text": "제26조",
+       "source": "text_layer",
+       "conf": null,
+       "header": false
+      }
+     ]
+    }
+   ],
+   "headings": [
+    {
+     "text": "Ⅱ. 선정기준",
+     "level": 1,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:roman",
+      "font:15.0pt bold"
+     ],
+     "bbox": [
+      62.0,
+      217.1,
+      141.25,
+      232.1
+     ],
+     "line": 22,
+     "style": "roman"
+    },
+    {
+     "text": "3. 부양의무자 기준",
+     "level": 2,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:arabic",
+      "font:12.5pt bold"
+     ],
+     "bbox": [
+      70.0,
+      249.1,
+      170.61,
+      261.6
+     ],
+     "line": 23,
+     "style": "arabic"
+    },
+    {
+     "text": "가. 기본 원칙",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      274.1,
+      139.19,
+      285.1
+     ],
+     "line": 24,
+     "style": "hangul"
+    },
+    {
+     "text": "라. 예외 사항",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      361.5,
+      139.19,
+      372.5
+     ],
+     "line": 29,
+     "style": "hangul"
+    },
+    {
+     "text": "2. 재산의 범위",
+     "level": 2,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:arabic",
+      "font:12.5pt bold"
+     ],
+     "bbox": [
+      70.0,
+      560.14,
+      147.11,
+      572.64
+     ],
+     "line": 52,
+     "style": "arabic"
+    },
+    {
+     "text": "라. 예외 사항",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      585.14,
+      139.19,
+      596.14
+     ],
+     "line": 53,
+     "style": "hangul"
+    },
+    {
+     "text": "나. 공제 대상",
+     "level": 3,
+     "level_basis": "bookmark",
+     "basis": [
+      "bookmark",
+      "numbering:hangul",
+      "font:11.0pt bold"
+     ],
+     "bbox": [
+      78.0,
+      641.76,
+      139.19,
+      652.76
+     ],
+     "line": 56,
+     "style": "hangul"
+    }
+   ],
+   "gate": {
+    "result": "pass",
+    "reasons": [],
+    "states": {}
+   }
+  }
+ ]
+}
