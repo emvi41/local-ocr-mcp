@@ -33,9 +33,9 @@ EX = ROOT / "schema" / "examples"
 SYNTH = ROOT / "bench" / "synth" / "synth.pdf"
 HAVE_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 VOLATILE = ("kit",)
-# doc_id is the hash of the PDF's bytes. The OCR example's PDF is written by the test helper, whose zlib output
-# differs between platforms (Windows CI got another hash), so that example is compared without it.
-PLATFORM_BYTES = ("doc_id",)
+# doc_id and source.sha256 are the hash of the PDF's bytes. The OCR example's PDF is written by the test helper,
+# whose zlib output differs between platforms (Windows CI got another hash), so that example is compared without them.
+PLATFORM_BYTES = ("doc_id", "source.sha256")
 
 
 def _clean(doc: dict) -> dict:
@@ -47,7 +47,14 @@ def _clean(doc: dict) -> dict:
 
 
 def _drop(doc: dict, keys) -> dict:
-    return {k: v for k, v in doc.items() if k not in keys}
+    d = copy.deepcopy(doc)
+    for k in keys:
+        node, *rest = k.split(".")
+        if rest:
+            d.get(node, {}).pop(rest[0], None)
+        else:
+            d.pop(node, None)
+    return d
 
 
 def build_text_layer(work: Path) -> dict:

@@ -290,7 +290,7 @@ jobs:
               Set-Opt engines.ppocr_num.det $det
             }
           }
-          & $py -X utf8 $ocr --work $w engines | Write-Host
+          & $py -X utf8 $ocr --work $w engines check | Write-Host
       - name: Measure ${{ matrix.setup }}
         env:
           HTTP_PROXY: http://127.0.0.1:9
@@ -328,7 +328,7 @@ jobs:
           w=$RUNNER_TEMP/wt; b=bench
           python -X utf8 ocr.py --work $w config set gates.require_two_engines false > /dev/null
           python -X utf8 ocr.py --work $w config set allow_unverified true > /dev/null
-          python -X utf8 ocr.py --work $w engines
+          python -X utf8 ocr.py --work $w engines check
           python -X utf8 ocr.py --work $w truth bench --pdf $b/synth/synth.pdf --truth $b/synth/truth.json --pages 1-3 --variants img300,scan150,low100,skew3,dirty --engines tesseract > t.json
           echo "MODEL-RESULT tesseract synth $(python -c "import json;print(json.dumps(json.load(open('t.json',encoding='utf-8'))['summary']))")"
           python -X utf8 ocr.py --work $w bench --pdf $b/welfare-img2p.pdf --gt $b/gt-img --engines tesseract > r.json
