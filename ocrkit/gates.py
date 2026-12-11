@@ -436,7 +436,7 @@ def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
 def verdict(page: dict, g: dict) -> dict:
     """Combine the gates of one OCR'd page."""
     reasons, states = [], {}
-    for key in ("confidence", "numbers", "cells", "format", "layer", "table", "toc"):
+    for key in ("confidence", "numbers", "cells", "format", "coverage", "layer", "table", "toc"):
         r = page.get("gates", {}).get(key)
         if not r:
             continue

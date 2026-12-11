@@ -22,7 +22,7 @@ import re
 import time
 from pathlib import Path
 
-from . import __version__, config, engines, gates, pdfscan, prep, raster, store, structure
+from . import __version__, config, coverage, engines, gates, pdfscan, prep, raster, store, structure
 
 CID_RE = re.compile(r"\(cid:\d+\)")
 UNKNOWN_GLYPH = "�"
@@ -292,6 +292,9 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary, g)
         gate_rows["confidence"] = gates.confidence_gate(gate_words, g, gate_rows["numbers"].get("confirmed_lines"))
         gate_rows["format"] = gates.number_format(gate_words)
+        if g.get("check_coverage", True):
+            gate_rows["coverage"] = coverage.gate(_unread(page_row.get("uncovered", []), layer_boxes,
+                                                          out["tables"]), g)
         if covered_words:
             gate_rows["layer"] = gates.layer_agreement(covered_words, layer_lines, float(g.get("number_min_conf", 0.90)))
         if g.get("check_tables", True):
@@ -358,6 +361,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 TABLES_VERSION = 2
+COVERAGE_VERSION = 1
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -430,9 +434,26 @@ def _iou(a, b) -> float:
 def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> str:
     parts = {"dpi": dpi, "render": settings["render"], "prep": prep.settings_of(settings),
              "tables": [TABLES_VERSION, settings.get("tables")],
+             "coverage": [COVERAGE_VERSION, settings.get("coverage"), settings["gates"].get("check_coverage", True)],
              "engines": {n: settings["engines"].get(n) for n in names},
              "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[dict]:
+    """Pieces of unread ink (page points) that no other reading of the page holds: half or more under a text
+    layer line, or inside a table cell that has text (a cell read again on its own), and they are read."""
+    cells = [c["bbox"] for t in tables_ for c in t.get("cells", []) if (c.get("text") or "").strip()]
+    out = []
+    for p in pieces:
+        b = p["bbox"]
+        if layer_boxes and _covered(b, layer_boxes) >= 0.5:
+            continue
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        if any(c[0] <= cx <= c[2] and c[1] <= cy <= c[3] for c in cells):
+            continue
+        out.append(p)
+    return out
 
 
 def check_pair(settings: dict, names: list[str]) -> bool:
@@ -462,7 +483,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     cache = d / "ocr" / f"p{page_row['page']:04d}.json"
     old = store.read_json(cache)
     if old and old.get("key") == key:
-        return old["words"], old.get("warnings", []), old.get("tables", [])
+        return old["words"], old.get("warnings", []), old.get("tables", []), old.get("uncovered", [])
     popts = prep.settings_of(settings)
     src_dpi = prep.source_dpi(page_row)
     rdpi = dpi
@@ -481,6 +502,8 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     words = {}
     seconds = {}
     found_tables: list[dict] = []
+    uncovered: list[dict] = []
+    check_cov = settings["gates"].get("check_coverage", True)
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -500,6 +523,15 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                 if rot:
                     w["rot"] = rot
                 chk.append(w)
+            if n == todo[0] and check_cov:
+                # dark marks no word box covers: a line the detector missed (both readings use its boxes)
+                try:
+                    pieces = coverage.uncovered(prep._load_gray(pr["path"]), [w["bbox"] for w in res["words"]],
+                                                settings.get("coverage"))
+                    for p in raster.to_points(prep.map_words(pieces, pr["transform"]), reg):
+                        uncovered.append({"bbox": p["bbox"], "fill": p["fill"]})
+                except Exception as e:  # noqa: BLE001  (an extra check; the reading stands without it)
+                    rendered["warnings"].append(f"읽지 못한 글자 찾기 실패: {type(e).__name__}: {e}")
             if n == todo[0] and settings.get("tables", {}).get("raster", True):
                 try:
                     found_tables += raster_tables(pr, reg, res, settings, eng, pair)
@@ -516,10 +548,10 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                        for r, pr in zip(rendered["regions"], preps)],
            "source_dpi": src_dpi,
            "check": "same_box" if pair else "separate", "seconds": seconds,
-           "warnings": rendered["warnings"], "words": words, "tables": found_tables,
+           "warnings": rendered["warnings"], "words": words, "tables": found_tables, "uncovered": uncovered,
            "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     store.write_json(cache, rec)
-    return words, rendered["warnings"], found_tables
+    return words, rendered["warnings"], found_tables, uncovered
 
 
 def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair: bool = False) -> list[dict]:
@@ -673,10 +705,12 @@ def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | 
                 with lock:
                     all_runners.append(local.runners)
             try:
-                ocr, warn, rtab = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, local.runners,
-                                           threads, render_lock)
+                ocr, warn, rtab, unc = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi,
+                                                local.runners, threads, render_lock)
                 if rtab:
                     prow = dict(prow, raster_tables=rtab)
+                if unc:
+                    prow = dict(prow, uncovered=unc)
             except (raster.RenderError, engines.EngineError, OSError) as e:
                 with lock:
                     errors.append({"page": prow["page"], "error": str(e)})
@@ -1013,8 +1047,8 @@ def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int 
     try:
         for i, prow in enumerate(cands, 1):
             t0 = time.time()
-            words, _, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status, names,
-                                dpi, runners)
+            words, _, _, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status,
+                                      names, dpi, runners)
             row = {"page": prow["page"], "seconds": round(time.time() - t0, 1)}
             if prow["page"] in gts:
                 gt = gts[prow["page"]]

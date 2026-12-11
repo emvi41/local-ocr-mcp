@@ -364,5 +364,43 @@ class EnlargeInterpolation(unittest.TestCase):
             prep.enlarge(g, 2.0, 0.0, "nearest-ish")
 
 
+@unittest.skipUnless(HAVE_CV, "OpenCV 없음")
+class UnreadInk(unittest.TestCase):
+    """coverage.uncovered on the synthetic guideline: the text layer's own line boxes cover every mark (nothing
+    reported); with one line's box taken away, that line is reported."""
+
+    def _page(self, n):
+        import numpy as np
+        import pypdfium2 as pdfium
+        synth = Path(__file__).resolve().parents[1] / "bench" / "synth" / "synth.pdf"
+        if not synth.exists():
+            self.skipTest("합성 문서 없음")
+        page = pdfium.PdfDocument(str(synth))[n]
+        s = 300 / 72
+        gray = np.array(page.render(scale=s).to_pil().convert("L"))
+        tp, hgt = page.get_textpage(), page.get_height()
+        boxes = []
+        for i in range(tp.count_rects()):
+            l, b, r, t = tp.get_rect(i)
+            boxes.append([l * s, (hgt - t) * s, r * s, (hgt - b) * s])
+        return gray, boxes
+
+    def test_all_read_and_one_line_missed(self):
+        from ocrkit import coverage
+        for n in range(3):
+            gray, boxes = self._page(n)
+            self.assertEqual(coverage.uncovered(gray, boxes), [], f"page {n + 1}")
+        gray, boxes = self._page(0)
+        wide = max(boxes, key=lambda b: b[2] - b[0])
+        left = [b for b in boxes if b is not wide]
+        found = coverage.uncovered(gray, left)
+        self.assertTrue(found)
+        cy = (wide[1] + wide[3]) / 2
+        self.assertTrue(any(f["bbox"][1] <= cy <= f["bbox"][3] for f in found))
+        g = coverage.gate(found, {})
+        self.assertEqual(g["state"], "fail")
+        self.assertEqual(coverage.gate(found, {"check_coverage": False})["state"], "n/a")
+
+
 if __name__ == "__main__":
     unittest.main()

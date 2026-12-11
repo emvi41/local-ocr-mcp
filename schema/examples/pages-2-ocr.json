@@ -219,6 +219,7 @@
      "confidence": "pass",
      "numbers": "fail",
      "format": "pass",
+     "coverage": "pass",
      "table": "n/a"
     }
    }
@@ -387,6 +388,7 @@
      "confidence": "pass",
      "numbers": "fail",
      "format": "pass",
+     "coverage": "pass",
      "table": "n/a"
     }
    }

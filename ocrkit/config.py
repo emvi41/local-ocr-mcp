@@ -87,6 +87,7 @@ DEFAULT = {
                                         # confirms the digits, the point rests on the first reading
         "zero_bullet_ok": True,         # a '0' only the check model read where a bullet (○) stands is ignored
         "confirmed_low_conf_ok": True,  # a low-confidence number both models read the same does not fail
+        "check_coverage": True,         # dark marks shaped like text that no word box covers fail the page
         "check_tables": True,
         "check_toc": True,
         "margin_vertical_ratio": 1.5,   # upright text (height >= this x width) outside the body column is
