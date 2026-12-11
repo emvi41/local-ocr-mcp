@@ -198,13 +198,18 @@ def score_page(tp: dict, op: dict | None) -> dict:
     # line CER: each truth line against the closest output line
     hyps = [norm(h["text"]) for h in hyp_lines]
     lerr = lchars = 0
+    worst = []
     for ln in ref_lines:
         r = norm(ln["text"])
         if not r:
             continue
-        best = min((_substr_distance(r, h) for h in hyps if h), default=len(r))
-        lerr += len(r) if best * 2 >= len(r) else best
+        cands = [(_substr_distance(r, h), h) for h in hyps if h]
+        best, near = min(cands, default=(len(r), ""))
+        e = len(r) if best * 2 >= len(r) else best
+        lerr += e
         lchars += len(r)
+        if e:
+            worst.append((e, r, near))
     ref_nums = Counter(n for ln in ref_lines for n in gates.numbers(ln["text"]))
     hyp_nums = Counter(n for h in hyp_lines for n in gates.numbers(h["text"]))
     correct = sum((ref_nums & hyp_nums).values())
@@ -216,7 +221,10 @@ def score_page(tp: dict, op: dict | None) -> dict:
            "wrong_numbers": sorted((hyp_nums - ref_nums).elements())[:12],
            "missed_numbers": sorted((ref_nums - hyp_nums).elements())[:12],
            "gate": op.get("quality", {}).get("gate"), "reasons": op.get("quality", {}).get("reasons", [])[:6],
-           "source": op.get("source")}
+           "source": op.get("source"),
+           # the truth lines read worst, each with the closest output line: where the errors are
+           "worst_lines": [{"errors": e, "truth": r[:60], "closest": h[:60]}
+                           for e, r, h in sorted(worst, key=lambda x: -x[0])[:4]]}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
     th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
     oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}

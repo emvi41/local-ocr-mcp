@@ -242,6 +242,9 @@ jobs:
           foreach ($k in $r.runs.PSObject.Properties.Name) {
             foreach ($p in $r.runs.$k.pages) {
               Write-Host "TRUTH-PAGE prep=${{ matrix.prep }} $k p$($p.page) cer=$($p.cer) gate=$($p.gate) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') reasons=$($p.reasons -join ' | ')"
+              if ($p.missed_numbers.Count -gt 0 -and $p.gate -eq "pass") {
+                foreach ($x in $p.worst_lines) { Write-Host "TRUTH-LINE prep=${{ matrix.prep }} $k p$($p.page) errors=$($x.errors) truth=$($x.truth) closest=$($x.closest)" }
+              }
             }
           }
           # the page gates on real guideline pages (picture pages, and text-layer pages read by OCR anyway): a gate
