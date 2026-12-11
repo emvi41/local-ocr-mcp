@@ -577,10 +577,26 @@ class CheckPathTests(unittest.TestCase):
         # a different digit is still a disagreement, and a lone zero needs a bullet to be explained
         bad = [{"text": "02025년 소득환산율 4.71%", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
         self.assertEqual(gates.number_agreement(prim, bad, None, {})["state"], "fail")
-        nob = [W("2025년", 0, 0, 90, 10, line=0)]
-        chk0 = [{"text": "0 2025년", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        nob = [W("2025년 시행", 0, 0, 90, 10, line=0)]
+        chk0 = [{"text": "2025년 0 시행", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
         self.assertEqual(gates.number_agreement(nob, chk0, None, {})["state"], "fail")
-        self.assertEqual(gates.number_agreement([W("○ 2025년", 0, 0, 90, 10, line=0)], chk0, None, {})["state"], "pass")
+        self.assertEqual(gates.number_agreement([W("○ 2025년 시행", 0, 0, 90, 10, line=0)], chk0, None, {})["state"],
+                         "pass")
+        # the first model left the bullet out: the check line starts with the zero the bullet became
+        lead = [{"text": "02025년 시행", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        self.assertEqual(gates.number_agreement(nob, lead, None, {})["state"], "pass")
+        self.assertEqual(gates.number_agreement(nob, lead, None, {"zero_bullet_ok": False})["state"], "fail")
+
+    def test_roman_numeral_and_split_number(self):
+        prim = [W("Ⅰ. 사업 개요", 0, 0, 90, 10, line=0)]
+        chk = [{"text": "1.사업개요", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        self.assertEqual(gates.number_agreement(prim, chk, None, {})["state"], "n/a")   # nothing left to check
+        chk2 = [{"text": "2.사업개요", "bbox": [0, 0, 90, 10], "conf": .8, "line": 0, "same_box": True}]
+        self.assertEqual(gates.number_agreement(prim, chk2, None, {})["state"], "fail")
+        t = [{"cells": [{"row": 2, "col": 2, "source": "ocr", "text": "24,230,000원", "check_text": "24230 000원"}]}]
+        self.assertEqual(gates.cell_numbers(t, {}, True)["state"], "pass")
+        t[0]["cells"][0]["check_text"] = "24230 600원"
+        self.assertEqual(gates.cell_numbers(t, {}, True)["state"], "fail")
 
     def test_word_numbers_digits_only(self):
         from ocrkit import structure

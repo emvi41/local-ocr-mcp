@@ -33,17 +33,37 @@ def digits_key(n: str) -> str:
 ZERO_LIKE = "○◯◦"
 
 
-def match_numbers(mine, theirs, g: dict | None = None, text: str = ""):
+def _roman_values(text: str) -> list[str]:
+    """Values of the Unicode Roman numeral signs in text (Ⅰ U+2160 .. ⅻ U+217B): '1' for Ⅰ, '2' for Ⅱ."""
+    out = []
+    for ch in text or "":
+        if 0x2160 <= ord(ch) <= 0x217B:
+            v = unicodedata.numeric(ch, None)
+            if v is not None and float(v).is_integer():
+                out.append(str(int(v)))
+    return out
+
+
+def digit_sequence(text: str) -> str:
+    """The digits of every number of text, in order, with points and commas left out."""
+    return "".join(digits_key(n) for n in numbers(text))
+
+
+def match_numbers(mine, theirs, g: dict | None = None, text: str = "", check_text: str | None = None):
     """Pair the numbers of one reading (mine, a Counter) with those of its check reading (theirs).
 
-    Exact values pair first. With gates.separator_from_primary on (default), a value whose digits are the same
-    and differ only in a decimal point or a comma pairs next: the check model drops small points (measured,
-    CI 2026-12-11: '4.17%' read as '417%' in every table cell of the synthetic guideline), so it confirms the
-    digits and the point rests on the first reading alone. With gates.zero_bullet_ok on (default), a bullet in
-    the first reading's text (ZERO_LIKE) explains one zero of the check reading: a leading zero ('02025' for
-    '2025') or a lone '0'. Returns (exact, by_digits, left_mine, left_theirs): exact is a Counter of the values of mine that
-    paired exactly (a bullet's zero included), by_digits lists (mine, theirs)
-    pairs, the left_* are Counters of what found no partner."""
+    Exact values pair first. Then, with gates.zero_bullet_ok on (default), a zero of the check reading is
+    taken for a list bullet: a leading zero ('02025' for '2025') or a lone '0', when the first reading's text
+    holds a bullet (ZERO_LIKE) for it or, failing that, when the check reading's line starts with that zero
+    and the first reading's starts with neither a zero nor a letter (the first model often leaves the bullet out). A number 1 to 12 only the
+    check reading has pairs with a Roman numeral sign of the same value in the first reading (Ⅰ read as 1).
+    With gates.separator_from_primary on (default), values with the same digits that differ only in a point
+    or comma pair next: the check model drops small points (CI 2026-12-11: '4.17%' read as '417%'), so it
+    confirms the digits and the point rests on the first reading alone. Last, when both texts are given and
+    the digits of all their numbers, in order, are the same, what is left pairs too: the check reading split a
+    number with a space ('24230 000원' for '24,230,000원'). Returns (exact, by_digits, left_mine, left_theirs):
+    exact is a Counter of the values of mine that paired exactly (a bullet's zero or a Roman numeral
+    included), by_digits lists (mine, theirs) pairs, the left_* are Counters of what found no partner."""
     from collections import Counter
     g = g or {}
     mine, theirs = Counter(mine), Counter(theirs)
@@ -64,6 +84,10 @@ def match_numbers(mine, theirs, g: dict | None = None, text: str = ""):
     pairs = []
     if g.get("zero_bullet_ok", True):
         bullets = sum(text.count(c) for c in ZERO_LIKE)
+        if not bullets and check_text is not None:
+            c0, m0 = check_text.lstrip()[:1], text.lstrip()[:1]
+            # not when the first reading starts with a letter: an O or o there may be the zero itself misread
+            bullets = 1 if c0 == "0" and m0 != "0" and m0 != "ㅇ" and not (m0.isascii() and m0.isalpha()) else 0
         for n in list(mine):
             for t in list(theirs):
                 while bullets and mine[n] and theirs[t] and t.startswith("0") and t[1:] == n:
@@ -73,12 +97,22 @@ def match_numbers(mine, theirs, g: dict | None = None, text: str = ""):
             theirs["0"] -= 1
             bullets -= 1
         mine, theirs = +mine, +theirs
+    if theirs:
+        for v in _roman_values(text):
+            if theirs.get(v, 0) > 0:
+                theirs[v] -= 1
+        theirs = +theirs
     if g.get("separator_from_primary", True):
         for n in list(mine):
             for t in list(theirs):
                 while mine[n] and theirs[t] and n != t and digits_key(n) == digits_key(t):
                     take(n, t, pairs)
         mine, theirs = +mine, +theirs
+        if (mine or theirs) and check_text is not None and digit_sequence(text) == digit_sequence(check_text):
+            rest = list(theirs.elements())
+            for n in list(mine.elements()):
+                pairs.append((n, "+".join(rest) if rest else ""))
+            mine, theirs = Counter(), Counter()
     return exact, pairs, mine, theirs
 
 
@@ -172,7 +206,7 @@ def _line_agreement(primary: list[dict], secondary: list[dict], primary_all: lis
         theirs = Counter(numbers(o["text"])) if o else Counter()
         total += sum(mine.values())
         text = " ".join(w["text"] for w in ws)
-        exact, pairs, left, extra = match_numbers(mine, theirs, g, text)
+        exact, pairs, left, extra = match_numbers(mine, theirs, g, text, o["text"] if o else None)
         agree += sum(exact.values()) + len(pairs)
         by_digits += [{"value": a, "check": b, "bbox": o["bbox"]} for a, b in pairs]
         before = len(disagree)
@@ -373,7 +407,8 @@ def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
             n = sum(mine.values())
             total += n
             if "check_text" in c:
-                exact, pairs, left, extra = match_numbers(mine, Counter(numbers(c["check_text"])), g, c["text"])
+                exact, pairs, left, extra = match_numbers(mine, Counter(numbers(c["check_text"])), g, c["text"],
+                                                          c["check_text"])
                 if not left and not extra:
                     agree += n
                     c["numbers_agree"] = True

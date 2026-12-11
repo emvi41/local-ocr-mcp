@@ -100,7 +100,7 @@ def word_numbers(words: list[dict], secondary: list[dict] | None, g: dict | None
         for ln, ws in lines.items():
             mine = Counter(t["value"] for w in ws for t in tokens(w["text"]))
             ex, pairs, _, _ = gates.match_numbers(mine, Counter(gates.numbers(texts.get(ln, ""))), g,
-                                                  " ".join(w["text"] for w in ws))
+                                                  " ".join(w["text"] for w in ws), texts.get(ln))
             exact_ok[ln] = ex
             digit_ok[ln] = Counter(a for a, _ in pairs)
     else:
