@@ -95,12 +95,19 @@ def estimate_skew(gray, max_deg: float = 8.0) -> dict:
 
 
 def rotate(gray, angle: float):
-    """Turn by angle degrees about the centre, same size, white fill. Returns (image, inverse 2x3 matrix)."""
+    """Turn by angle degrees about the centre onto a canvas large enough for the whole turned picture (a
+    same-size canvas cuts the corners off: about 150 px at 5 degrees on an A4 page at 300 dpi), white fill.
+    Returns (image, inverse 2x3 matrix: turned pixels -> original pixels)."""
+    import math
     import cv2
     import numpy as np
     h, w = gray.shape
     m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
-    out = cv2.warpAffine(gray, m, (w, h), flags=cv2.INTER_CUBIC, borderValue=255)
+    c, s_ = abs(math.cos(math.radians(angle))), abs(math.sin(math.radians(angle)))
+    nw, nh = int(math.ceil(w * c + h * s_)), int(math.ceil(w * s_ + h * c))
+    m[0, 2] += (nw - w) / 2
+    m[1, 2] += (nh - h) / 2
+    out = cv2.warpAffine(gray, m, (nw, nh), flags=cv2.INTER_CUBIC, borderValue=255)
     inv = cv2.invertAffineTransform(m)
     return out, np.asarray(inv).tolist()
 

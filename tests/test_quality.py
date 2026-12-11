@@ -140,7 +140,10 @@ class Deskew(unittest.TestCase):
             self.assertIsNotNone(res["transform"]["inverse"])
             self.assertEqual(len(res["notes"]), 2)
             big = prep._load_gray(res["path"])
-            self.assertEqual(big.shape, (2100, 1500))
+            # enlarged 3x to 2100x1500, then turned onto a canvas that holds the whole turned picture
+            a = math.radians(abs(res["skew"]["angle"]))
+            want = (math.ceil(1500 * math.sin(a) + 2100 * math.cos(a)), math.ceil(1500 * math.cos(a) + 2100 * math.sin(a)))
+            self.assertEqual(big.shape, want)
 
     def test_prepare_off(self):
         import cv2
@@ -331,6 +334,22 @@ class UprightOrder(unittest.TestCase):
         page = {"deskew": {"angle": a, "center": [cx, cy]},
                 "spans": [{"text": "오른쪽", "bbox": boxes[1]}, {"text": "왼쪽", "bbox": boxes[0]}]}
         self.assertEqual(truth._ordered(truth._out_lines(page)), "왼쪽오른쪽")
+
+
+@unittest.skipUnless(HAVE_CV, "OpenCV 없음")
+class RotateKeepsCorners(unittest.TestCase):
+    def test_corner_ink_survives_and_maps_back(self):
+        import numpy as np
+        g = np.full((300, 400), 255, np.uint8)
+        g[4:24, 4:24] = 0                                   # ink in the top-left corner
+        out, inv = prep.rotate(g, 5.0)
+        self.assertGreater(out.shape[1], 400)
+        self.assertGreater(out.shape[0], 300)
+        self.assertGreater(int((out < 128).sum()), int(0.9 * 400))   # the 20x20 square is all still there
+        ys, xs = np.where(out < 128)
+        box = prep.map_box([float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())], inv)
+        self.assertLess(abs(box[0] - 4), 3)
+        self.assertLess(abs(box[1] - 4), 3)
 
 
 if __name__ == "__main__":
