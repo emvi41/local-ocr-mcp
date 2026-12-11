@@ -209,8 +209,6 @@ jobs:
         shell: pwsh
     env:
       PYTHONUTF8: "1"
-      HTTP_PROXY: http://127.0.0.1:9
-      HTTPS_PROXY: http://127.0.0.1:9
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -223,6 +221,9 @@ jobs:
           Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
           "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
       - name: Truth bench (synthetic guideline, scan-like copies)
+        env:   # dead proxy only here: the artifact download above needs the network (it failed with it on, 2026-12-11)
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
           $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wt"; $s = "$env:PKG\app\bench\synth"
@@ -238,3 +239,231 @@ jobs:
               Write-Host "TRUTH-PAGE prep=${{ matrix.prep }} $k p$($p.page) cer=$($p.cer) gate=$($p.gate) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ')"
             }
           }
+
+  # Model choice, on the same zip and the same pages: the package's PP-OCRv5 set-up against PP-OCRv4 Korean as the
+  # main reader and against the PP-OCRv6 detectors (PP-OCRv6 recognition has no Korean). Candidate detectors are
+  # fetched here (hash-checked, portable/models-candidates.json) and are never part of the package.
+  models:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        setup: ["v5", "v4rec", "v6det-tiny", "v6det-small", "v6det-medium"]
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip
+        run: |
+          $dst = "C:\오프라인 테스트\풀린 곳"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
+          "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
+      - name: Candidate detectors (hash-checked)
+        if: startsWith(matrix.setup, 'v6det')
+        run: |
+          & "$env:PKG\python\python.exe" -X utf8 tools\fetch_models.py "$env:PKG\models" portable\models-candidates.json
+          if ($LASTEXITCODE -ne 0) { throw "candidate models" }
+      - name: Settings for ${{ matrix.setup }}
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wm"
+          function Set-Opt($k, $v) { & $py -X utf8 $ocr --work $w config set $k $v | Out-Null }
+          Set-Opt allow_unverified true
+          switch -Wildcard ("${{ matrix.setup }}") {
+            "v4rec" {
+              Set-Opt engines.ppocr.rec korean_PP-OCRv4_rec_mobile.onnx
+              Set-Opt engines.ppocr.check_rec korean_PP-OCRv5_rec_mobile.onnx
+              Set-Opt engines.ppocr_num.rec korean_PP-OCRv5_rec_mobile.onnx
+            }
+            "v6det-*" {
+              $det = "PP-OCRv6_det_" + "${{ matrix.setup }}".Substring(6) + ".onnx"
+              Set-Opt engines.ppocr.det $det
+              Set-Opt engines.ppocr_num.det $det
+            }
+          }
+          & $py -X utf8 $ocr --work $w engines | Write-Host
+      - name: Measure ${{ matrix.setup }}
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wm"; $b = "$env:PKG\app\bench"
+          $out = & $py -X utf8 $ocr --work $w truth bench --pdf "$b\synth\synth.pdf" --truth "$b\synth\truth.json" --pages 1-3 --variants img300,scan150,low100,skew3,dirty
+          $r = ($out -join "`n") | ConvertFrom-Json
+          Write-Host "MODEL-RESULT ${{ matrix.setup }} synth $($r.summary | ConvertTo-Json -Compress -Depth 5)"
+          $out = & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr
+          Write-Host "MODEL-RESULT ${{ matrix.setup }} real-picture-pages $((($out -join "`n") | ConvertFrom-Json).total | ConvertTo-Json -Compress -Depth 5)"
+          $out = & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-6p.pdf" --engines ppocr
+          Write-Host "MODEL-RESULT ${{ matrix.setup }} real-text-layer-pages $((($out -join "`n") | ConvertFrom-Json).total | ConvertTo-Json -Compress -Depth 5)"
+
+  # Tesseract 5 Korean on the same pages (Linux, the distribution's packages); the package cannot carry it, this
+  # is only the comparison the model choice rests on.
+  models-tesseract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Tesseract and the package's libraries (same versions, Linux wheels)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-kor
+          tesseract --version
+          python -m pip install numpy==2.5.5 opencv-python-headless==5.1.0.95 pillow==13.0.0 pypdfium2==5.15.2
+      - name: Measure tesseract
+        run: |
+          w=$RUNNER_TEMP/wt; b=bench
+          python -X utf8 ocr.py --work $w config set gates.require_two_engines false > /dev/null
+          python -X utf8 ocr.py --work $w config set allow_unverified true > /dev/null
+          python -X utf8 ocr.py --work $w engines
+          python -X utf8 ocr.py --work $w truth bench --pdf $b/synth/synth.pdf --truth $b/synth/truth.json --pages 1-3 --variants img300,scan150,low100,skew3,dirty --engines tesseract > t.json
+          echo "MODEL-RESULT tesseract synth $(python -c "import json;print(json.dumps(json.load(open('t.json',encoding='utf-8'))['summary']))")"
+          python -X utf8 ocr.py --work $w bench --pdf $b/welfare-img2p.pdf --gt $b/gt-img --engines tesseract > r.json
+          echo "MODEL-RESULT tesseract real-picture-pages $(python -c "import json;print(json.dumps(json.load(open('r.json',encoding='utf-8'))['total']))")"
+          python -X utf8 ocr.py --work $w bench --pdf $b/welfare-6p.pdf --engines tesseract > r6.json
+          echo "MODEL-RESULT tesseract real-text-layer-pages $(python -c "import json;print(json.dumps(json.load(open('r6.json',encoding='utf-8'))['total']))")"
+
+  # A whole guideline-sized document (545 pages in the real guideline's mix of page kinds, tools/make_scale.py):
+  # wall time and the peak memory of every python.exe of the package (the run and its OCR workers), sampled every
+  # 2 s, with the run started as a background job the way Qwen Code starts it.
+  scale:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip
+        run: |
+          $dst = "C:\오프라인 테스트\풀린 곳"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
+          "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
+      - name: Make the 545-page document
+        run: |
+          & "$env:PKG\python\python.exe" -X utf8 tools\make_scale.py --synth bench\synth\synth.pdf --out "$env:RUNNER_TEMP\scale.pdf" 2>$null | Write-Host
+          Write-Host "bytes: $((Get-Item "$env:RUNNER_TEMP\scale.pdf").Length)"
+          Get-CimInstance Win32_Processor | ForEach-Object { Write-Host "cpu: $($_.Name) cores=$($_.NumberOfCores) threads=$($_.NumberOfLogicalProcessors)" }
+          Write-Host "ram GB: $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1))"
+      - name: Run the whole document
+        timeout-minutes: 300
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\ws"; $pdf = "$env:RUNNER_TEMP\scale.pdf"
+          $peakFile = "$env:RUNNER_TEMP\peak.txt"
+          $sampler = Start-Job -ArgumentList $peakFile -ScriptBlock {
+            param($f) $peak = 0; $peakN = 0
+            while ($true) {
+              $ps = @(Get-Process python -ErrorAction SilentlyContinue)
+              $sum = ($ps | Measure-Object WorkingSet64 -Sum).Sum
+              if ($sum -gt $peak) { $peak = $sum; $peakN = $ps.Count }
+              "$peak $peakN" | Set-Content $f
+              Start-Sleep -Seconds 2
+            }
+          }
+          $t0 = Get-Date
+          $scan = & $py -X utf8 $ocr --work $w scan --pdf $pdf
+          $sc = ($scan -join "`n") | ConvertFrom-Json
+          Write-Host "SCALE-SCAN seconds=$([math]::Round(((Get-Date) - $t0).TotalSeconds)) pages=$($sc.pages) plan=$($sc.plan | ConvertTo-Json -Compress)"
+          $t0 = Get-Date
+          $job = (& $py -X utf8 $ocr --work $w job start -- run --pdf $pdf) -join "`n" | ConvertFrom-Json
+          $st = $job
+          while ($st.state -eq "running") {
+            $st = (& $py -X utf8 $ocr --work $w job status $job.id --wait 100) -join "`n" | ConvertFrom-Json
+            Write-Host "  $([math]::Round(((Get-Date) - $t0).TotalMinutes, 1)) min $($st.state) $($st.progress)"
+          }
+          $secs = ((Get-Date) - $t0).TotalSeconds
+          Stop-Job $sampler
+          $peak = (Get-Content $peakFile).Split(" ")
+          if ($st.state -ne "done") { $st | ConvertTo-Json -Depth 6 | Write-Host; throw "run $($st.state)" }
+          $res = $st.result
+          Write-Host "SCALE-RUN seconds=$([math]::Round($secs)) pages=$($res.pages) s_per_page=$([math]::Round($secs / [math]::Max(1, $res.pages), 2)) peak_mb=$([math]::Round([double]$peak[0] / 1MB)) peak_processes=$($peak[1]) quality=$($res.quality | ConvertTo-Json -Compress)"
+          Write-Host "SCALE-SOURCE $($res.source | ConvertTo-Json -Compress) engines=$($res.engines -join ',') errors=$($res.errors.Count) pipeline_seconds=$($res.seconds | ConvertTo-Json -Compress)"
+          Write-Host "SCALE-OUTPUT pages2 bytes=$((Get-Item $res.outputs.pages2_json).Length) pages1 bytes=$((Get-Item $res.outputs.pages_json).Length)"
+          $t0 = Get-Date
+          $again = (& $py -X utf8 $ocr --work $w run --pdf $pdf) -join "`n" | ConvertFrom-Json
+          Write-Host "SCALE-RERUN seconds=$([math]::Round(((Get-Date) - $t0).TotalSeconds)) (pages already read are taken from the cache)"
+
+  # The in-company procedure itself: unzip where the README says, add the README's entry to an existing
+  # settings.json without touching what is there, and use the server only through that entry (no network).
+  settings:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip to the README's folder
+        run: |
+          $dst = "C:\SSISFrameStudio\workspace"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
+          Get-ChildItem "$dst\local-ocr" | ForEach-Object { Write-Host $_.Name }
+      - name: Add the entry to an existing settings.json (add only)
+        run: |
+          $dir = "$env:USERPROFILE\.qwen"; New-Item -ItemType Directory -Force $dir | Out-Null
+          $f = "$dir\settings.json"
+          # a settings.json that already has other servers and keys, like the company one
+          '{"theme":"Default","mcpServers":{"oracle19c-mcp":{"command":"node","args":["x.js"]}},"tools":{"approvalMode":"yolo"}}' | Set-Content $f -Encoding utf8
+          $before = Get-Content $f -Raw | ConvertFrom-Json
+          # the README's entry, word for word
+          $readme = Get-Content README.md -Raw -Encoding utf8
+          $m = [regex]::Match($readme, '(?s)```json\s*(\{\s*"mcpServers".*?)```')
+          if (-not $m.Success) { throw "README entry not found" }
+          $entry = ($m.Groups[1].Value | ConvertFrom-Json).mcpServers.'local-ocr'
+          $s = Get-Content $f -Raw | ConvertFrom-Json
+          $s.mcpServers | Add-Member -NotePropertyName "local-ocr" -NotePropertyValue $entry
+          $s | ConvertTo-Json -Depth 10 | Set-Content $f -Encoding utf8
+          $after = Get-Content $f -Raw | ConvertFrom-Json
+          if ($after.theme -ne $before.theme -or -not $after.mcpServers.'oracle19c-mcp' -or $after.tools.approvalMode -ne "yolo") { throw "existing settings changed" }
+          Get-Content $f -Raw | Write-Host
+          "QWEN_SETTINGS=$f" >> $env:GITHUB_ENV
+      - name: Use the server only through that entry (no network, no PATH)
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"
+          & "C:\SSISFrameStudio\workspace\local-ocr\python\python.exe" -X utf8 tools\mcp_settings_check.py $env:QWEN_SETTINGS local-ocr "C:\SSISFrameStudio\workspace\local-ocr\app\bench\welfare-img2p.pdf" "" 20
+          if ($LASTEXITCODE -ne 0) { throw "settings check failed" }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Qwen Code itself lists the server (CI only; the company PC already has Qwen Code)
+        continue-on-error: true
+        run: |
+          npm install -g @qwen-code/qwen-code@0.21.4 2>&1 | Write-Host
+          if ($LASTEXITCODE -ne 0) { npm install -g @qwen-code/qwen-code 2>&1 | Write-Host }
+          qwen --version
+          qwen mcp list 2>&1 | Write-Host

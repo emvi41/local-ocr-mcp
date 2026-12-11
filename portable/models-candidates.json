@@ -1,0 +1,15 @@
+{
+  "comment": "CI model comparison only (never in the package): detection models to compare with the package's PP-OCRv5 mobile detector. PP-OCRv6 recognition has no Korean, so every candidate pairs a detector with the package's Korean recognizers. Hashes as RapidOCR 3.10.x publishes them (rapidocr/default_models.yaml).",
+  "license": "Apache-2.0",
+  "models": [
+    {"name": "PP-OCRv6_det_tiny.onnx", "kind": "det",
+     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_tiny.onnx",
+     "sha256": "f42c0fbd294d95eac1a550e131b277dac97462c8025fa4b6c3cec1b7894bd3d5"},
+    {"name": "PP-OCRv6_det_small.onnx", "kind": "det",
+     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_small.onnx",
+     "sha256": "090f04abcd9d9a7498bc4ebf677e4cb9bdce1fe4197ddb7e529f1ef44e1ff94f"},
+    {"name": "PP-OCRv6_det_medium.onnx", "kind": "det",
+     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv6/det/PP-OCRv6_det_medium.onnx",
+     "sha256": "92078b7355007ccfffcd4c8cd441a3afd4538904d06881b29a155e1e679907c2"}
+  ]
+}

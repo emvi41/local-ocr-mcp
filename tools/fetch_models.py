@@ -1,7 +1,7 @@
 """CI only (never shipped, never run on the closed PC): download the models in portable/models.json and
 refuse any file whose SHA256 is not the pinned one.
 
-    python tools/fetch_models.py <out dir>
+    python tools/fetch_models.py <out dir> [spec json, default portable/models.json]
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 
 
-def main(out: str) -> int:
-    spec = json.loads((HERE / "portable" / "models.json").read_text(encoding="utf-8"))
+def main(out: str, spec_path: str | None = None) -> int:
+    spec = json.loads(Path(spec_path or HERE / "portable" / "models.json").read_text(encoding="utf-8"))
     dest = Path(out)
     dest.mkdir(parents=True, exist_ok=True)
     for m in spec["models"]:
@@ -42,4 +42,4 @@ def main(out: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None))

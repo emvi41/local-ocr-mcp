@@ -33,6 +33,9 @@ EX = ROOT / "schema" / "examples"
 SYNTH = ROOT / "bench" / "synth" / "synth.pdf"
 HAVE_JSONSCHEMA = importlib.util.find_spec("jsonschema") is not None
 VOLATILE = ("kit",)
+# doc_id is the hash of the PDF's bytes. The OCR example's PDF is written by the test helper, whose zlib output
+# differs between platforms (Windows CI got another hash), so that example is compared without it.
+PLATFORM_BYTES = ("doc_id",)
 
 
 def _clean(doc: dict) -> dict:
@@ -41,6 +44,10 @@ def _clean(doc: dict) -> dict:
         d.pop(k, None)
     d["source"].pop("path", None)
     return d
+
+
+def _drop(doc: dict, keys) -> dict:
+    return {k: v for k, v in doc.items() if k not in keys}
 
 
 def build_text_layer(work: Path) -> dict:
@@ -102,18 +109,16 @@ class Pages2Contract(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def _check(self, doc: dict, example: str):
+    def _check(self, doc: dict, example: str, ignore=()):
         if HAVE_JSONSCHEMA:
             import jsonschema
             jsonschema.validate(doc, json.loads(SCHEMA.read_text(encoding="utf-8")))
         promises(self, doc)
         fixed = json.loads((EX / example).read_text(encoding="utf-8"))
-        jsonschema_ok = True
         if HAVE_JSONSCHEMA:
             import jsonschema
             jsonschema.validate(fixed, json.loads(SCHEMA.read_text(encoding="utf-8")))
-        self.assertTrue(jsonschema_ok)
-        self.assertEqual(json.loads(json.dumps(doc, ensure_ascii=False)), fixed,
+        self.assertEqual(_drop(json.loads(json.dumps(doc, ensure_ascii=False)), ignore), _drop(fixed, ignore),
                          f"{example} differs from what the pipeline writes now: regenerate if intended")
 
     @unittest.skipUnless(SYNTH.exists(), "합성 문서 없음")
@@ -134,7 +139,7 @@ class Pages2Contract(unittest.TestCase):
         self.assertFalse(nums["30"]["agree"])
         self.assertEqual(by[2]["gate"]["result"], "hold")
         self.assertEqual(nums["1500000"]["bbox_basis"], "word")
-        self._check(doc, "pages-2-ocr.json")
+        self._check(doc, "pages-2-ocr.json", PLATFORM_BYTES)
 
     @unittest.skipUnless(HAVE_JSONSCHEMA, "jsonschema 없음")
     def test_schema_rejects_bad(self):
