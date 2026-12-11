@@ -5,8 +5,8 @@
            fine search) and the picture is turned back before OCR. Word boxes found in the turned picture
            are mapped back through the inverse turn, so coordinates stay those of the page as it is.
   low      a page scanned at low resolution (an embedded picture of 75 to 200 dpi) is enlarged to the
-           working resolution with Lanczos and lightly sharpened, rather than left to the renderer's
-           bilinear enlargement. The page carries a warning with the source resolution.
+           working resolution by cubic interpolation (settings: interpolation, sharpen), rather than left to
+           the renderer's bilinear enlargement. The page carries a warning with the source resolution.
 
 Needs numpy and OpenCV (both in the portable package). Every step is optional (settings "preprocess").
 """
@@ -22,8 +22,11 @@ DEFAULTS = {
     "deskew_min_gain": 1.15,    # best profile sharpness must beat the unturned one by this factor
     "lowres_dpi": 200,          # source pictures below this resolution are enlarged here instead of by the renderer
     "target_dpi": 300,
-    "sharpen": 0.6,             # unsharp mask amount after enlarging (0: none)
-    "interpolation": "lanczos", # lanczos | cubic | linear: how a low-resolution picture is enlarged
+    # how a low-resolution picture is enlarged: lanczos | cubic | linear, then an unsharp mask of this amount
+    # (0: none). Measured on the synthetic guideline (PP-OCRv5, CI 2026-12-11, docs/measurements.md 6.6):
+    # numbers wrong at 75/100 dpi, of 152 each: cubic without sharpening 9/3, lanczos with 0.6 17/2, renderer 10/3
+    "interpolation": "cubic",
+    "sharpen": 0.0,
 }
 
 INTERPOLATION = {"lanczos": "INTER_LANCZOS4", "cubic": "INTER_CUBIC", "linear": "INTER_LINEAR"}

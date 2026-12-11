@@ -142,7 +142,7 @@ Tesseract만 쓸 수 있다.
   나눈다. 그림 표의 칸은 칸마다 잘라 한 장에 쌓아 다시 읽고(설정 `tables.reread`: `suspect` 기본, `all`, `none`),
   칸 숫자는 두 번째 판독과 대조한다(관문 `cells`). 표 안의 OCR 글은 칸 단위 구간으로 바뀐다.
 - 쪽 그림(설정 `preprocess`): 기울기 보정(`deskew`, ±8° 안, 0.15° 미만은 그대로), 원본 그림이 200dpi 미만이면 300dpi로
-  확대(`lowres_dpi`, `target_dpi`, `sharpen`). 결과 좌표는 원래 쪽 좌표로 되돌려 적는다.
+  3차 보간으로 확대(`lowres_dpi`, `target_dpi`, `interpolation`=cubic·lanczos·linear, `sharpen`=0). 결과 좌표는 원래 쪽 좌표로 되돌려 적는다.
 
 ## 6. 품질 관문
 
