@@ -160,7 +160,7 @@ python -X utf8 -W ignore::ResourceWarning -m unittest discover -s tests
 
 | 항목 | 개발 환경 | 그 PC |
 |---|---|---|
-| 단위 시험(엔진 없음) 35개 | 통과 | 설치 뒤 다시 실행 필요 |
+| 시험 60개(개발 환경에 없는 RapidOCR 명령·WinOCR이 필요한 3개는 건너뜀) | 57개 통과 | 설치 뒤 다시 실행 필요 |
 | Tesseract 어댑터 | 5.3.4(Linux, kor+eng)로 통과 | 5.5.5 Windows 실행 파일로 미확인 |
 | RapidOCR 어댑터(JSON 줄 규약) | 규약 흉내 프로그램 + rapidocr 3.10.1 기본(중국어·영어) 모델로 통과 | RapidOCR-json 실행 파일과 한국어 모델로 미확인 |
 | WinOCR, winpdf 렌더러(PowerShell WinRT) | 실행 불가(Windows 전용) | 미확인 |
