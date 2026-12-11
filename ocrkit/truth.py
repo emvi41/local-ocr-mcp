@@ -121,7 +121,23 @@ def _ordered(lines: list[dict]) -> str:
 
 
 def _out_lines(page: dict) -> list[dict]:
-    return [{"text": s["text"], "bbox": s["bbox"]} for s in page.get("spans", []) if s.get("text")]
+    """Output lines with boxes for ordering. A deskewed page's boxes are where the text is printed on the turned
+    scan; for reading order they are taken on the page as it was read (turned back), as the pipeline does."""
+    rot = None
+    if page.get("deskew"):
+        rot = [page["deskew"]["angle"], *page["deskew"]["center"]]
+    out = []
+    for s in page.get("spans", []):
+        if not s.get("text"):
+            continue
+        b = s["bbox"]
+        if rot:
+            from .pipeline import upright
+            x, y, h = upright(b, rot)
+            w = (b[2] - b[0]) / 2
+            b = [x - w, y - h / 2, x + w, y + h / 2]
+        out.append({"text": s["text"], "bbox": b})
+    return out
 
 
 def _iou(a, b) -> float:

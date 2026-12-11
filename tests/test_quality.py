@@ -311,5 +311,27 @@ class HeadingLevels(unittest.TestCase):
         self.assertIsNone(structure.roman_lookalike("l. word"))      # no Hangul after it
 
 
+class UprightOrder(unittest.TestCase):
+    def test_cells_of_a_turned_row_share_a_row_when_turned_back(self):
+        # two cells on one row of the upright page, 400pt apart, printed on a scan turned by -3 degrees
+        cx, cy, a = 300.0, 400.0, 3.0
+        t = math.radians(-a)
+
+        def turned(x, y):   # upright -> printed: the inverse of what deskew applies
+            return (math.cos(t) * (x - cx) + math.sin(t) * (y - cy) + cx,
+                    -math.sin(t) * (x - cx) + math.cos(t) * (y - cy) + cy)
+        boxes = []
+        for x in (100.0, 500.0):
+            px, py = turned(x, 200.0)
+            boxes.append([px - 20, py - 6, px + 20, py + 6])
+        self.assertGreater(abs(boxes[0][1] - boxes[1][1]), 15)          # far apart as printed
+        ys = [pipeline.upright(b, [a, cx, cy])[1] for b in boxes]
+        self.assertAlmostEqual(ys[0], 200.0, delta=0.5)
+        self.assertAlmostEqual(ys[1], 200.0, delta=0.5)
+        page = {"deskew": {"angle": a, "center": [cx, cy]},
+                "spans": [{"text": "오른쪽", "bbox": boxes[1]}, {"text": "왼쪽", "bbox": boxes[0]}]}
+        self.assertEqual(truth._ordered(truth._out_lines(page)), "왼쪽오른쪽")
+
+
 if __name__ == "__main__":
     unittest.main()

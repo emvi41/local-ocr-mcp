@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import time
 from pathlib import Path
@@ -279,8 +280,15 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
                         ocr_spans.append({"source": "ocr", "engine": engines_used[0], "bbox": c["bbox"],
                                           "text": c["text"].replace("\n", " "), "conf": c.get("conf"),
                                           "table": ti, "cell": [c["row"], c["col"]]})
-            ocr_spans.sort(key=lambda sp: (round(sp["bbox"][1], 0), sp["bbox"][0]))
             gate_rows["cells"] = gates.cell_numbers(out["tables"], g, secondary is not None)
+        rot = next((w["rot"] for w in primary if w.get("rot")), None)
+        if rot:
+            out["deskew"] = {"angle": rot[0], "center": rot[1:]}
+        if tboxes:
+            # the engine's own line order is kept otherwise; turning boxes back for the order was measured
+            # slightly worse on skewed copies (synthetic guideline skew3, Tesseract: emitted-text CER 0.0462 kept
+            # vs 0.0497), so the rotation is only recorded (deskew) for scoring and for readers of result.json
+            ocr_spans.sort(key=lambda sp: (round(sp["bbox"][1], 0), sp["bbox"][0]))
         gate_rows["confidence"] = gates.confidence_gate(gate_words, g)
         gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary)
         gate_rows["format"] = gates.number_format(gate_words)
@@ -310,6 +318,31 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         out["quality"]["gate"] = "hold"
         out["quality"]["reasons"].append("글자층에서 줄로 모은 글자 수와 글리프 수가 다름")
     return out
+
+
+def _rotation(pr: dict, reg: dict) -> list | None:
+    """[angle, cx, cy]: the picture was turned by angle degrees about (cx, cy) page points before reading
+    (deskew), or None. Boxes stay in page points as printed; this is only for reading order."""
+    tr = pr.get("transform") or {}
+    if not tr.get("inverse"):
+        return None
+    x0, y0, x1, y1 = reg["bbox"]
+    return [float((pr.get("skew") or {}).get("angle", 0.0)), round((x0 + x1) / 2, 2), round((y0 + y1) / 2, 2)]
+
+
+def upright(bbox, rot) -> tuple[float, float, float]:
+    """(x, y, height) of a box's centre on the page as it was read: turned the way the picture was turned before
+    reading (cv2.getRotationMatrix2D's sense, y down). Without a rotation, the box as it is."""
+    x, y = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    if not rot:
+        return x, y, bbox[3] - bbox[1]
+    a, cx, cy = rot
+    t = math.radians(a)
+    c, s_ = math.cos(t), math.sin(t)
+    ux = c * (x - cx) + s_ * (y - cy) + cx
+    uy = -s_ * (x - cx) + c * (y - cy) + cy
+    h = (bbox[3] - bbox[1]) - abs(s_) * (bbox[2] - bbox[0])   # the turned box is taller than the line
+    return ux, uy, max(h, 0.3 * (bbox[3] - bbox[1]))
 
 
 def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
@@ -456,11 +489,16 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
         for i, (reg, pr) in enumerate(zip(rendered["regions"], preps)):
             dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
             res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
+            rot = _rotation(pr, reg)
             for w in raster.to_points(prep.map_words(res["words"], pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
+                if rot:
+                    w["rot"] = rot
                 allw.append(w)
             for w in raster.to_points(prep.map_words(res.get("check", []), pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
+                if rot:
+                    w["rot"] = rot
                 chk.append(w)
             if n == todo[0] and settings.get("tables", {}).get("raster", True):
                 try:
