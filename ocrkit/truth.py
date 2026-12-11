@@ -307,6 +307,7 @@ def bench(work, pdf: str, truth_path: str, variants: str | None = None, engine_n
             progress(f"{kind}: {json.dumps(sc['total'], ensure_ascii=False)}")
     out["summary"] = {k: {kk: v["total"].get(kk) for kk in (
         "cer", "line_cer", "number_error_rate", "numbers_extra", "wrong_numbers_on_pass_pages",
+        "missed_numbers_on_pass_pages",
         "cell_structure_acc", "cell_text_acc", "heading_recall", "heading_precision", "heading_level_acc",
         "pass_pages", "pages", "seconds_per_page")}
         for k, v in out["runs"].items()}
