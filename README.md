@@ -7,7 +7,9 @@ PC 안의 OCR 엔진으로 읽는다. 쪽·영역·좌표·신뢰도·엔진을 
 - **무설치 묶음**(Windows x64 zip 하나)에 파이썬, 라이브러리, PDF 렌더러(PDFium), 한국어 OCR 모델(PP-OCRv5),
   Visual C++ 런타임이 모두 들어 있다. 풀고 Qwen Code `settings.json`에 MCP만 연결하면 된다.
 - 네트워크를 쓰지 않는다. 모델·사전은 묶음 안 파일만 쓰고, OCR 작업 프로세스는 소켓 연결 자체를 막는다.
-- 결과 `pages.json`(스키마 `local-ocr/pages-1`)은 welfare-rule-audit 지침 장부의 쪽 입력이다.
+- 결과 `pages.json`(스키마 `local-ocr/pages-1`)은 welfare-rule-audit 지침 장부의 쪽 입력이다. 같은 실행이
+  `pages-2.json`(스키마 `local-ocr/pages-2`: 줄·숫자·표 칸·제목 수준·책갈피·쪽 관문)도 쓴다.
+- 사내 반입·`settings.json` 연결 절차: `docs/IMPORT.md`.
 
 판정은 이 도구가 하지 않는다. `pass`는 정해진 검사를 통과했다는 뜻이지 읽은 글자가 맞다는 보증이 아니다.
 OCR은 완벽할 수 없다. 측정값은 `docs/measurements.md`에 있다.
@@ -113,6 +115,8 @@ Tesseract만 쓸 수 있다.
 | `numbers --a <글> --b <글>` | 두 글의 숫자 비교 |
 | `image --image <png/jpg>` | 그림 한 장 OCR |
 | `bench --pdf <PDF> [--gt <폴더>] [--degrade all] [--engines a,b]` | 글자층 쪽은 글자층과, 정답 파일이 있는 쪽은 줄마다 비교(CER, 숫자 재현율). `--degrade`는 나쁜 스캔 흉내 |
+| `truth bench --pdf bench/synth/synth.pdf --truth bench/synth/truth.json --variants pdf,img300,skew3,low100` | 모든 줄·숫자·표 칸·제목을 아는 합성 지침과 그 스캔 흉내 사본(기울기·저해상도·잡음)으로 CER, 숫자 오류율, 표 칸 구조·글자 정확도, 제목 재현율·정밀도·수준 정확도 |
+| `truth variant --pdf <PDF> --out <PDF> --kind skew3` | 스캔 흉내 사본 만들기(img300·scan200·scan150·low100·low75·skew1·skew3·skew5·dirty) |
 
 ## 5. 출력과 계약
 
@@ -125,7 +129,20 @@ Tesseract만 쓸 수 있다.
 - `result.json`: 전체 결과(관문 세부, 정합 이동량, 잡음으로 뺀 줄).
 - `pages/p0001.md` …, `index.md`: 사람이 읽는 쪽별 본문과 요약.
 
+- `pages-2.json`: 설계 §8.1 쪽 계약(`schema/pages-2.schema.json`, 고정 예제 `schema/examples/`). pages-1의 칸에 더해
+  쪽마다 `lines`(글·bbox·출처·신뢰도·여백/반복 표시), `numbers`(값·원문·bbox·신뢰도·두 판독 일치),
+  `tables`(행·열·rowspan·colspan·머리 행·칸 bbox·칸 신뢰도), `headings`(글·수준·근거: 책갈피/번호 체계/글꼴),
+  `gate`(결과·사유·관문별 상태), 문서에 `bookmarks`(제목·쪽·수준).
+
 좌표는 pt, 쪽 CropBox 왼쪽 위가 원점이다. 쪽 번호는 PDF 쪽(인쇄 쪽 아님)이다.
+
+### 5a. 표와 쪽 그림 다듬기
+
+- 표: 글자층 쪽은 PDF의 선(테두리·얇은 막대·음영)으로, 그림 쪽은 그림의 가로·세로 선으로 격자를 찾아 병합 칸까지
+  나눈다. 그림 표의 칸은 칸마다 잘라 한 장에 쌓아 다시 읽고(설정 `tables.reread`: `suspect` 기본, `all`, `none`),
+  칸 숫자는 두 번째 판독과 대조한다(관문 `cells`). 표 안의 OCR 글은 칸 단위 구간으로 바뀐다.
+- 쪽 그림(설정 `preprocess`): 기울기 보정(`deskew`, ±8° 안, 0.15° 미만은 그대로), 원본 그림이 200dpi 미만이면 300dpi로
+  확대(`lowres_dpi`, `target_dpi`, `sharpen`). 결과 좌표는 원래 쪽 좌표로 되돌려 적는다.
 
 ## 6. 품질 관문
 
@@ -151,6 +168,9 @@ python -X utf8 -W ignore::ResourceWarning -m unittest discover -s tests
 
 - `tests/test_ocrkit.py`: 엔진 없이 돈다(가짜 엔진, 합성 PDF). 파서, 쪽 계획, 조립, 관문, 설정·해시, 작업, MCP 왕복,
   네트워크 호출 없음(AST 검사)까지.
+- `tests/test_quality.py`: 기울기 보정·확대·좌표 되돌림, 표 격자(벡터·그림)·병합 칸·칸 시트·칸 숫자 관문, 채점기.
+- `tests/test_contract.py`: pages-2를 스키마(jsonschema가 있으면)와 계약 항목으로 검사하고 `schema/examples/`의 고정 예제와
+  같은지 본다(의도한 변경이면 `python tests/test_contract.py --write`로 다시 만든다).
 - `tests/test_real_engines.py`: 있는 엔진만 실제로 돈다. Tesseract는 PATH, RapidOCR은 `OCRKIT_RAPIDOCR`(JSON 배열 명령),
   WinOCR은 Windows에서만.
 
@@ -160,7 +180,7 @@ python -X utf8 -W ignore::ResourceWarning -m unittest discover -s tests
 
 | 항목 | 개발 환경 | 그 PC |
 |---|---|---|
-| 시험 60개(개발 환경에 없는 RapidOCR 명령·WinOCR이 필요한 3개는 건너뜀) | 57개 통과 | 설치 뒤 다시 실행 필요 |
+| 시험 89개(개발 환경에 없는 RapidOCR 명령·WinOCR이 필요한 3개는 건너뜀) | 86개 통과 | Windows CI에서 묶음과 같은 고정 라이브러리로 실행(`portable.yml` build 작업) |
 | Tesseract 어댑터 | 5.3.4(Linux, kor+eng)로 통과 | 5.5.5 Windows 실행 파일로 미확인 |
 | RapidOCR 어댑터(JSON 줄 규약) | 규약 흉내 프로그램 + rapidocr 3.10.1 기본(중국어·영어) 모델로 통과 | RapidOCR-json 실행 파일과 한국어 모델로 미확인 |
 | WinOCR, winpdf 렌더러(PowerShell WinRT) | 실행 불가(Windows 전용) | 미확인 |
