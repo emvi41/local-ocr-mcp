@@ -84,6 +84,9 @@
       "type": "object", "required": ["bbox", "rows", "cols", "header_rows", "source", "cells"],
       "properties": {
         "bbox": {"$ref": "#/$defs/bbox"},
+        "outline": {"type": "array", "minItems": 4, "maxItems": 4,
+                    "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+                    "description": "그림을 바로 세워 찾은 표의 네 모서리(쪽 좌표, 왼위·오른위·오른아래·왼아래). 기울어진 표의 bbox는 위아래 줄까지 덮으므로 표 안팎 판정은 이것으로"},
         "rows": {"type": "integer", "minimum": 1}, "cols": {"type": "integer", "minimum": 1},
         "header_rows": {"type": "integer", "minimum": 0},
         "source": {"enum": ["text_layer", "ocr", "mixed"]},

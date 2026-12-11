@@ -283,6 +283,45 @@ class RasterTable(unittest.TestCase):
         self.assertEqual(len(t["cells"]), 8)
 
 
+class TiltedTableOutline(unittest.TestCase):
+    """A table found in a straightened picture keeps its four true corners: the upright hull of a 5-degree
+    tilted table reaches over the line just above it, and that line must not be taken as table text."""
+
+    def test_line_above_tilted_table_stays_text(self):
+        import cv2
+        import numpy as np
+        k = 300 / 72
+        w_pt, h_pt = 520, 400
+        im = np.full((int(h_pt * k), int(w_pt * k)), 255, np.uint8)
+        for x0, y0, x1, y1 in box(60, 150, 480, 330) + [[60, 210, 480, 210], [60, 270, 480, 270],
+                                                        [200, 150, 200, 330], [340, 150, 340, 330]]:
+            cv2.line(im, (int(x0 * k), int(y0 * k)), (int(x1 * k), int(y1 * k)), 0, 3)
+        a = math.radians(5.0)
+        cx, cy = im.shape[1] / 2, im.shape[0] / 2
+        inv = [[math.cos(a), -math.sin(a), cx - math.cos(a) * cx + math.sin(a) * cy],
+               [math.sin(a), math.cos(a), cy - math.sin(a) * cx - math.cos(a) * cy]]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "p.png"
+            cv2.imwrite(str(path), im)
+            pr = {"path": str(path), "transform": {"scale": 1.0, "inverse": inv}}
+            reg = {"bbox": [0, 0, w_pt, h_pt], "pixels": [im.shape[1], im.shape[0]], "dpi": 300}
+            settings = {"gates": {}, "tables": {"reread": "none"}}
+            got = pipeline.raster_tables(pr, reg, {"words": []}, settings)
+        self.assertEqual(len(got), 1)
+        t = got[0]
+        self.assertEqual(len(t["outline"]), 4)
+        # a text line 12 pt (centre) above the table's top edge, in the straightened picture, taken back to the page
+        line = prep.map_words([{"text": "", "bbox": [100 * k, 133 * k, 440 * k, 143 * k]}], pr["transform"])[0]
+        b = [v / k for v in line["bbox"]]
+        hull = t["bbox"]
+        mid = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        self.assertTrue(hull[1] <= mid[1] <= hull[3], "the upright hull reaches over the line (the old test)")
+        self.assertFalse(pipeline.in_tables(b, [t]))
+        inside = prep.map_words([{"text": "", "bbox": [210 * k, 230 * k, 330 * k, 250 * k]}], pr["transform"])[0]
+        self.assertTrue(pipeline.in_tables([v / k for v in inside["bbox"]], [t]))
+        self.assertTrue(pipeline.in_tables(b, [{"bbox": hull}]))  # without the outline, the box decides
+
+
 class HeadingLevels(unittest.TestCase):
     """Heading levels without bookmarks come from the numbering styles a document uses; an OCR misreading of
     the outermost numeral ('Ⅰ' read as '|') must not push every other level up by one."""

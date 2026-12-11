@@ -269,9 +269,10 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         out["tables"] = page_tables(page_row, bool(layer_lines), free, chk)
         tboxes = [t["bbox"] for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
         if tboxes:
+            ocr_tables = [t for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
+
             def in_table(b):
-                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-                return any(t[0] <= cx <= t[2] and t[1] <= cy <= t[3] for t in tboxes)
+                return in_tables(b, ocr_tables)
             ocr_spans = [sp for sp in ocr_spans if not in_table(sp["bbox"])]
             gate_words = [w for w in gate_words if not in_table(w["bbox"])]
             for ti, t in enumerate(out["tables"]):
@@ -438,6 +439,14 @@ def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> s
              "engines": {n: settings["engines"].get(n) for n in names},
              "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
+
+def in_tables(b, tables_: list[dict]) -> bool:
+    """The box's centre lies inside one of the tables: inside its outline (four corners) when the table was
+    found in a turned picture, else inside its box."""
+    from .tables import _inside
+    pt = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+    return any(_inside(pt, t.get("outline") or t["bbox"]) for t in tables_)
 
 
 def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[dict]:
@@ -617,6 +626,11 @@ def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair
             return raster.to_points(w, reg)[0]["bbox"]
         for c in t["cells"]:
             c["bbox"] = back(c["bbox"])
+        if tr.get("inverse"):
+            # the picture was turned: the table's box taken back is the upright hull of a tilted table and
+            # reaches over the lines just above and below it; keep the four true corners too
+            tx0, ty0, tx1, ty1 = t["bbox"]
+            t["outline"] = [back([x, y, x, y])[:2] for x, y in ((tx0, ty0), (tx1, ty0), (tx1, ty1), (tx0, ty1))]
         t["bbox"] = back(t["bbox"])
         t.pop("xs", None)
         t.pop("ys", None)
