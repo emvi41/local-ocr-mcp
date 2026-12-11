@@ -1,0 +1,2 @@
+# Keep bytes as committed on every OS: the text bundle and SHA256 checks compare exact bytes.
+* -text

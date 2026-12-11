@@ -1073,7 +1073,7 @@ if __name__ == "__main__":
 #|        current.setdefault("engines", {}).setdefault(name, {})["files"] = pinned
 #|    store.write_json(path(work), current)
 #|    return {"engine": name, "pinned": pinned}
-#!FILE ocrkit/doctor.py 607c1bd234c8700e0139205048456290376ed8722e4353d232f85e6db094e59a
+#!FILE ocrkit/doctor.py 7ea7be4c94d825756a2e2058feae7f80f4f70bd66a52f133715a0c1975bb57ae
 #|r"""Self-check of the no-install package on the PC where it was unzipped:
 #|
 #|    python\python.exe -X utf8 app\ocr.py --work <W> doctor [--quick]
@@ -1115,16 +1115,26 @@ if __name__ == "__main__":
 #|        return None
 #|    import ctypes
 #|    from ctypes import wintypes
-#|    psapi, k32 = ctypes.WinDLL("psapi"), ctypes.WinDLL("kernel32")
+#|    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+#|    # Without explicit types ctypes passes the pseudo handle -1 as a 32-bit int and the call fails on x64.
+#|    k32.GetCurrentProcess.restype = wintypes.HANDLE
+#|    k32.GetCurrentProcess.argtypes = []
+#|    enum = k32.K32EnumProcessModulesEx
+#|    enum.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE), wintypes.DWORD,
+#|                     ctypes.POINTER(wintypes.DWORD), wintypes.DWORD]
+#|    enum.restype = wintypes.BOOL
+#|    name_of = k32.K32GetModuleFileNameExW
+#|    name_of.argtypes = [wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+#|    name_of.restype = wintypes.DWORD
 #|    proc = k32.GetCurrentProcess()
-#|    arr = (wintypes.HMODULE * 2048)()
+#|    arr = (wintypes.HMODULE * 4096)()
 #|    need = wintypes.DWORD()
-#|    if not psapi.EnumProcessModulesEx(proc, arr, ctypes.sizeof(arr), ctypes.byref(need), 3):
-#|        return {"error": "EnumProcessModulesEx 실패"}
+#|    if not enum(proc, arr, ctypes.sizeof(arr), ctypes.byref(need), 3):
+#|        return {"error": f"EnumProcessModulesEx 실패 (오류 {ctypes.get_last_error()})"}
 #|    out = {}
 #|    buf = ctypes.create_unicode_buffer(1024)
-#|    for h in arr[: need.value // ctypes.sizeof(wintypes.HMODULE)]:
-#|        if h and psapi.GetModuleFileNameExW(proc, wintypes.HMODULE(h), buf, 1024):
+#|    for h in arr[: min(len(arr), need.value // ctypes.sizeof(wintypes.HMODULE))]:
+#|        if h and name_of(proc, h, buf, 1024):
 #|            name = Path(buf.value).name.lower()
 #|            if name.startswith(("msvcp140", "vcruntime140", "concrt140", "vcomp140")):
 #|                out[name] = buf.value
@@ -4731,7 +4741,7 @@ if __name__ == "__main__":
 #|
 #|if __name__ == "__main__":
 #|    unittest.main()
-#!FILE tests/test_portable.py d08cf34fc25f09777697a661215f222fd76a69cce0be815aed5e455dadfb55f4
+#!FILE tests/test_portable.py 921988b00288c3df7e3cdebd16d9abafc93816422834c538e1c19d591f127da1
 #|"""Tests for the no-install package pieces that run anywhere: the build script (with made-up wheels, Python
 #|and models), the SHA256SUMS check, the PP-OCR worker's word joining, the engine command line, path settings,
 #|the bench line scoring and the degrade step.
@@ -5059,7 +5069,11 @@ if __name__ == "__main__":
 #|        with tempfile.TemporaryDirectory() as td:
 #|            r = doctor.run(td, quick=True)
 #|        checks = {c["check"]: c for c in r["checks"]}
-#|        self.assertEqual(set(checks), {"files", "python", "libs", "dlls", "models", "engines"})
+#|        want = {"files", "python", "libs", "dlls", "models", "engines"}
+#|        if sys.platform == "win32":
+#|            want.add("vc_runtime")  # only Windows can list the DLLs a process loaded
+#|            self.assertNotIn("error", checks["vc_runtime"]["detail"]["loaded"])
+#|        self.assertEqual(set(checks), want)
 #|        self.assertIsNone(checks["files"]["ok"])  # dev folder: no SHA256SUMS.txt
 #!FILE tests/test_real_engines.py 4007d9b7d80cc518e67dfb0337a93ce99af40f49fad324c690be29891a364543
 #|"""Runs real engines when they are present on this PC; skipped otherwise.

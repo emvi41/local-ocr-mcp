@@ -325,5 +325,9 @@ class DoctorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             r = doctor.run(td, quick=True)
         checks = {c["check"]: c for c in r["checks"]}
-        self.assertEqual(set(checks), {"files", "python", "libs", "dlls", "models", "engines"})
+        want = {"files", "python", "libs", "dlls", "models", "engines"}
+        if sys.platform == "win32":
+            want.add("vc_runtime")  # only Windows can list the DLLs a process loaded
+            self.assertNotIn("error", checks["vc_runtime"]["detail"]["loaded"])
+        self.assertEqual(set(checks), want)
         self.assertIsNone(checks["files"]["ok"])  # dev folder: no SHA256SUMS.txt

@@ -39,16 +39,26 @@ def loaded_runtime() -> dict | None:
         return None
     import ctypes
     from ctypes import wintypes
-    psapi, k32 = ctypes.WinDLL("psapi"), ctypes.WinDLL("kernel32")
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    # Without explicit types ctypes passes the pseudo handle -1 as a 32-bit int and the call fails on x64.
+    k32.GetCurrentProcess.restype = wintypes.HANDLE
+    k32.GetCurrentProcess.argtypes = []
+    enum = k32.K32EnumProcessModulesEx
+    enum.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE), wintypes.DWORD,
+                     ctypes.POINTER(wintypes.DWORD), wintypes.DWORD]
+    enum.restype = wintypes.BOOL
+    name_of = k32.K32GetModuleFileNameExW
+    name_of.argtypes = [wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+    name_of.restype = wintypes.DWORD
     proc = k32.GetCurrentProcess()
-    arr = (wintypes.HMODULE * 2048)()
+    arr = (wintypes.HMODULE * 4096)()
     need = wintypes.DWORD()
-    if not psapi.EnumProcessModulesEx(proc, arr, ctypes.sizeof(arr), ctypes.byref(need), 3):
-        return {"error": "EnumProcessModulesEx 실패"}
+    if not enum(proc, arr, ctypes.sizeof(arr), ctypes.byref(need), 3):
+        return {"error": f"EnumProcessModulesEx 실패 (오류 {ctypes.get_last_error()})"}
     out = {}
     buf = ctypes.create_unicode_buffer(1024)
-    for h in arr[: need.value // ctypes.sizeof(wintypes.HMODULE)]:
-        if h and psapi.GetModuleFileNameExW(proc, wintypes.HMODULE(h), buf, 1024):
+    for h in arr[: min(len(arr), need.value // ctypes.sizeof(wintypes.HMODULE))]:
+        if h and name_of(proc, h, buf, 1024):
             name = Path(buf.value).name.lower()
             if name.startswith(("msvcp140", "vcruntime140", "concrt140", "vcomp140")):
                 out[name] = buf.value
