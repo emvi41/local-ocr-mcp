@@ -49,8 +49,14 @@ DEFAULT = {
         "secondary": "auto",          # auto: next available one, used for the two-engine number check
         "order": ["ppocr", "tesseract", "winocr", "ppocr_num", "rapidocr"],
         # PP-OCRv5 Korean (ONNX) in the portable package; models_dir may use {root}
+        # check_rec: the second reader of the number check, run on the lines the first reading found (no
+        # second detection: both readers used the same detector anyway). Used only while ppocr_num is usable
+        # with the same models folder and the same rec file, so the file is the hash-checked one.
+        # det_side > 0 detects on the page scaled to that longer side; lines are still read from the
+        # full-resolution image
         "ppocr": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
                   "rec": "korean_PP-OCRv5_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
+                  "check_rec": "korean_PP-OCRv4_rec_mobile.onnx", "check_keys": "", "det_side": 0,
                   "files": {}},
         # second reader for the two-engine number check: another Korean model (PP-OCRv4, trained separately)
         # reads the same page. The Chinese server model that was here read 29-60% of the numbers on Korean pages
@@ -69,6 +75,9 @@ DEFAULT = {
         "command": {"argv": [], "files": {}},  # e.g. ["C:\\ocr\\mutool.exe","draw","-r","{dpi}","-o","{out}","{pdf}","{page}"]
     },
     "limits": {"max_pixels": 40_000_000, "timeout_s": 180},
+    # pages read at the same time, each by its own engine process: "auto" = half the logical processors,
+    # at most 4; ONNX threads per process are then split between them
+    "parallel": {"workers": "auto"},
     "gates": {
         "word_low_conf": 0.80,          # a word below this confidence is a low-confidence word
         "max_low_share": 0.15,          # page fails when more than this share of its OCR words is low

@@ -229,7 +229,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
                 gate_words += ln["words"]
             ocr_spans.append(span)
         gate_rows["confidence"] = gates.confidence_gate(gate_words, g)
-        gate_rows["numbers"] = gates.number_agreement(gate_words, secondary)
+        gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary)
+        gate_rows["format"] = gates.number_format(gate_words)
         if covered_words:
             gate_rows["layer"] = gates.layer_agreement(covered_words, layer_lines, float(g.get("number_min_conf", 0.90)))
         if g.get("check_tables", True):
@@ -269,31 +270,78 @@ def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> s
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
+def check_pair(settings: dict, names: list[str]) -> bool:
+    """True when the number check can reuse the first reading's lines: ppocr first, ppocr_num second, and
+    ppocr's check model is ppocr_num's (hash-checked) recognizer in the same folder with the same detector."""
+    if names[:2] != ["ppocr", "ppocr_num"]:
+        return False
+    a, b = settings["engines"].get("ppocr", {}), settings["engines"].get("ppocr_num", {})
+    return bool(a.get("check_rec")) and a.get("check_rec") == b.get("rec") and \
+        a.get("models_dir") == b.get("models_dir") and a.get("det") == b.get("det") and \
+        settings.get("fast_check", True)
+
+
+def _runner(runners: dict, settings: dict, name: str, check: bool, threads: int):
+    key = (name, check)
+    if key not in runners:
+        runners[key] = (engines.Ppocr(settings["engines"].get(name, {}), settings, name, check=check, threads=threads)
+                        if name == "ppocr" else engines.build(settings, name))
+    return runners[key]
+
+
 def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status: dict, names: list[str],
-             dpi: int, runners: dict) -> tuple[dict, list[str]]:
+             dpi: int, runners: dict, threads: int = 0, render_lock=None) -> tuple[dict, list[str]]:
     d = store.doc_dir(work, doc_id)
-    key = _settings_key(settings, names, status, dpi)
+    pair = check_pair(settings, names)
+    key = _settings_key(settings, names, status, dpi) + ("c" if pair else "")
     cache = d / "ocr" / f"p{page_row['page']:04d}.json"
     old = store.read_json(cache)
     if old and old.get("key") == key:
         return old["words"], old.get("warnings", [])
-    rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
+    if render_lock is not None:
+        with render_lock:
+            rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
+    else:
+        rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
     words = {}
-    for n in names:
-        eng = runners.setdefault(n, engines.build(settings, n))
-        allw = []
+    seconds = {}
+    todo = names[:1] if pair else names
+    for n in todo:
+        eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
+        allw, chk = [], []
+        t0 = time.time()
         for i, reg in enumerate(rendered["regions"]):
-            res = eng.recognize(reg["path"], reg["dpi"])
+            res = eng.recognize(reg["path"], reg["dpi"], check=True) if pair else eng.recognize(reg["path"], reg["dpi"])
             for w in raster.to_points(res["words"], reg):
                 w["line"] = f"r{i}.{w['line']}"
                 allw.append(w)
+            for w in raster.to_points(res.get("check", []), reg):
+                w["line"] = f"r{i}.{w['line']}"
+                chk.append(w)
         words[n] = allw
+        seconds[n] = round(time.time() - t0, 2)
+        if pair:
+            words["ppocr_num"] = chk
     rec = {"key": key, "page": page_row["page"], "renderer": rendered["renderer"], "tried": rendered["tried"],
            "regions": [{k: v for k, v in r.items() if k != "path"} | {"file": Path(r["path"]).name}
                        for r in rendered["regions"]],
+           "check": "same_box" if pair else "separate", "seconds": seconds,
            "warnings": rendered["warnings"], "words": words, "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     store.write_json(cache, rec)
     return words, rendered["warnings"]
+
+
+def workers_for(settings: dict, pages: int) -> tuple[int, int]:
+    """(engine processes, ONNX threads each). 'auto': half the logical processors, 1 to 4."""
+    import os
+    cpus = os.cpu_count() or 1
+    want = (settings.get("parallel") or {}).get("workers", "auto")
+    n = max(1, min(4, cpus // 2)) if want in (None, "", "auto") else max(1, int(want))
+    n = max(1, min(n, pages))
+    threads = int(settings["engines"].get("ppocr", {}).get("threads") or 0)
+    if n > 1 and threads <= 0:
+        threads = max(1, cpus // n)
+    return n, threads
 
 
 # ---------------------------------------------------------------- document
@@ -341,28 +389,55 @@ def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | 
     d = store.doc_dir(work, doc_id)
     store.write_json(d / "scan.json", pdfscan.public(sc))
     wanted = set(parse_pages(pages) or [p["page"] for p in sc["pages"]])
-    runners: dict = {}
     out_pages, errors = [], []
     todo = [p for p in sc["pages"] if p["page"] in wanted]
     read = {}
-    try:
-        for i, prow in enumerate(todo, 1):
-            if force_ocr and prow["plan"] == "text_layer":
-                prow = dict(prow, plan="mixed")
-            ocr, warn = None, []
-            if prow["plan"] in ("ocr", "mixed") and names:
-                try:
-                    ocr, warn = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, runners)
-                except (raster.RenderError, engines.EngineError, OSError) as e:
+    need = [p for p in todo if names and (p["plan"] in ("ocr", "mixed") or (force_ocr and p["plan"] == "text_layer"))]
+    nworkers, threads = workers_for(settings, len(need))
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    local = threading.local()
+    all_runners: list[dict] = []
+    lock = threading.Lock()
+    render_lock = threading.Lock()
+    done = [0]
+
+    def one(prow):
+        if force_ocr and prow["plan"] == "text_layer":
+            prow = dict(prow, plan="mixed")
+        ocr, warn = None, []
+        if prow["plan"] in ("ocr", "mixed") and names:
+            if not hasattr(local, "runners"):
+                local.runners = {}
+                with lock:
+                    all_runners.append(local.runners)
+            try:
+                ocr, warn = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, local.runners,
+                                     threads, render_lock)
+            except (raster.RenderError, engines.EngineError, OSError) as e:
+                with lock:
                     errors.append({"page": prow["page"], "error": str(e)})
-                    warn = [f"OCR 실패: {e}"]
-            read[prow["page"]] = (prow, ocr, warn)
-            if progress and (i % 5 == 0 or i == len(todo)):
-                progress(f"{i}/{len(todo)}쪽 (p.{prow['page']})")
+                warn = [f"OCR 실패: {e}"]
+        with lock:
+            done[0] += 1
+            if progress and (done[0] % 5 == 0 or done[0] == len(todo)):
+                progress(f"{done[0]}/{len(todo)}쪽 (p.{prow['page']})")
+        return prow["page"], (prow, ocr, warn)
+
+    try:
+        if nworkers > 1:
+            with ThreadPoolExecutor(max_workers=nworkers) as ex:
+                for page_no, item in ex.map(one, todo):
+                    read[page_no] = item
+        else:
+            for prow in todo:
+                page_no, item = one(prow)
+                read[page_no] = item
     finally:
-        for r in runners.values():
-            if hasattr(r, "close"):
-                r.close()
+        for rs in all_runners:
+            for r in rs.values():
+                if hasattr(r, "close"):
+                    r.close()
     bands = running_bands(_cached_primary(work, doc_id, names))
     for prow, ocr, warn in read.values():
         out_pages.append(assemble(prow, ocr, settings, names if ocr else [], warn, bands))
@@ -378,6 +453,8 @@ def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | 
                                {"hash": (v.get("hash") or {}).get("state", v.get("state"))}
                                for k, v in status.items()}},
         "scan": pdfscan.summary(sc), "toc": toc, "errors": errors,
+        "parallel": {"workers": nworkers, "threads_each": threads, "ocr_pages": len(need),
+                     "check": "same_box" if check_pair(settings, names) else ("separate" if len(names) > 1 else "none")},
         "seconds": round(time.time() - t0, 1), "pages": out_pages,
     }
     write_outputs(work, result)
@@ -483,18 +560,22 @@ def ocr_image(work, image: str, engine_names: str | None = None, dpi: int = 300)
     status = engines.check_all(settings)
     names = engines.choose(settings, status, engine_names)
     res = {}
-    for n in names:
-        eng = engines.build(settings, n)
+    pair = check_pair(settings, names)
+    for n in (names[:1] if pair else names):
+        runners: dict = {}
+        eng = _runner(runners, settings, n, pair, 0)
         try:
-            res[n] = eng.recognize(image, dpi)
+            res[n] = eng.recognize(image, dpi, check=True) if pair else eng.recognize(image, dpi)
         finally:
             if hasattr(eng, "close"):
                 eng.close()
+    if pair:
+        res["ppocr_num"] = {"words": res[names[0]].pop("check", [])}
     prim = res[names[0]]["words"] if names else []
     sec = res[names[1]]["words"] if len(names) > 1 else None
     g = settings["gates"]
     gate_rows = {"confidence": gates.confidence_gate(prim, g), "numbers": gates.number_agreement(prim, sec),
-                 "table": gates.table_check(prim)}
+                 "format": gates.number_format(prim), "table": gates.table_check(prim)}
     return {"image": image, "engines": names, "text": {n: "\n".join(l["text"] for l in _lines_of(r["words"]))
                                                        for n, r in res.items()},
             "words": {n: r["words"] for n, r in res.items()}, "gates": gate_rows,

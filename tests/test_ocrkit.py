@@ -513,3 +513,72 @@ class BundleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- second reading of the same line boxes
+class CheckPathTests(unittest.TestCase):
+    def test_parse_check_aligns_lines(self):
+        ans = {"code": 100, "data": [{"box": [[0, 0], [50, 0], [50, 10], [0, 10]], "text": "금액 1,000원", "score": .9},
+                                     {"box": [[0, 20], [40, 20], [40, 30], [0, 30]], "text": "2명", "score": .9}],
+               "check": [{"text": "금액 1,000원", "score": .8}, {"text": "3명", "score": .7}]}
+        out = engines.parse_check(ans)
+        self.assertEqual([o["line"] for o in out], [0, 1])
+        self.assertEqual(out[1]["bbox"], [0, 20, 40, 30])
+        self.assertTrue(all(o["same_box"] for o in out))
+        self.assertEqual(engines.parse_check({"code": 101}), [])
+
+    def test_line_agreement_both_ways(self):
+        prim = [W("금액", 0, 0, 20, 10, line=0), W("1,000원", 22, 0, 50, 10, line=0), W("2명", 0, 20, 40, 30, line=1),
+                W("O0은행", 0, 40, 40, 50, line=2)]
+        chk = [{"text": "금액 1,000원", "bbox": [0, 0, 50, 10], "conf": .8, "line": 0, "same_box": True},
+               {"text": "3명", "bbox": [0, 20, 40, 30], "conf": .7, "line": 1, "same_box": True},
+               {"text": "00은행", "bbox": [0, 40, 40, 50], "conf": .7, "line": 2, "same_box": True}]
+        r = gates.number_agreement(prim, chk)
+        self.assertEqual(r["state"], "fail")
+        self.assertEqual(r["mode"], "same_box")
+        kinds = sorted(d["kind"] for d in r["disagree"])
+        # line 1: 2 vs 3; line 2: 0 vs 00 (the O read as a letter by the first model): each a difference both ways
+        self.assertEqual(kinds, ["check_differs", "check_differs", "only_check_read", "only_check_read"])
+        ok = gates.number_agreement(prim[:2], chk[:1])
+        self.assertEqual((ok["state"], ok["agree"]), ("pass", 1))
+
+    def test_check_only_numbers_ignored_on_partial_lines(self):
+        # half the line is covered by the text layer: only the OCR part is compared, so a number the check model
+        # read elsewhere on that line is not counted against it
+        allw = [W("가구", 0, 0, 20, 10, line=0), W("4인", 22, 0, 40, 10, line=0)]
+        chk = [{"text": "가구 4인 5", "bbox": [0, 0, 60, 10], "conf": .8, "line": 0, "same_box": True}]
+        r = gates.number_agreement(allw[1:], chk, allw)
+        self.assertEqual(r["state"], "pass")
+
+    def test_number_format(self):
+        bad = gates.number_format([W("1,23,456원", 0, 0, 9, 9), W("12,3456", 0, 0, 9, 9)])
+        self.assertEqual(bad["state"], "fail")
+        self.assertEqual([b["text"] for b in bad["bad"]], ["1,23,456", "12,3456"])
+        for good in ("1,234,567원", "1,2,3호", "3.5%", "2026년", "1,000.50"):
+            self.assertEqual(gates.number_format([W(good, 0, 0, 9, 9)])["state"], "pass", good)
+
+    def test_check_pair_and_workers(self):
+        s = json.loads(json.dumps(config.DEFAULT))
+        self.assertTrue(pipeline.check_pair(s, ["ppocr", "ppocr_num", "winocr"]))
+        self.assertFalse(pipeline.check_pair(s, ["ppocr_num", "ppocr"]))
+        s2 = json.loads(json.dumps(s))
+        s2["engines"]["ppocr"]["check_rec"] = "other.onnx"
+        self.assertFalse(pipeline.check_pair(s2, ["ppocr", "ppocr_num"]))
+        s2 = json.loads(json.dumps(s))
+        s2["fast_check"] = False
+        self.assertFalse(pipeline.check_pair(s2, ["ppocr", "ppocr_num"]))
+        s["parallel"] = {"workers": 3}
+        n, t = pipeline.workers_for(s, 2)
+        self.assertEqual(n, 2)
+        self.assertGreaterEqual(t, 1)
+        self.assertEqual(pipeline.workers_for(s, 1)[0], 1)
+
+    def test_worker_argv(self):
+        s = json.loads(json.dumps(config.DEFAULT))
+        cfg = dict(s["engines"]["ppocr"], models_dir="/m", det_side=1600)
+        argv = engines.Ppocr(cfg, s, check=True, threads=2)._argv()
+        self.assertIn("--rec2=" + str(Path("/m") / cfg["check_rec"]), argv)
+        self.assertIn("--detSide=1600", argv)
+        self.assertIn("--threads=2", argv)
+        plain = engines.Ppocr(cfg, s)._argv()
+        self.assertFalse(any(a.startswith("--rec2=") for a in plain))

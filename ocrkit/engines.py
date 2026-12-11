@@ -232,28 +232,75 @@ def parse_rapidocr(ans: dict) -> list[dict]:
     return words
 
 
+def parse_check(ans: dict) -> list[dict]:
+    """The check model's line readings, aligned with the first reading's lines (same index, same box)."""
+    if ans.get("code") != 100:
+        return []
+    out = []
+    for i, (item, chk) in enumerate(zip(ans.get("data") or [], ans.get("check") or [])):
+        xs = [p[0] for p in item["box"]]
+        ys = [p[1] for p in item["box"]]
+        out.append({"text": chk.get("text", ""), "bbox": [min(xs), min(ys), max(xs), max(ys)],
+                    "conf": round(float(chk.get("score", 0.0)), 4), "line": i, "same_box": True})
+    return out
+
+
 class Ppocr(RapidOcrJson):
     """PP-OCR models (ONNX) run by this package's own Python through ppocr_worker.py: the portable package's
     engine. Same protocol as RapidOCR-json; the model files are hash-checked like any engine file."""
     name = "ppocr"
 
-    def __init__(self, cfg: dict, settings: dict, name: str = "ppocr"):
+    def __init__(self, cfg: dict, settings: dict, name: str = "ppocr", check: bool = False, threads: int = 0):
         super().__init__(cfg, settings)
         self.name = name
+        self.check = bool(check and cfg.get("check_rec"))
+        self.threads = threads
 
     def _argv(self) -> list[str]:
         md = config.expand(self.cfg.get("models_dir") or "")
         if not self.cfg.get("det") or not self.cfg.get("rec"):
             raise EngineError(f"{self.name}: 설정에 det·rec 모델 이름이 없음")
         argv = [config.python_exe(), "-X", "utf8", str(Path(__file__).with_name("ppocr_worker.py"))]
-        for key in ("det", "rec", "keys"):
-            if self.cfg.get(key):
-                argv.append(f"--{key}={Path(md) / self.cfg[key]}")
-        for key, flag in (("threads", "threads"), ("max_side", "maxSide"), ("box_thresh", "boxThresh"),
-                          ("unclip_ratio", "unclip")):
-            if self.cfg.get(key) not in (None, ""):
-                argv.append(f"--{flag}={self.cfg[key]}")
+        for key, flag in (("det", "det"), ("rec", "rec"), ("keys", "keys"), ("check_rec", "rec2"),
+                          ("check_keys", "keys2")):
+            if self.cfg.get(key) and (key not in ("check_rec", "check_keys") or self.check):
+                argv.append(f"--{flag}={Path(md) / self.cfg[key]}")
+        threads = self.cfg.get("threads")
+        if self.threads:
+            threads = self.threads
+        for key, flag, val in (("threads", "threads", threads), ("max_side", "maxSide", self.cfg.get("max_side")),
+                               ("box_thresh", "boxThresh", self.cfg.get("box_thresh")),
+                               ("unclip_ratio", "unclip", self.cfg.get("unclip_ratio")),
+                               ("det_side", "detSide", self.cfg.get("det_side"))):
+            if val not in (None, "", 0) or (key == "threads" and val not in (None, "")):
+                argv.append(f"--{flag}={val}")
         return argv
+
+    def recognize(self, image_path: str, dpi: int, check: bool = False) -> dict:
+        """One page image. check=True (worker started with the check model): every line is read a second
+        time by the check model from the same crop; those readings come back under 'check' as one word per
+        line with the line's box, so the number gate compares line with line."""
+        self._start()
+        t = time.time()
+        req = {"image_path": str(Path(image_path).resolve())}
+        if check:
+            req["check"] = True
+        self.proc.stdin.write((json.dumps(req, ensure_ascii=True) + "\n").encode("ascii"))
+        self.proc.stdin.flush()
+        deadline = time.time() + self.settings["limits"]["timeout_s"]
+        while True:
+            line = self._get(deadline)
+            if line is None:
+                raise EngineError(f"{self.name}가 처리 중 끝남")
+            if line.startswith("{"):
+                break
+        ans = json.loads(line)
+        words = parse_rapidocr(ans)
+        out = {"engine": self.name, "version": self.version(), "words": words, "lines": _words_to_lines(words),
+               "seconds": round(time.time() - t, 2)}
+        if check:
+            out["check"] = parse_check(ans)
+        return out
 
     def available(self) -> dict:
         try:
@@ -265,7 +312,13 @@ class Ppocr(RapidOcrJson):
         return super().available()
 
     def version(self) -> str:
-        return f"PP-OCR det={self.cfg.get('det')} rec={self.cfg.get('rec')}"
+        v = f"PP-OCR det={self.cfg.get('det')} rec={self.cfg.get('rec')}"
+        if self.cfg.get("det_side"):
+            v += f" det_side={self.cfg['det_side']}"
+        return v
+
+    def check_version(self) -> str:
+        return f"PP-OCR rec={self.cfg.get('check_rec')} (첫 판독의 줄 상자를 다시 읽음)"
 
 
 # ---------------------------------------------------------------- Windows built-in

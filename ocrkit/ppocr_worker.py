@@ -1,7 +1,12 @@
 """PP-OCR worker for the portable package: the RapidOCR-json line protocol, run by the package's own Python.
 
   python ppocr_worker.py --det=<det.onnx> --rec=<rec.onnx> [--keys=<dict.txt>] [--threads=N]
-                         [--maxSide=4000] [--wordBox=1]
+                         [--maxSide=4000] [--wordBox=1] [--detSide=0] [--rec2=<rec.onnx> [--keys2=<dict.txt>]]
+
+--detSide=N (N > 0) runs text detection on the page scaled so its longer side is N pixels; recognition still
+reads each line from the full-resolution image. --rec2 loads a second recognizer: with {"check": true} in a
+request it reads every line the detector found a second time, from the same crop (the two-engine number
+check without a second detection).
 
 Starts once and prints 'OCR init completed.'; then reads one JSON request per line {"image_path": "..."} and
 writes one JSON answer per line: {"code": 100, "data": [{"box", "score", "text", "words"?}]}, 101 when no
@@ -34,10 +39,17 @@ def build(opts: dict):
     _no_network()
     from rapidocr import RapidOCR  # the package's site-packages
 
+    for p in (opts.get("rec2"), opts.get("keys2")):
+        if p and not os.path.isfile(p):
+            raise SystemExit(f"ppocr_worker: 모델 파일 없음: {p}")
     threads = int(opts.get("threads", "0") or 0)
+    det_side = int(opts.get("detSide", "0") or 0)
     params = {
         "Global.use_cls": False,  # page images are upright; orientation is not guessed
         "Global.log_level": "error",
+        # keep every line the recognizer read, however unsure: a dropped line is text that silently goes
+        # missing, while a kept low-confidence line fails the confidence gate and is checked by a person
+        "Global.text_score": 0.0,
         "Global.max_side_len": int(opts.get("maxSide", "4000")),
         "Global.return_word_box": opts.get("wordBox", "1") == "1",
         "Det.model_path": det,
@@ -47,9 +59,26 @@ def build(opts: dict):
     }
     if opts.get("keys"):
         params["Rec.rec_keys_path"] = opts["keys"]
+    if det_side > 0:
+        params["Det.limit_type"] = "max"
+        params["Det.limit_side_len"] = det_side
     if threads > 0:
         params["EngineConfig.onnxruntime.intra_op_num_threads"] = threads
-    return RapidOCR(params=params)
+    engine = RapidOCR(params=params)
+    engine.check_rec = None
+    if opts.get("rec2"):
+        engine.check_rec = _second_recognizer(engine, opts["rec2"], opts.get("keys2"))
+    return engine
+
+
+def _second_recognizer(engine, model_path: str, keys_path: str | None):
+    import copy
+    from rapidocr.ch_ppocr_rec import TextRecognizer
+    engine._load_rec_model()  # fills in the engine settings the copy needs
+    cfg = copy.deepcopy(engine.cfg.Rec)
+    cfg.model_path = model_path
+    cfg.rec_keys_path = keys_path or None
+    return TextRecognizer(cfg)
 
 
 def _no_network():
@@ -98,8 +127,20 @@ def regroup(text: str, parts: list[dict]) -> list[dict]:
     return out
 
 
-def answer(engine, image_path: str, word_box: bool) -> dict:
-    r = engine(image_path)
+def check_lines(engine, image, boxes) -> list[dict]:
+    """The second recognizer's reading of each line, from the crop the first one read."""
+    from rapidocr.ch_ppocr_rec import TextRecInput
+    from rapidocr.utils.process_img import get_rotate_crop_image
+    import numpy as np
+    crops = [get_rotate_crop_image(image, np.array(b, dtype=np.float32)) for b in boxes]
+    if not crops:
+        return []
+    res = engine.check_rec(TextRecInput(img=crops, return_word_box=False))
+    return [{"text": t, "score": float(s)} for t, s in zip(res.txts or (), res.scores or ())]
+
+
+def answer(engine, image_path: str, word_box: bool, check: bool = False) -> dict:
+    r = engine(image_path, use_det=True, use_cls=False, use_rec=True)
     if r.boxes is None or len(r.boxes) == 0:
         return {"code": 101, "data": "No text found in image."}
     data = []
@@ -115,7 +156,10 @@ def answer(engine, image_path: str, word_box: bool) -> dict:
             if ws:
                 item["words"] = regroup(t, ws)
         data.append(item)
-    return {"code": 100, "data": data}
+    out = {"code": 100, "data": data}
+    if check and getattr(engine, "check_rec", None) is not None:
+        out["check"] = check_lines(engine, r.img, [d["box"] for d in data])
+    return out
 
 
 def main(argv=None):
@@ -128,7 +172,8 @@ def main(argv=None):
         if not line:
             continue
         try:
-            ans = answer(engine, json.loads(line)["image_path"], word_box)
+            req = json.loads(line)
+            ans = answer(engine, req["image_path"], word_box, bool(req.get("check")))
         except Exception as e:  # noqa: BLE001 - one bad image is one error answer, not a dead worker
             ans = {"code": 299, "data": f"{type(e).__name__}: {e}"}
         print(json.dumps(ans, ensure_ascii=True), flush=True)

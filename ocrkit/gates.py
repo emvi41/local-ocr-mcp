@@ -66,10 +66,14 @@ def confidence_gate(words: list[dict], g: dict) -> dict:
 
 # ---------------------------------------------------------------- two engines
 
-def number_agreement(primary: list[dict], secondary: list[dict] | None) -> dict:
+def number_agreement(primary: list[dict], secondary: list[dict] | None, primary_all: list[dict] | None = None) -> dict:
     """Every number the primary engine read must be read with the same value by the secondary engine at
-    an overlapping place."""
+    an overlapping place. When the secondary reading is the check model's reading of the same line boxes
+    (same_box), the numbers of each line are compared as a whole, both ways: a number the check model read
+    that the first reading did not have (a digit read as a letter, say) is a disagreement too."""
     mine = [(w, n) for w in primary for n in numbers(w["text"])]
+    if secondary and all(o.get("same_box") for o in secondary):
+        return _line_agreement(primary, secondary, primary_all)
     if not mine:
         return {"state": "n/a", "numbers": 0}
     if secondary is None:
@@ -86,6 +90,64 @@ def number_agreement(primary: list[dict], secondary: list[dict] | None) -> dict:
     return {"state": "fail" if disagree else "pass", "numbers": len(mine), "agree": agree, "disagree": disagree,
             "reasons": [f"두 엔진 숫자 불일치 {len(disagree)}건: " + ", ".join(
                 f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" for d in disagree[:8])] if disagree else []}
+
+
+def _line_agreement(primary: list[dict], secondary: list[dict], primary_all: list[dict] | None) -> dict:
+    from collections import Counter, defaultdict
+    by_line = defaultdict(list)
+    for w in primary:
+        by_line[w["line"]].append(w)
+    full = Counter(w["line"] for w in (primary_all or primary))
+    check = {o["line"]: o for o in secondary}
+    total, agree, disagree = 0, 0, []
+    for line, ws in by_line.items():
+        mine = Counter(n for w in ws for n in numbers(w["text"]))
+        o = check.get(line)
+        theirs = Counter(numbers(o["text"])) if o else Counter()
+        total += sum(mine.values())
+        for n, k in mine.items():
+            ok = min(k, theirs.get(n, 0))
+            agree += ok
+            for _ in range(k - ok):
+                w = next((w for w in ws if n in numbers(w["text"])), ws[0])
+                disagree.append({"value": n, "text": w["text"], "bbox": w["bbox"], "secondary_saw":
+                                 sorted(set(theirs) - set(mine)) or ([] if not o else [o["text"][:40]]),
+                                 "kind": "check_differs"})
+        # numbers only the check model saw: counted where the whole line is in this comparison (part of a line
+        # covered by the text layer is compared with the layer instead)
+        if o and len(ws) == full.get(line, len(ws)):
+            for n, k in theirs.items():
+                for _ in range(k - min(k, mine.get(n, 0))):
+                    disagree.append({"value": n, "text": " ".join(w["text"] for w in ws)[:60],
+                                     "bbox": o["bbox"], "secondary_saw": [n], "kind": "only_check_read"})
+    if not total and not disagree:
+        return {"state": "n/a", "numbers": 0, "mode": "same_box"}
+    return {"state": "fail" if disagree else "pass", "numbers": total, "agree": agree, "disagree": disagree,
+            "mode": "same_box",
+            "reasons": [f"두 엔진 숫자 불일치 {len(disagree)}건: " + ", ".join(
+                (f"{d['value']}↔{'/'.join(d['secondary_saw']) or '없음'}" if d["kind"] == "check_differs"
+                 else f"없음↔{d['value']}") for d in disagree[:8])] if disagree else []}
+
+
+BAD_GROUP_RE = re.compile(r"(?<![\d.,])\d+(?:,\d+)+(?:\.\d+)?(?![\d,]*\d)")
+
+
+def number_format(words: list[dict]) -> dict:
+    """Numbers whose comma grouping is impossible (1,23,456 or 12,3456): a misread digit or a lost comma.
+    Short lists like '1,2,3' are not numbers with grouping and are left alone."""
+    bad = []
+    for w in words:
+        for m in BAD_GROUP_RE.finditer(w["text"] or ""):
+            tok = m.group(0)
+            whole = tok.split(".")[0]
+            groups = whole.split(",")
+            digits = sum(len(g) for g in groups)
+            if digits >= 4 and (len(groups[0]) > 3 or any(len(g) != 3 for g in groups[1:])):
+                bad.append({"text": tok, "word": w["text"], "bbox": w["bbox"], "conf": w.get("conf")})
+    if not bad:
+        return {"state": "pass" if words else "n/a", "bad": []}
+    return {"state": "fail", "bad": bad[:30],
+            "reasons": ["자릿수 쉼표가 맞지 않는 숫자: " + ", ".join(b["text"] for b in bad[:8])]}
 
 
 def layer_agreement(covered_words: list[dict], text_lines: list[dict], min_conf: float = 0.90) -> dict:
@@ -224,7 +286,7 @@ def toc_check(entries: list[dict], page_texts: dict[int, str]) -> dict:
 def verdict(page: dict, g: dict) -> dict:
     """Combine the gates of one OCR'd page."""
     reasons, states = [], {}
-    for key in ("confidence", "numbers", "layer", "table", "toc"):
+    for key in ("confidence", "numbers", "format", "layer", "table", "toc"):
         r = page.get("gates", {}).get(key)
         if not r:
             continue
