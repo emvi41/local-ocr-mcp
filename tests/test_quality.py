@@ -322,6 +322,23 @@ class TiltedTableOutline(unittest.TestCase):
         self.assertTrue(pipeline.in_tables(b, [{"bbox": hull}]))  # without the outline, the box decides
 
 
+class GateSummary(unittest.TestCase):
+    def test_reasons_grouped_with_numbers_as_n(self):
+        spec = importlib.util.spec_from_file_location("gate_summary", Path(__file__).resolve().parents[1] / "tools" / "gate_summary.py")
+        gs = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gs)
+        doc = {"pages": [
+            {"page": 1, "source": "ocr", "gate": {"result": "hold", "states": {"numbers": "fail", "confidence": "fail"},
+                                                  "reasons": ["두 엔진 숫자 불일치 3건: 1↔2", "신뢰도 낮은 숫자: 4.17(0.8)"]}},
+            {"page": 2, "source": "ocr", "gate": {"result": "hold", "states": {"numbers": "fail"},
+                                                  "reasons": ["두 엔진 숫자 불일치 1건: 4↔후"]}},
+            {"page": 3, "source": "text_layer", "gate": {"result": "pass", "states": {}, "reasons": []}}]}
+        got = gs.summary(doc)
+        self.assertIn("result=hold source=ocr pages=2", got)
+        self.assertIn('reason="두 엔진 숫자 불일치 N건" pages=2 examples=p1,p2', got)
+        self.assertIn("check=numbers state=fail pages=2", got)
+
+
 class HeadingLevels(unittest.TestCase):
     """Heading levels without bookmarks come from the numbering styles a document uses; an OCR misreading of
     the outermost numeral ('Ⅰ' read as '|') must not push every other level up by one."""

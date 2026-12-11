@@ -428,6 +428,7 @@ jobs:
           Write-Host "SCALE-RUN seconds=$([math]::Round($secs)) pages=$($res.pages) s_per_page=$([math]::Round($secs / [math]::Max(1, $res.pages), 2)) peak_mb=$([math]::Round([double]$peak[0] / 1MB)) peak_processes=$($peak[1]) quality=$($res.quality | ConvertTo-Json -Compress)"
           Write-Host "SCALE-SOURCE $($res.source | ConvertTo-Json -Compress) engines=$($res.engines -join ',') errors=$($res.errors.Count) pipeline_seconds=$($res.seconds | ConvertTo-Json -Compress)"
           Write-Host "SCALE-OUTPUT pages2 bytes=$((Get-Item $res.outputs.pages2_json).Length) pages1 bytes=$((Get-Item $res.outputs.pages_json).Length)"
+          & $py -X utf8 tools\gate_summary.py $res.outputs.pages2_json | Write-Host
           $t0 = Get-Date
           $again = (& $py -X utf8 $ocr --work $w run --pdf $pdf) -join "`n" | ConvertFrom-Json
           Write-Host "SCALE-RERUN seconds=$([math]::Round(((Get-Date) - $t0).TotalSeconds)) (pages already read are taken from the cache)"
