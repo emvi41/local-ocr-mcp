@@ -224,7 +224,13 @@ def score_page(tp: dict, op: dict | None) -> dict:
            "source": op.get("source"),
            # the truth lines read worst, each with the closest output line: where the errors are
            "worst_lines": [{"errors": e, "truth": r[:60], "closest": h[:60]}
-                           for e, r, h in sorted(worst, key=lambda x: -x[0])[:4]]}
+                           for e, r, h in sorted(worst, key=lambda x: -x[0])[:4]],
+           # OCR spans of the page (box in points, height, text) and lines dropped as noise, to see where a
+           # line went when one is missing
+           "ocr_spans": [{"bbox": [round(v) for v in sp["bbox"]], "text": sp.get("text", "")[:40]}
+                         for sp in op.get("spans", []) if sp.get("source") == "ocr"],
+           "noise": [{"bbox": [round(v) for v in n["bbox"]], "text": n.get("text", "")[:40], "conf": n.get("conf")}
+                     for n in op.get("noise", [])]}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
     th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
     oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}
