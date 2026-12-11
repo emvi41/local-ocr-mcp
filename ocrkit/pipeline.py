@@ -21,7 +21,7 @@ import re
 import time
 from pathlib import Path
 
-from . import __version__, config, engines, gates, pdfscan, raster, store
+from . import __version__, config, engines, gates, pdfscan, prep, raster, store
 
 CID_RE = re.compile(r"\(cid:\d+\)")
 UNKNOWN_GLYPH = "�"
@@ -296,7 +296,8 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> str:
-    parts = {"dpi": dpi, "render": settings["render"], "engines": {n: settings["engines"].get(n) for n in names},
+    parts = {"dpi": dpi, "render": settings["render"], "prep": prep.settings_of(settings),
+             "engines": {n: settings["engines"].get(n) for n in names},
              "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
@@ -329,11 +330,21 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     old = store.read_json(cache)
     if old and old.get("key") == key:
         return old["words"], old.get("warnings", [])
+    popts = prep.settings_of(settings)
+    src_dpi = prep.source_dpi(page_row)
+    rdpi = dpi
+    if src_dpi and src_dpi < float(popts["lowres_dpi"]):
+        rdpi = max(72, min(dpi, int(round(src_dpi))))   # no renderer enlargement; prep enlarges with Lanczos
     if render_lock is not None:
         with render_lock:
-            rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
+            rendered = raster.render(settings, status, pdf, page_row, d / "img", rdpi)
     else:
-        rendered = raster.render(settings, status, pdf, page_row, d / "img", dpi)
+        rendered = raster.render(settings, status, pdf, page_row, d / "img", rdpi)
+    preps = []
+    for reg in rendered["regions"]:
+        pr = prep.prepare(reg["path"], popts, src_dpi if reg.get("renderer") != "embedded" else None, reg["dpi"])
+        preps.append(pr)
+        rendered["warnings"] += pr["notes"]
     words = {}
     seconds = {}
     todo = names[:1] if pair else names
@@ -341,12 +352,13 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
         allw, chk = [], []
         t0 = time.time()
-        for i, reg in enumerate(rendered["regions"]):
-            res = eng.recognize(reg["path"], reg["dpi"], check=True) if pair else eng.recognize(reg["path"], reg["dpi"])
-            for w in raster.to_points(res["words"], reg):
+        for i, (reg, pr) in enumerate(zip(rendered["regions"], preps)):
+            dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
+            res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
+            for w in raster.to_points(prep.map_words(res["words"], pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
                 allw.append(w)
-            for w in raster.to_points(res.get("check", []), reg):
+            for w in raster.to_points(prep.map_words(res.get("check", []), pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
                 chk.append(w)
         words[n] = allw
@@ -354,8 +366,11 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
         if pair:
             words["ppocr_num"] = chk
     rec = {"key": key, "page": page_row["page"], "renderer": rendered["renderer"], "tried": rendered["tried"],
-           "regions": [{k: v for k, v in r.items() if k != "path"} | {"file": Path(r["path"]).name}
-                       for r in rendered["regions"]],
+           "regions": [{k: v for k, v in r.items() if k != "path"} | {"file": Path(r["path"]).name,
+                        "prep": {"notes": pr["notes"], "skew": pr.get("skew"),
+                                 "scale": (pr["transform"] or {}).get("scale", 1.0)}}
+                       for r, pr in zip(rendered["regions"], preps)],
+           "source_dpi": src_dpi,
            "check": "same_box" if pair else "separate", "seconds": seconds,
            "warnings": rendered["warnings"], "words": words, "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     store.write_json(cache, rec)

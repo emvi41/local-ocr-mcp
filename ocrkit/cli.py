@@ -76,6 +76,19 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--limit", type=int, default=5)
     x.add_argument("--gt", help="정답 파일 폴더(p0001.txt: PDF 쪽 번호, 한 줄에 인쇄된 한 줄)")
     x.add_argument("--degrade", choices=["scan150", "blur", "noise", "jpeg", "all"], help="스캔 품질 흉내")
+    t = sub.add_parser("truth", help="정답지(truth.json)가 있는 문서로 글자·숫자·표 셀 정확도 측정").add_subparsers(
+        dest="cmd", required=True)
+    x = t.add_parser("bench")
+    x.add_argument("--pdf", required=True)
+    x.add_argument("--truth", required=True)
+    x.add_argument("--variants", default="pdf", help="pdf,img300,scan200,scan150,low100,low75,skew1,skew3,skew5,dirty")
+    x.add_argument("--engines")
+    x.add_argument("--pages")
+    x = t.add_parser("variant")
+    x.add_argument("--pdf", required=True)
+    x.add_argument("--out", required=True)
+    x.add_argument("--kind", required=True)
+    x.add_argument("--pages")
     x = sub.add_parser("numbers")
     x.add_argument("--a", required=True)
     x.add_argument("--b", required=True)
@@ -186,6 +199,12 @@ def dispatch(ns) -> dict:
     if g == "bench":
         prog = (lambda m: jobs.progress(w, ns._job, m)) if getattr(ns, "_job", None) else None  # noqa: E731
         return pipeline.bench(w, ns.pdf, ns.pages, ns.engines, ns.dpi, ns.limit, prog, ns.gt, ns.degrade)
+    if g == "truth":
+        from . import truth
+        if c == "variant":
+            return truth.variant(ns.pdf, ns.out, ns.kind, pipeline.parse_pages(ns.pages))
+        prog = (lambda m: jobs.progress(w, ns._job, m)) if getattr(ns, "_job", None) else None  # noqa: E731
+        return truth.bench(w, ns.pdf, ns.truth, ns.variants, ns.engines, ns.pages, prog)
     if g == "numbers":
         return compare_numbers(ns.a, ns.b)
     if g == "table-check":

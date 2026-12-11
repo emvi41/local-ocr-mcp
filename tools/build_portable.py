@@ -33,7 +33,7 @@ from ocrkit import __version__, package  # noqa: E402
 
 APP_FILES = ["ocr.py", "README.md", "ocrkit/*.py", "ocrkit/*.ps1", "schema/*.json", "skills/**/*.md",
              "vendor/py/**/*", "vendor/*.md", "docs/*.md",
-             "bench/*.pdf", "bench/**/*.txt"]
+             "bench/*.pdf", "bench/**/*.pdf", "bench/**/*.txt", "bench/**/*.json"]
 # Dropped from the wheels: not used by OCR, and the FFmpeg build is LGPL with its own obligations.
 # rapidocr's own bundled models (PP-OCRv6 small, no Korean) are never used: the package's models\ are.
 DROP = [re.compile(r"opencv_videoio_ffmpeg.*\.dll$", re.I), re.compile(r"^rapidocr/models/.*\.onnx$")]

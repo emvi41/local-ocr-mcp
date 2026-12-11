@@ -1,0 +1,235 @@
+"""Tests for the accuracy bench (truth scoring, scan-like variants), page clean-up (deskew, low resolution)
+and table structure. No OCR engine needed. numpy, OpenCV and pypdfium2 are in the portable package; tests that
+need them are skipped where they are missing.
+
+Run: python -X utf8 -m unittest discover -s tests -v
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from ocrkit import pdfscan, pipeline, prep, store, tables, truth  # noqa: E402
+
+HAVE_CV = all(importlib.util.find_spec(m) for m in ("cv2", "numpy"))
+HAVE_PDFIUM = importlib.util.find_spec("pypdfium2") is not None
+SYNTH = ROOT / "bench" / "synth"
+
+
+class TruthScoring(unittest.TestCase):
+    def test_edit_distance(self):
+        self.assertEqual(truth.edit_distance("기준중위소득", "기준중위소득"), 0)
+        self.assertEqual(truth.edit_distance("1,234,567", "1,234,561"), 1)
+        self.assertEqual(truth.edit_distance("", "abc"), 3)
+
+    def test_score_counts_wrong_numbers_on_pass_pages(self):
+        tp = {"page": 1, "lines": [{"text": "생계급여 1,234,567원", "bbox": [10, 10, 200, 20]},
+                                   {"text": "주거급여 30%", "bbox": [10, 30, 200, 40]}], "tables": []}
+        out = {"pages": [{"page": 1, "quality": {"gate": "pass"}, "source": "ocr",
+                          "spans": [{"text": "생계급여 1,234,561원", "bbox": [10, 10, 200, 20]},
+                                    {"text": "주거급여 30%", "bbox": [10, 30, 200, 40]}]}]}
+        sc = truth.score(out, {"pages": [tp]})["total"]
+        self.assertEqual(sc["numbers"], 2)
+        self.assertEqual(sc["numbers_missed"], 1)
+        self.assertEqual(sc["wrong_numbers_on_pass_pages"], 1)
+        self.assertGreater(sc["cer"], 0)
+
+    def test_table_scoring(self):
+        cells = [{"row": 0, "col": 0, "rowspan": 1, "colspan": 2, "text": "구분", "bbox": [0, 0, 100, 10]},
+                 {"row": 1, "col": 0, "rowspan": 1, "colspan": 1, "text": "1인", "bbox": [0, 10, 50, 20]},
+                 {"row": 1, "col": 1, "rowspan": 1, "colspan": 1, "text": "765,444", "bbox": [50, 10, 100, 20]}]
+        t = [{"bbox": [0, 0, 100, 20], "cells": cells}]
+        same = truth.score_tables(t, [{"bbox": [0, 0, 100, 20], "cells": [dict(c) for c in cells]}])
+        self.assertEqual(same["cells_structure_ok"], 3)
+        self.assertEqual(same["cells_text_ok"], 3)
+        bad = [dict(c) for c in cells]
+        bad[0]["colspan"] = 1
+        bad[2]["text"] = "765,441"
+        res = truth.score_tables(t, [{"bbox": [0, 0, 100, 20], "cells": bad}])
+        self.assertEqual(res["cells_structure_ok"], 2)
+        self.assertEqual(res["cells_text_ok"], 1)
+
+    @unittest.skipUnless((SYNTH / "synth.pdf").exists(), "합성 문서 없음")
+    def test_synth_text_layer_scores_perfect(self):
+        """The synthetic guideline's own text layer read through the pipeline matches its truth exactly: the
+        scorer and the text-layer path agree, so any error on the picture variants is OCR's."""
+        with tempfile.TemporaryDirectory() as w:
+            res = truth.bench(w, str(SYNTH / "synth.pdf"), str(SYNTH / "truth.json"), "pdf", None, "1-3")
+        tot = res["runs"]["pdf"]["total"]
+        self.assertEqual(tot["cer"], 0.0)
+        self.assertEqual(tot["numbers_missed"], 0)
+        self.assertEqual(tot["numbers_extra"], 0)
+        self.assertEqual(tot["pass_pages"], tot["pages"])
+
+    @unittest.skipUnless(HAVE_PDFIUM and HAVE_CV and (SYNTH / "synth.pdf").exists(), "pypdfium2/OpenCV 없음")
+    def test_variant_has_no_text_layer(self):
+        with tempfile.TemporaryDirectory() as w:
+            out = Path(w) / "skew3.pdf"
+            truth.variant(str(SYNTH / "synth.pdf"), str(out), "skew3", {1})
+            sc = pdfscan.scan(str(out))
+            self.assertEqual(len(sc["pages"]), 1)
+            p = sc["pages"][0]
+            self.assertEqual(len(p["lines"]), 0)
+            src = pdfscan.scan(str(SYNTH / "synth.pdf"))["pages"][0]
+            self.assertAlmostEqual(p["width"], src["width"], delta=1.0)
+            self.assertAlmostEqual(prep.source_dpi(p), 300, delta=3)
+
+
+@unittest.skipUnless(HAVE_CV, "OpenCV 없음")
+class Deskew(unittest.TestCase):
+    def _page(self, angle):
+        import cv2
+        import numpy as np
+        im = np.full((1400, 1000), 255, np.uint8)
+        rng = np.random.default_rng(7)
+        for y in range(120, 1300, 42):
+            x = 80
+            while x < 900:
+                w = int(rng.integers(8, 30))
+                cv2.rectangle(im, (x, y), (x + w, y + 18), 0, -1)
+                x += w + int(rng.integers(5, 14))
+        if angle:
+            m = cv2.getRotationMatrix2D((500, 700), angle, 1.0)
+            im = cv2.warpAffine(im, m, (1000, 1400), flags=cv2.INTER_CUBIC, borderValue=255)
+        return im
+
+    def test_estimates_the_turn(self):
+        for a in (2.0, -3.5, 0.7):
+            sk = prep.estimate_skew(self._page(a))
+            self.assertAlmostEqual(sk["angle"], -a, delta=0.15, msg=f"{a}: {sk}")
+            self.assertGreater(sk["gain"], 1.15)
+
+    def test_straight_page_left_alone(self):
+        sk = prep.estimate_skew(self._page(0.0))
+        self.assertLess(abs(sk["angle"]), 0.15)
+
+    def test_words_map_back_to_page(self):
+        """A word found in the straightened (and enlarged) picture lands where it is on the original."""
+        import cv2
+        import numpy as np
+        a, s = 3.0, 2.0
+        h, w = 1400, 1000
+        # a point on the original picture, where it ends up after enlarging by s and turning by a
+        px, py = 300.0, 400.0
+        m = cv2.getRotationMatrix2D((w * s / 2, h * s / 2), a, 1.0)
+        tx = m[0][0] * px * s + m[0][1] * py * s + m[0][2]
+        ty = m[1][0] * px * s + m[1][1] * py * s + m[1][2]
+        inv = np.asarray(cv2.invertAffineTransform(m)).tolist()
+        got = prep.map_words([{"text": "x", "bbox": [tx - 1, ty - 1, tx + 1, ty + 1]}],
+                             {"scale": s, "inverse": inv})[0]["bbox"]
+        self.assertAlmostEqual((got[0] + got[2]) / 2, px, delta=0.6)
+        self.assertAlmostEqual((got[1] + got[3]) / 2, py, delta=0.6)
+
+    def test_prepare_turns_and_enlarges(self):
+        import cv2
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "region.png"
+            small = cv2.resize(self._page(2.0), (500, 700), interpolation=cv2.INTER_AREA)
+            cv2.imencode(".png", small)[1].tofile(str(p))
+            res = prep.prepare(p, prep.DEFAULTS, source_dpi=100, render_dpi=100)
+            self.assertIsNotNone(res["transform"])
+            self.assertEqual(res["transform"]["scale"], 3.0)
+            self.assertIsNotNone(res["transform"]["inverse"])
+            self.assertEqual(len(res["notes"]), 2)
+            big = prep._load_gray(res["path"])
+            self.assertEqual(big.shape, (2100, 1500))
+
+    def test_prepare_off(self):
+        import cv2
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "region.png"
+            cv2.imencode(".png", self._page(2.0))[1].tofile(str(p))
+            res = prep.prepare(p, dict(prep.DEFAULTS, deskew=False), source_dpi=300, render_dpi=300)
+            self.assertIsNone(res["transform"])
+            self.assertEqual(res["path"], str(p))
+
+
+def box(x0, y0, x1, y1):
+    """Rectangle as four segments."""
+    return [[x0, y0, x1, y0], [x0, y1, x1, y1], [x0, y0, x0, y1], [x1, y0, x1, y1]]
+
+
+class TableGrid(unittest.TestCase):
+    def test_simple_grid(self):
+        segs = box(0, 0, 300, 60) + [[0, 20, 300, 20], [0, 40, 300, 40], [100, 0, 100, 60], [200, 0, 200, 60]]
+        ts = tables.find_tables(segs)
+        self.assertEqual(len(ts), 1)
+        t = ts[0]
+        self.assertEqual((t["rows"], t["cols"]), (3, 3))
+        self.assertEqual(len(t["cells"]), 9)
+        self.assertTrue(all(c["rowspan"] == 1 and c["colspan"] == 1 for c in t["cells"]))
+
+    def test_merged_cells(self):
+        # header: "구분" spans 2 rows, "금액" spans 2 columns over "월"/"연"; total row spans 2 columns
+        segs = box(0, 0, 300, 80)
+        segs += [[100, 20, 300, 20]]                 # line under "금액" only (구분 continues down)
+        segs += [[0, 40, 300, 40], [0, 60, 300, 60]]
+        segs += [[100, 0, 100, 60]]                  # 구분 | rest, stops above the total row
+        segs += [[200, 20, 200, 80]]                 # 월 | 연, from row 1 down
+        ts = tables.find_tables(segs)
+        self.assertEqual(len(ts), 1)
+        cells = {(c["row"], c["col"]): c for c in ts[0]["cells"]}
+        self.assertEqual((cells[(0, 0)]["rowspan"], cells[(0, 0)]["colspan"]), (2, 1))
+        self.assertEqual((cells[(0, 1)]["rowspan"], cells[(0, 1)]["colspan"]), (1, 2))
+        self.assertEqual((cells[(3, 0)]["rowspan"], cells[(3, 0)]["colspan"]), (1, 2))
+        self.assertEqual(cells[(3, 2)]["colspan"], 1)
+        self.assertEqual(len(ts[0]["cells"]), 9)
+
+    def test_double_rule_is_one_line(self):
+        segs = box(0, 0, 200, 40) + [[0, 20, 200, 20], [0, 21.5, 200, 21.5], [100, 0, 100, 40]]
+        t = tables.find_tables(segs)[0]
+        self.assertEqual((t["rows"], t["cols"]), (2, 2))
+
+    def test_lone_box_is_not_a_table(self):
+        self.assertEqual(tables.find_tables(box(10, 10, 200, 100)), [])
+
+    def test_fill_and_header(self):
+        segs = box(0, 0, 200, 60) + [[0, 20, 200, 20], [0, 40, 200, 40], [100, 0, 100, 60]]
+        t = tables.find_tables(segs)[0]
+        glyphs = []
+        for text, x, y in (("가구원수", 10, 5), ("금액", 110, 5), ("1인", 10, 25), ("765,444", 110, 25),
+                           ("2인", 10, 45), ("1,258,451", 110, 45)):
+            for i, ch in enumerate(text):
+                glyphs.append({"text": ch, "bbox": [x + i * 6, y, x + i * 6 + 5.5, y + 9], "glyph": True})
+        tables.fill(t, glyphs, "text_layer")
+        cells = {(c["row"], c["col"]): c["text"] for c in t["cells"]}
+        self.assertEqual(cells[(1, 1)], "765,444")
+        self.assertEqual(cells[(2, 0)], "2인")
+        self.assertEqual(t["header_rows"], 1)
+        self.assertTrue(all(c["header"] == (c["row"] == 0) for c in t["cells"]))
+
+
+@unittest.skipUnless(HAVE_CV, "OpenCV 없음")
+class RasterTable(unittest.TestCase):
+    def test_lines_from_picture(self):
+        import cv2
+        import numpy as np
+        scale = 300 / 72
+        im = np.full((int(120 * scale), int(320 * scale)), 255, np.uint8)
+
+        def line(x0, y0, x1, y1):
+            cv2.line(im, (int(x0 * scale), int(y0 * scale)), (int(x1 * scale), int(y1 * scale)), 0, 2)
+        for s in box(10, 10, 310, 90) + [[10, 30, 310, 30], [10, 60, 310, 60], [110, 10, 110, 90],
+                                           [210, 30, 210, 90]]:
+            line(*s)
+        cv2.putText(im, "1,234", (int(120 * scale), int(50 * scale)), cv2.FONT_HERSHEY_SIMPLEX, 2, 0, 3)
+        segs = [[v / scale for v in s] for s in tables.raster_segments(im, scale)]
+        ts = tables.find_tables(segs, tol=2.5)
+        self.assertEqual(len(ts), 1)
+        t = ts[0]
+        self.assertEqual((t["rows"], t["cols"]), (3, 3))
+        cells = {(c["row"], c["col"]): c for c in t["cells"]}
+        self.assertEqual(cells[(0, 1)]["colspan"], 2)
+        self.assertEqual(len(t["cells"]), 8)
+
+
+if __name__ == "__main__":
+    unittest.main()
