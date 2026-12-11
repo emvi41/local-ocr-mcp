@@ -21,6 +21,14 @@ on:
         type: boolean
         required: false
         default: false
+      ab_base:
+        description: "Time the guideline pages ab_pages with ocrkit/pipeline.py from this commit against the built one, on one runner"
+        required: false
+        default: ""
+      ab_pages:
+        description: "Pages for ab_base (comma list)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -438,6 +446,57 @@ jobs:
           $t0 = Get-Date
           $again = (& $py -X utf8 $ocr --work $w run --pdf $pdf) -join "`n" | ConvertFrom-Json
           Write-Host "SCALE-RERUN seconds=$([math]::Round(((Get-Date) - $t0).TotalSeconds)) (pages already read are taken from the cache)"
+
+  # Same-runner timing of two pipeline.py versions (the built package, and the file from ab_base swapped in),
+  # alternating new/old twice with a fresh work folder each time. Manual runs with ab_base only.
+  ab_time:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.ab_base != ''
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip
+        run: |
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath "$env:RUNNER_TEMP\ab"
+          "PKG=$env:RUNNER_TEMP\ab\local-ocr" >> $env:GITHUB_ENV
+      - name: Time new and old
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+          AB_BASE: ${{ inputs.ab_base }}
+          AB_PAGES: ${{ inputs.ab_pages }}
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $tgt = "$env:PKG\app\ocrkit\pipeline.py"
+          $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+          Write-Host "AB-CPU $($cpu.Name.Trim()) cores=$($cpu.NumberOfCores) threads=$($cpu.NumberOfLogicalProcessors)"
+          Copy-Item $tgt "$env:RUNNER_TEMP\pipeline_new.py"
+          # bytes as stored (a PowerShell pipe would re-encode the Korean text)
+          & $py -X utf8 -c "import subprocess,sys; open(sys.argv[2],'wb').write(subprocess.check_output(['git','show',sys.argv[1]]))" "${env:AB_BASE}:ocrkit/pipeline.py" "$env:RUNNER_TEMP\pipeline_old.py"
+          $pdf = (Get-ChildItem guides\*.pdf | Select-Object -First 1).FullName
+          $i = 0
+          foreach ($v in @("new", "old", "new", "old")) {
+            $i++
+            Copy-Item "$env:RUNNER_TEMP\pipeline_$v.py" $tgt -Force
+            Remove-Item -Recurse -Force "$env:PKG\app\ocrkit\__pycache__" -ErrorAction SilentlyContinue
+            $w = "$env:RUNNER_TEMP\abw$i"
+            $t0 = Get-Date
+            & $py -X utf8 $ocr --work $w run --pdf $pdf --pages $env:AB_PAGES | Out-Null
+            $wall = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
+            & $py -X utf8 tools\ab_time.py $w $v $wall "$env:RUNNER_TEMP\ab_$i.json"
+          }
+          & $py -X utf8 tools\ab_time.py --compare "$env:RUNNER_TEMP\ab_1.json" "$env:RUNNER_TEMP\ab_2.json" "$env:RUNNER_TEMP\ab_3.json" "$env:RUNNER_TEMP\ab_4.json"
 
   # The in-company procedure itself: unzip where the README says, add the README's entry to an existing
   # settings.json without touching what is there, and use the server only through that entry (no network).
