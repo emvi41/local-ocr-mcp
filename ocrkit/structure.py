@@ -138,12 +138,31 @@ def style_of(text: str) -> str | None:
     return None
 
 
-def body_size(pages: list[dict]) -> float | None:
-    """Most common font size (by characters) of text-layer lines across the document."""
+# OCR reads a Roman numeral heading's 'Ⅰ' as '|' or 'l', and 'Ⅱ.' as 'Il,' (Tesseract on the synthetic guideline,
+# 2026-12-11). On OCR lines only, a short line that starts with such a reading, a full stop (or the comma it was
+# misread as) and Hangul is taken as a Roman numeral
+# heading; the heading's text gets the numeral back and keeps what was read in 'raw'.
+LOOKALIKE = re.compile(r"^\s*([|lIVX]{1,4})\s*([.．,])\s*(?=[가-힣])")
+ROMAN = {"I": "Ⅰ", "II": "Ⅱ", "III": "Ⅲ", "IV": "Ⅳ", "V": "Ⅴ", "VI": "Ⅵ", "VII": "Ⅶ", "VIII": "Ⅷ", "IX": "Ⅸ",
+         "X": "Ⅹ"}
+
+
+def roman_lookalike(text: str) -> str | None:
+    """'| . 사업 개요' -> 'Ⅰ. 사업 개요'; None when the start is not a Roman numeral misread."""
+    m = LOOKALIKE.match(text or "")
+    if not m or not set(m.group(1)) & set("|l"):
+        return None
+    num = ROMAN.get(m.group(1).replace("|", "I").replace("l", "I"))
+    return f"{num}. {text[m.end():].strip()}" if num else None
+
+
+def body_size(pages: list[dict], source: str = "text_layer") -> float | None:
+    """Most common size (by characters) of the lines of one kind across the document: font size for text-layer
+    lines, box height for OCR lines (the two are not comparable, so each kind has its own body size)."""
     c = Counter()
     for p in pages:
         for ln in p.get("lines", []):
-            if ln.get("size") and ln.get("source") == "text_layer" and "table" not in ln:
+            if ln.get("size") and ln.get("source") == source and "table" not in ln:
                 c[round(ln["size"] * 2) / 2] += len(ln["text"])
     return c.most_common(1)[0][0] if c else None
 
@@ -157,7 +176,9 @@ def headings(pages: list[dict], bookmarks: list[dict], opts: dict | None = None)
         if b.get("title") and b.get("page"):
             marks.setdefault((b["page"], _norm(b["title"])), b.get("level"))
     marks_any = {_norm(b["title"]): b.get("level") for b in bookmarks or [] if b.get("title")}
-    base = body_size(pages)
+    # font evidence only on text-layer lines: an OCR line's 'size' is its box height, which skew, low resolution and
+    # lines the detector merged make 1.5-2.5x the body on ordinary sentences (synthetic guideline, Tesseract, low100)
+    bases = {"text_layer": body_size(pages, "text_layer")}
     rank: dict[str, int] = {}
     found: dict[int, list[dict]] = {}
     for p in pages:
@@ -169,6 +190,11 @@ def headings(pages: list[dict], bookmarks: list[dict], opts: dict | None = None)
             if not text or len(text) > 120:
                 continue
             basis, level = [], None
+            raw = None
+            if ln.get("source") == "ocr" and style_of(text) is None:
+                fixed = roman_lookalike(text)
+                if fixed:
+                    raw, text = text, fixed
             key = _norm(text)
             bl = marks.get((p["page"], key))
             if bl is None and len(key) >= 4:
@@ -178,6 +204,7 @@ def headings(pages: list[dict], bookmarks: list[dict], opts: dict | None = None)
                 level = int(bl)
             st = style_of(text)
             short = len(text) <= o["max_chars"] and not SENTENCE_END.search(text)
+            base = bases.get(ln.get("source"))
             big = bool(base and ln.get("size") and ln["size"] >= base * o["font_ratio"])
             bold = bool(ln.get("bold"))
             if st and (short or big or bold):
@@ -188,8 +215,13 @@ def headings(pages: list[dict], bookmarks: list[dict], opts: dict | None = None)
                 continue
             if st and ("bookmark" in basis or short or big or bold):
                 rank[st] = 0
-            rows.append({"text": text, "line": i, "bbox": ln.get("bbox"), "style": st, "level": level,
-                         "basis": basis, "size": ln.get("size")})
+            if raw is not None and "numbering:" + str(st) in basis:
+                basis[basis.index("numbering:" + st)] = "numbering:" + st + "(misread_numeral)"
+            row = {"text": text, "line": i, "bbox": ln.get("bbox"), "style": st, "level": level,
+                   "basis": basis, "size": ln.get("size")}
+            if raw is not None:
+                row["raw"] = raw
+            rows.append(row)
         found[p["page"]] = rows
     rank = {st: i + 1 for i, st in enumerate(sorted(rank, key=CANON.index))}
     # a numbering style that bookmarked headings use has the bookmarks' level everywhere in the document

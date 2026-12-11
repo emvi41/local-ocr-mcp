@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ocrkit import pdfscan, pipeline, prep, store, tables, truth  # noqa: E402
+from ocrkit import pdfscan, pipeline, prep, store, structure, tables, truth  # noqa: E402
 
 HAVE_CV = all(importlib.util.find_spec(m) for m in ("cv2", "numpy"))
 HAVE_PDFIUM = importlib.util.find_spec("pypdfium2") is not None
@@ -278,6 +278,37 @@ class RasterTable(unittest.TestCase):
         cells = {(c["row"], c["col"]): c for c in t["cells"]}
         self.assertEqual(cells[(0, 1)]["colspan"], 2)
         self.assertEqual(len(t["cells"]), 8)
+
+
+class HeadingLevels(unittest.TestCase):
+    """Heading levels without bookmarks come from the numbering styles a document uses; an OCR misreading of
+    the outermost numeral ('Ⅰ' read as '|') must not push every other level up by one."""
+
+    @staticmethod
+    def _page(n, lines):
+        return {"page": n, "lines": [{"text": t, "bbox": [0, 10 * i, 100, 10 * i + h], "source": src, "size": h,
+                                      "conf": None if src == "text_layer" else 0.9}
+                                     for i, (t, src, h) in enumerate(lines)]}
+
+    def test_misread_roman_numeral_on_ocr_line(self):
+        pages = [self._page(1, [("| . 사업 개요", "ocr", 15), ("1. 급여 지급 절차", "ocr", 12),
+                                ("가. 기본 원칙", "ocr", 11), ("본문은 이렇게 길게 이어지는 문장으로 끝난다.", "ocr", 10)])]
+        hs = structure.headings(pages, [])[1]
+        by = {h["text"]: h for h in hs}
+        self.assertEqual(by["Ⅰ. 사업 개요"]["level"], 1)
+        self.assertEqual(by["Ⅰ. 사업 개요"]["raw"], "| . 사업 개요")
+        self.assertIn("numbering:roman(misread_numeral)", by["Ⅰ. 사업 개요"]["basis"])
+        self.assertEqual(by["1. 급여 지급 절차"]["level"], 2)
+        self.assertEqual(by["가. 기본 원칙"]["level"], 3)
+
+    def test_text_layer_bar_is_not_a_numeral(self):
+        # the same characters in a text layer are what the PDF says, not a misreading
+        pages = [self._page(1, [("| . 사업 개요", "text_layer", 12), ("1. 급여 지급 절차", "text_layer", 12)])]
+        hs = structure.headings(pages, [])[1]
+        self.assertNotIn("Ⅰ. 사업 개요", [h["text"] for h in hs])
+        self.assertEqual(structure.roman_lookalike("lI. 선정기준"), "Ⅱ. 선정기준")
+        self.assertIsNone(structure.roman_lookalike("IV. 급여"))   # already a Roman numeral the regex knows
+        self.assertIsNone(structure.roman_lookalike("l. word"))      # no Hangul after it
 
 
 if __name__ == "__main__":

@@ -209,40 +209,7 @@
     }
    ],
    "tables": [],
-   "headings": [
-    {
-     "text": "기준액 1,500,000원",
-     "level": 1,
-     "level_basis": "font",
-     "basis": [
-      "font:16.0pt"
-     ],
-     "bbox": [
-      54.0,
-      54.0,
-      230.0,
-      70.0
-     ],
-     "line": 0,
-     "style": null
-    },
-    {
-     "text": "소득인정액 30%",
-     "level": 1,
-     "level_basis": "font",
-     "basis": [
-      "font:16.0pt"
-     ],
-     "bbox": [
-      54.0,
-      90.0,
-      170.0,
-      106.0
-     ],
-     "line": 1,
-     "style": null
-    }
-   ],
+   "headings": [],
    "gate": {
     "result": "hold",
     "reasons": [
@@ -410,40 +377,7 @@
     }
    ],
    "tables": [],
-   "headings": [
-    {
-     "text": "기준액 1,500,000원",
-     "level": 1,
-     "level_basis": "font",
-     "basis": [
-      "font:16.0pt"
-     ],
-     "bbox": [
-      54.0,
-      104.0,
-      230.0,
-      120.0
-     ],
-     "line": 1,
-     "style": null
-    },
-    {
-     "text": "소득인정액 30%",
-     "level": 1,
-     "level_basis": "font",
-     "basis": [
-      "font:16.0pt"
-     ],
-     "bbox": [
-      54.0,
-      140.0,
-      170.0,
-      156.0
-     ],
-     "line": 2,
-     "style": null
-    }
-   ],
+   "headings": [],
    "gate": {
     "result": "hold",
     "reasons": [

@@ -777,7 +777,8 @@ def export_pages2(result: dict, lines: dict | None = None) -> dict:
                          numbers=p.get("numbers", []),
                          tables=p.get("tables", []),
                          headings=[{k: h.get(k) for k in ("text", "level", "level_basis", "basis", "bbox", "line",
-                                                          "style")} for h in p.get("headings", [])],
+                                                          "style", "raw") if k != "raw" or "raw" in h}
+                                   for h in p.get("headings", [])],
                          gate={"result": q["gate"], "reasons": q["reasons"], "states": q.get("states", {})}))
     return {"schema": PAGES2, "doc_id": base["doc_id"], "source": base["source"], "page_count": base["source"]["pages"],
             "engines": base["engines"], "coordinates": base["coordinates"], "kit": result.get("kit"),

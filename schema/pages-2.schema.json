@@ -97,10 +97,11 @@
         "level": {"type": "integer", "minimum": 1, "description": "수준 추정(bookmark 근거일 때만 확정값)"},
         "level_basis": {"enum": ["bookmark", "numbering_rank", "font"]},
         "basis": {"type": "array", "items": {"type": "string"}, "minItems": 1,
-                  "description": "bookmark, numbering:<양식>, font:<크기·굵기>"},
+                  "description": "bookmark, numbering:<양식>, numbering:roman(misread_numeral), font:<크기·굵기>"},
         "bbox": {"$ref": "#/$defs/bbox"},
         "line": {"type": "integer", "minimum": 0, "description": "lines[] 번호"},
-        "style": {"type": ["string", "null"]}
+        "style": {"type": ["string", "null"]},
+        "raw": {"type": "string", "description": "OCR이 로마 숫자(Ⅰ)를 |·l로 읽은 줄일 때만: 읽은 그대로. text에는 숫자를 되돌려 적음"}
       }
     },
     "page": {
