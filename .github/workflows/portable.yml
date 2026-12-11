@@ -244,6 +244,17 @@ jobs:
               Write-Host "TRUTH-PAGE prep=${{ matrix.prep }} $k p$($p.page) cer=$($p.cer) gate=$($p.gate) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') reasons=$($p.reasons -join ' | ')"
             }
           }
+          # the page gates on real guideline pages (picture pages, and text-layer pages read by OCR anyway): a gate
+          # that holds pages the reading got right shows here
+          if ($prep -eq "on") {
+            foreach ($f in @("welfare-img2p", "welfare-6p")) {
+              $o = (& $py -X utf8 $ocr --work $w run --pdf "$env:PKG\app\bench\$f.pdf" --force-ocr) -join "`n" | ConvertFrom-Json
+              $doc = Get-Content -Raw -Encoding utf8 $o.outputs.pages2_json | ConvertFrom-Json
+              foreach ($p in $doc.pages) {
+                Write-Host "REAL-PAGE $f p$($p.page) source=$($p.source) gate=$($p.gate.result) reasons=$($p.gate.reasons -join ' | ')"
+              }
+            }
+          }
 
   # Model choice, on the same zip and the same pages: the package's PP-OCRv5 set-up against PP-OCRv4 Korean as the
   # main reader and against the PP-OCRv6 detectors (PP-OCRv6 recognition has no Korean). Candidate detectors are
