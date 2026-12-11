@@ -213,6 +213,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["chars"] = _nonspace(out["text"])
             reason = "OCR 엔진이 없어 그림 속 글자를 읽지 못함" if not engines_used else "OCR 결과 없음"
             out["quality"] = {"gate": "missing", "states": {}, "reasons": [reason]}
+            out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
             return out
         primary = ocr.get(engines_used[0]) or []
         secondary = ocr.get(engines_used[1]) if len(engines_used) > 1 else None
@@ -257,6 +258,28 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             else:
                 gate_words += ln["words"]
             ocr_spans.append(span)
+        # tables read by OCR: their cells replace the page reading inside the table (cell by cell, in row
+        # order, with the cell's own second reading for the number check)
+        free = [w for ln in kept for w in ln["words"]]
+        chk = None
+        if secondary:
+            chk = [w for w in secondary if not (layer_boxes and _covered(w["bbox"], layer_boxes) >= 0.5)]
+        out["tables"] = page_tables(page_row, bool(layer_lines), free, chk)
+        tboxes = [t["bbox"] for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
+        if tboxes:
+            def in_table(b):
+                cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+                return any(t[0] <= cx <= t[2] and t[1] <= cy <= t[3] for t in tboxes)
+            ocr_spans = [sp for sp in ocr_spans if not in_table(sp["bbox"])]
+            gate_words = [w for w in gate_words if not in_table(w["bbox"])]
+            for ti, t in enumerate(out["tables"]):
+                for c in t["cells"]:
+                    if c.get("source") in ("ocr", "mixed") and c.get("text"):
+                        ocr_spans.append({"source": "ocr", "engine": engines_used[0], "bbox": c["bbox"],
+                                          "text": c["text"].replace("\n", " "), "conf": c.get("conf"),
+                                          "table": ti, "cell": [c["row"], c["col"]]})
+            ocr_spans.sort(key=lambda sp: (round(sp["bbox"][1], 0), sp["bbox"][0]))
+            gate_rows["cells"] = gates.cell_numbers(out["tables"], g, secondary is not None)
         gate_rows["confidence"] = gates.confidence_gate(gate_words, g)
         gate_rows["numbers"] = gates.number_agreement(gate_words, secondary, primary)
         gate_rows["format"] = gates.number_format(gate_words)
@@ -270,6 +293,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         if noise:
             out["noise"] = noise
             out["warnings"].append(f"그림의 일부로 보고 뺀 OCR 줄 {len(noise)}개(글자 {sum(_nonspace(n['text']) for n in noise)})")
+    if "tables" not in out:
+        out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
     text = "\n".join(s["text"] for s in spans)
     ocr_chars = sum(_nonspace(s["text"]) for s in spans if s["source"] == "ocr")
     out.update(text=text, chars=_nonspace(text), ocr_chars=ocr_chars, spans=spans,
@@ -295,8 +320,53 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- OCR of one page with cache
 
+TABLES_VERSION = 2
+
+
+def page_tables(page_row: dict, usable: bool, ocr_words: list[dict], check_words: list[dict] | None) -> list[dict]:
+    """Tables of one page. Vector-drawn tables (from the scan) keep their exact grid; their cells take the
+    text layer's glyphs when the layer is usable, and OCR words where the layer has nothing (pictures of
+    text inside a drawn table, or an unusable layer). Tables found only in the picture (scans) come from the
+    OCR step; one that lies on a vector table is the same table and is dropped."""
+    import copy
+    from . import tables
+    out = []
+    glyphs = page_row.get("table_glyphs", []) if usable else []
+    for vt in page_row.get("tables", []):
+        t = copy.deepcopy(vt)
+        if ocr_words or not usable:
+            # the layer's glyphs where it has them; OCR only in cells the layer leaves empty
+            tables.fill(t, glyphs, "text_layer" if usable else "ocr")
+            o = tables.fill(copy.deepcopy(vt), [dict(w, src="ocr") for w in ocr_words], "ocr")
+            c2 = tables.fill(copy.deepcopy(vt), [dict(w, src="ocr") for w in check_words], "ocr") \
+                if check_words else None
+            for i, (c, oc) in enumerate(zip(t["cells"], o["cells"])):
+                if not c["text"] and oc["text"]:
+                    c.update(text=oc["text"], source="ocr", conf=oc.get("conf"))
+                    if c2 is not None:
+                        c["check_text"] = c2["cells"][i]["text"]
+            srcs = {c["source"] for c in t["cells"] if c["text"]}
+            t["source"] = srcs.pop() if len(srcs) == 1 else ("mixed" if srcs else t["source"])
+        out.append(t)
+    for rt in page_row.get("raster_tables", []):
+        if any(_iou(rt["bbox"], t["bbox"]) > 0.5 for t in out):
+            continue
+        out.append(rt)
+    out.sort(key=lambda t: (t["bbox"][1], t["bbox"][0]))
+    return [tables.public(t) for t in out]
+
+
+def _iou(a, b) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    ua = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / ua if ua > 0 else 0.0
+
+
 def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> str:
     parts = {"dpi": dpi, "render": settings["render"], "prep": prep.settings_of(settings),
+             "tables": [TABLES_VERSION, settings.get("tables")],
              "engines": {n: settings["engines"].get(n) for n in names},
              "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
@@ -329,7 +399,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     cache = d / "ocr" / f"p{page_row['page']:04d}.json"
     old = store.read_json(cache)
     if old and old.get("key") == key:
-        return old["words"], old.get("warnings", [])
+        return old["words"], old.get("warnings", []), old.get("tables", [])
     popts = prep.settings_of(settings)
     src_dpi = prep.source_dpi(page_row)
     rdpi = dpi
@@ -347,6 +417,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
         rendered["warnings"] += pr["notes"]
     words = {}
     seconds = {}
+    found_tables: list[dict] = []
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -361,6 +432,11 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
             for w in raster.to_points(prep.map_words(res.get("check", []), pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
                 chk.append(w)
+            if n == todo[0] and settings.get("tables", {}).get("raster", True):
+                try:
+                    found_tables += raster_tables(pr, reg, res, settings, eng, pair)
+                except Exception as e:  # noqa: BLE001  (table finding is extra; the page text stands without it)
+                    rendered["warnings"].append(f"그림 속 표 선 찾기 실패: {type(e).__name__}: {e}")
         words[n] = allw
         seconds[n] = round(time.time() - t0, 2)
         if pair:
@@ -372,9 +448,80 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                        for r, pr in zip(rendered["regions"], preps)],
            "source_dpi": src_dpi,
            "check": "same_box" if pair else "separate", "seconds": seconds,
-           "warnings": rendered["warnings"], "words": words, "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+           "warnings": rendered["warnings"], "words": words, "tables": found_tables,
+           "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     store.write_json(cache, rec)
-    return words, rendered["warnings"]
+    return words, rendered["warnings"], found_tables
+
+
+def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair: bool = False) -> list[dict]:
+    """Ruled tables in one OCR region: lines found in the prepared (straightened) picture, cells filled with
+    the words read there, then every box taken back to page points. In the same-box two-reading mode each
+    cell also gets the second reading's text (check_text), so a cell's figures can be compared.
+
+    Cells the page reading handled badly are read again on their own (settings tables.reread): 'suspect'
+    (default) = a cell with ink but no text, a word running over the cell's side, or a word below the low
+    confidence mark; 'all'; 'none'. The cells' pictures (inside the ruling) are stacked into one picture with
+    white space between them and read in one engine call, so ruling lines no longer touch the letters."""
+    import copy
+    from . import tables
+    gray = prep._load_gray(pr["path"])
+    tr = pr["transform"] or {}
+    scale = float(tr.get("scale", 1.0))
+    x0, _y0, x1, _y1 = reg["bbox"]
+    k = reg["pixels"][0] * scale / max(1e-6, x1 - x0)          # prepared pixels per point
+    topt = {**{"tol": 2.5}, **(settings.get("tables") or {})}
+    segs = [[v / k for v in sg] for sg in tables.raster_segments(gray, k, topt)]
+    found = tables.find_tables(segs, tol=float(topt["tol"]))
+    if not found:
+        return []
+
+    def items(ws):
+        return [{"text": w["text"], "bbox": [v / k for v in w["bbox"]], "conf": w.get("conf")} for w in ws]
+
+    out = []
+    low = float(settings["gates"].get("word_low_conf", 0.8))
+    policy = str(topt.get("reread", "suspect"))
+    for ti, t in enumerate(found):
+        tables.fill(t, items(res["words"]), "ocr")
+        if res.get("check"):
+            c2 = tables.fill(copy.deepcopy(t), items(res["check"]), "ocr")
+            for c, cc in zip(t["cells"], c2["cells"]):
+                c["check_text"] = cc["text"]
+        if eng is not None and policy != "none":
+            redo = [c for c in t["cells"] if policy == "all" or c.get("straddle")
+                    or (c.get("conf") is not None and c["conf"] < low)
+                    or (not c["text"] and tables.ink(gray, [v * k for v in c["bbox"]]))]
+            if redo:
+                sheet = Path(pr["path"]).with_name(Path(pr["path"]).stem + f"-t{ti}-cells.png")
+                bands = tables.cell_sheet(gray, [[v * k for v in c["bbox"]] for c in redo], k, sheet)
+                r2 = eng.recognize(str(sheet), reg["dpi"] * scale, check=True) if pair else \
+                    eng.recognize(str(sheet), reg["dpi"] * scale)
+                texts = tables.read_sheet(bands, r2["words"])
+                checks = tables.read_sheet(bands, r2.get("check", [])) if pair else None
+                for j, c in enumerate(redo):
+                    txt, conf = texts[j]
+                    if txt or not c["text"]:
+                        c["text"], c["conf"] = txt, conf
+                        c["reread"] = True
+                        c.pop("straddle", None)
+                        if checks is not None:
+                            c["check_text"] = checks[j][0]
+        for c in t["cells"]:
+            if tables.shaded(gray, [v * k for v in c["bbox"]]):
+                c["shaded"] = True
+        tables.mark_header(t)
+
+        def back(b):
+            w = prep.map_words([{"text": "", "bbox": [v * k for v in b]}], pr["transform"])
+            return raster.to_points(w, reg)[0]["bbox"]
+        for c in t["cells"]:
+            c["bbox"] = back(c["bbox"])
+        t["bbox"] = back(t["bbox"])
+        t.pop("xs", None)
+        t.pop("ys", None)
+        out.append(t)
+    return out
 
 
 def workers_for(settings: dict, pages: int) -> tuple[int, int]:
@@ -458,8 +605,10 @@ def run(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | 
                 with lock:
                     all_runners.append(local.runners)
             try:
-                ocr, warn = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, local.runners,
-                                     threads, render_lock)
+                ocr, warn, rtab = ocr_page(work, doc_id, pdf, prow, settings, status, names, dpi, local.runners,
+                                           threads, render_lock)
+                if rtab:
+                    prow = dict(prow, raster_tables=rtab)
             except (raster.RenderError, engines.EngineError, OSError) as e:
                 with lock:
                     errors.append({"page": prow["page"], "error": str(e)})
@@ -738,7 +887,7 @@ def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int 
     try:
         for i, prow in enumerate(cands, 1):
             t0 = time.time()
-            words, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status, names,
+            words, _, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status, names,
                                 dpi, runners)
             row = {"page": prow["page"], "seconds": round(time.time() - t0, 1)}
             if prow["page"] in gts:

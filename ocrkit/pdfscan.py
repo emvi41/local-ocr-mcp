@@ -8,6 +8,10 @@ Per page:
                   from the glyph stream, separately from the text that is assembled into lines, so a later
                   step that drops or duplicates text shows up as a mismatch.
   cid_chars       glyphs without a Unicode mapping, printed by pdfminer as (cid:n)
+  lines[]         text-layer lines with font size (median glyph size, pt) and bold (font name says so)
+  tables[]        tables drawn with vector lines: rows, columns and merged cells from the drawing itself
+                  (ocrkit.tables), cells filled with the text layer's glyphs; table_glyphs keeps those glyphs
+                  so the page assembly can refill cells when the text layer turns out unusable
   plan            text_layer | mixed | ocr | empty
 """
 from __future__ import annotations
@@ -97,6 +101,88 @@ def _to_top_left(bbox, media, crop, rotate, layout_h):
     return [round(x0, 2), round(layout_h - y1, 2), round(x1, 2), round(layout_h - y0, 2)]
 
 
+BOLD_RE = re.compile(r"bold|black|heavy|demi|extrab|semib|-b$|,b$", re.I)
+
+
+def _luma(color) -> float | None:
+    """0 (black) .. 1 (white) for a PDF fill colour as pdfminer gives it (gray, RGB, CMYK), None if unknown."""
+    if color is None:
+        return None
+    if isinstance(color, (int, float)):
+        return float(color)
+    try:
+        c = [float(v) for v in color]
+    except (TypeError, ValueError):
+        return None
+    if len(c) == 1:
+        return c[0]
+    if len(c) == 3:
+        return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    if len(c) == 4:
+        r, g, b = ((1 - c[i]) * (1 - c[3]) for i in range(3))
+        return 0.299 * r + 0.587 * g + 0.114 * b
+    return None
+
+
+def _vector_parts(curve, to_tl) -> tuple[list, list]:
+    """One drawn path -> (line segments, shaded rectangles), both in the top-left frame.
+    Lines: every stroked axis-aligned edge, and a filled dark bar thinner than 3pt (rules drawn as thin
+    rectangles). Shading: a filled rectangle that is neither white nor dark (header cell backgrounds)."""
+    from pdfminer.layout import LTLine, LTRect
+    segs, shades = [], []
+    x0, y0, x1, y1 = curve.bbox
+    w, h = x1 - x0, y1 - y0
+    luma = _luma(getattr(curve, "non_stroking_color", None))
+    if getattr(curve, "fill", False) and luma is not None and min(w, h) <= 3.0 and luma < 0.6:
+        b = to_tl((x0, y0, x1, y1))
+        if w >= h:
+            segs.append([b[0], (b[1] + b[3]) / 2, b[2], (b[1] + b[3]) / 2])
+        else:
+            segs.append([(b[0] + b[2]) / 2, b[1], (b[0] + b[2]) / 2, b[3]])
+        return segs, shades
+    if getattr(curve, "fill", False) and luma is not None and 0.6 <= luma < 0.97 and min(w, h) > 3.0:
+        shades.append(to_tl((x0, y0, x1, y1)))
+    if not getattr(curve, "stroke", False):
+        return segs, shades
+    if isinstance(curve, LTRect):
+        pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    elif isinstance(curve, LTLine):
+        pts = list(curve.pts)
+    else:
+        pts = list(getattr(curve, "pts", []) or [])
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        if abs(ay - by) <= 0.5 or abs(ax - bx) <= 0.5:
+            b = to_tl((min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
+            if abs(ay - by) <= 0.5:
+                segs.append([b[0], (b[1] + b[3]) / 2, b[2], (b[1] + b[3]) / 2])
+            else:
+                segs.append([(b[0] + b[2]) / 2, b[1], (b[0] + b[2]) / 2, b[3]])
+    return segs, shades
+
+
+def _page_tables(segs, shades, glyphs) -> tuple[list[dict], list[dict]]:
+    from . import tables
+    found = tables.find_tables(segs)
+    keep = []
+    for t in found:
+        for c in t["cells"]:
+            cx0, cy0, cx1, cy1 = c["bbox"]
+            area = max(1e-6, (cx1 - cx0) * (cy1 - cy0))
+            for sx0, sy0, sx1, sy1 in shades:
+                ov = max(0.0, min(cx1, sx1) - max(cx0, sx0)) * max(0.0, min(cy1, sy1) - max(cy0, sy0))
+                if ov / area >= 0.8:
+                    c["shaded"] = True
+                    break
+        x0, y0, x1, y1 = t["bbox"]
+        inside = [g for g in glyphs if x0 <= (g["bbox"][0] + g["bbox"][2]) / 2 <= x1
+                  and y0 <= (g["bbox"][1] + g["bbox"][3]) / 2 <= y1]
+        keep += inside
+        tables.fill(t, inside, "text_layer")
+        t.pop("xs", None)
+        t.pop("ys", None)
+    return found, keep
+
+
 def scan(pdf_path, pages_wanted=None, options=None) -> dict:
     """Read every wanted page's text layer and image list. Fast: no rendering, no OCR."""
     from pdfminer.converter import PDFPageAggregator
@@ -129,16 +215,26 @@ def scan(pdf_path, pages_wanted=None, options=None) -> dict:
                 rows.append(row)
                 continue
             lh = layout.bbox[3] - layout.bbox[1]
-            lines, images = [], []
+            lines, images, glyphs, segs, shades = [], [], [], [], []
             counts = {"glyphs": 0, "cid": 0, "vector": 0}
+
+            def to_tl(b):
+                return _to_top_left(b, media, crop, rotate, lh)
 
             def walk(obj, in_line=False):
                 for child in getattr(obj, "_objs", []):
                     if isinstance(child, LTTextLine):
                         text = child.get_text().rstrip("\n")
                         if text.strip():
-                            lines.append({"text": text,
-                                          "bbox": _to_top_left(child.bbox, media, crop, rotate, lh)})
+                            chars = [c for c in child if isinstance(c, LTChar) and c.get_text().strip()]
+                            sizes = sorted(round(c.size, 1) for c in chars)
+                            row_ln = {"text": text, "bbox": to_tl(child.bbox)}
+                            if sizes:
+                                row_ln["size"] = sizes[len(sizes) // 2]
+                                bold = sum(1 for c in chars if BOLD_RE.search(str(c.fontname or "")))
+                                if bold * 2 > len(chars):
+                                    row_ln["bold"] = True
+                            lines.append(row_ln)
                         walk(child, True)
                     elif isinstance(child, LTChar):
                         t = child.get_text()
@@ -147,12 +243,17 @@ def scan(pdf_path, pages_wanted=None, options=None) -> dict:
                             counts["glyphs"] += 1
                         else:
                             counts["glyphs"] += sum(1 for ch in t if not ch.isspace())
+                        if t.strip():
+                            glyphs.append({"text": t, "bbox": to_tl(child.bbox), "glyph": True})
                     elif isinstance(child, LTImage):
                         images.append(_image_row(child, media, crop, rotate, lh, row))
                     elif isinstance(child, LTFigure):
                         walk(child, in_line)
                     elif isinstance(child, LTCurve):
                         counts["vector"] += 1
+                        sg, sh = _vector_parts(child, to_tl)
+                        segs.extend(sg)
+                        shades.extend(sh)
                     else:
                         walk(child, in_line)
 
@@ -160,6 +261,11 @@ def scan(pdf_path, pages_wanted=None, options=None) -> dict:
             assembled = sum(1 for ln in lines for ch in CID_RE.sub("#", ln["text"]) if not ch.isspace())
             row.update(measured_chars=counts["glyphs"], cid_chars=counts["cid"], vector_objects=counts["vector"],
                        assembled_chars=assembled, lines=lines, images=images)
+            try:
+                row["tables"], row["table_glyphs"] = _page_tables(segs, shades, glyphs)
+            except Exception as e:  # noqa: BLE001  (a drawing the grid builder cannot read must not stop the scan)
+                row["tables"], row["table_glyphs"] = [], []
+                row["table_error"] = f"{type(e).__name__}: {e}"
             rows.append(row)
         result = {"schema": "ocrkit-scan/1", "source": {"path": str(pdf_path), "name": pdf_path.name, "sha256": sha,
                                                         "pages": len(pages)},

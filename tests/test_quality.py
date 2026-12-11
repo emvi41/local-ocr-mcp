@@ -207,8 +207,57 @@ class TableGrid(unittest.TestCase):
         self.assertTrue(all(c["header"] == (c["row"] == 0) for c in t["cells"]))
 
 
+class TablesInPdf(unittest.TestCase):
+    @unittest.skipUnless((SYNTH / "synth.pdf").exists(), "합성 문서 없음")
+    def test_synth_vector_tables_exact(self):
+        """Every drawn table of the synthetic guideline: same rows, columns, spans, header rows and text."""
+        sc = pdfscan.scan(str(SYNTH / "synth.pdf"))
+        tr = truth.load_truth(SYNTH / "truth.json")
+        cells = ok = 0
+        for p, tp in zip(sc["pages"], tr["pages"]):
+            r = truth.score_tables(tp["tables"], p["tables"])
+            cells += r["cells"]
+            ok += r["cells_text_ok"]
+            self.assertEqual(r["cells_structure_ok"], r["cells"], f"p{p['page']}")
+            self.assertEqual([t["header_rows"] for t in p["tables"]], [t["header_rows"] for t in tp["tables"]])
+        self.assertEqual(ok, cells)
+        self.assertGreater(cells, 300)
+
+    def test_cell_number_gate(self):
+        from ocrkit import gates
+        t = {"cells": [{"row": 1, "col": 1, "source": "ocr", "text": "1,234,567", "check_text": "1,234,567"},
+                       {"row": 2, "col": 1, "source": "ocr", "text": "765,444", "check_text": "765,414"},
+                       {"row": 3, "col": 1, "source": "text_layer", "text": "999"}]}
+        r = gates.cell_numbers([t], {"number_min_conf": 0.9}, True)
+        self.assertEqual(r["state"], "fail")
+        self.assertEqual(r["agree"], 1)
+        self.assertEqual(len(r["disagree"]), 1)
+        t["cells"][1]["check_text"] = "765,444"
+        self.assertEqual(gates.cell_numbers([t], {}, True)["state"], "pass")
+        one = {"cells": [{"row": 0, "col": 0, "source": "ocr", "text": "30%", "conf": 0.99}]}
+        self.assertEqual(gates.cell_numbers([one], {"require_two_engines": True}, False)["state"], "unverified")
+        one["cells"][0]["conf"] = 0.5
+        self.assertEqual(gates.cell_numbers([one], {}, False)["state"], "fail")
+
+
 @unittest.skipUnless(HAVE_CV, "OpenCV 없음")
 class RasterTable(unittest.TestCase):
+    def test_cell_sheet_round_trip(self):
+        import numpy as np
+        gray = np.full((400, 600), 255, np.uint8)
+        gray[50:60, 100:180] = 0       # ink in the first cell
+        cells = [[90, 40, 300, 80], [300, 40, 560, 80], [90, 80, 300, 200]]
+        with tempfile.TemporaryDirectory() as d:
+            bands = tables.cell_sheet(gray, cells, 300 / 72, Path(d) / "s.png")
+            self.assertEqual(len(bands), 3)
+            self.assertTrue(all(b["y1"] < nb["y0"] for b, nb in zip(bands, bands[1:])))
+            words = [{"text": "가구", "bbox": [30, bands[0]["y0"] + 2, 60, bands[0]["y0"] + 8], "conf": 0.9},
+                     {"text": "1,234", "bbox": [30, bands[2]["y0"] + 5, 80, bands[2]["y0"] + 15], "conf": 0.7}]
+            got = tables.read_sheet(bands, words)
+        self.assertEqual(got, [("가구", 0.9), ("", None), ("1,234", 0.7)])
+        self.assertTrue(tables.ink(gray, cells[0]))
+        self.assertFalse(tables.ink(gray, cells[1]))
+
     def test_lines_from_picture(self):
         import cv2
         import numpy as np

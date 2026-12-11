@@ -283,10 +283,49 @@ def toc_check(entries: list[dict], page_texts: dict[int, str]) -> dict:
 
 # ---------------------------------------------------------------- verdict
 
+def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
+    """Figures in table cells read by OCR: each cell's numbers must match its second reading (check_text,
+    same cell) exactly as a multiset; without a second reading a figure counts only above number_min_conf."""
+    from collections import Counter
+    min_conf = float(g.get("number_min_conf", 0.90))
+    total, agree, bad, unchecked = 0, 0, [], 0
+    for ti, t in enumerate(tables):
+        for c in t["cells"]:
+            if c.get("source") not in ("ocr", "mixed"):
+                continue
+            mine = Counter(numbers(c.get("text", "")))
+            if not mine:
+                continue
+            n = sum(mine.values())
+            total += n
+            if "check_text" in c:
+                theirs = Counter(numbers(c["check_text"]))
+                if mine == theirs:
+                    agree += n
+                    c["numbers_agree"] = True
+                else:
+                    c["numbers_agree"] = False
+                    bad.append({"table": ti, "row": c["row"], "col": c["col"], "text": c["text"],
+                                "check": c["check_text"]})
+            elif c.get("conf") is not None and c["conf"] < min_conf:
+                bad.append({"table": ti, "row": c["row"], "col": c["col"], "text": c["text"], "conf": c["conf"]})
+            else:
+                unchecked += n
+    if not total:
+        return {"state": "n/a", "numbers": 0}
+    if bad:
+        return {"state": "fail", "numbers": total, "agree": agree, "disagree": bad,
+                "reasons": [f"표 칸 숫자 확인 실패 {len(bad)}칸: " + ", ".join(
+                    f"{b['row']+1}행{b['col']+1}열 {b['text'][:20]}↔{b.get('check', b.get('conf'))}" for b in bad[:6])]}
+    if unchecked and g.get("require_two_engines", True):
+        return {"state": "unverified", "numbers": total, "agree": agree, "unchecked": unchecked}
+    return {"state": "pass", "numbers": total, "agree": agree}
+
+
 def verdict(page: dict, g: dict) -> dict:
     """Combine the gates of one OCR'd page."""
     reasons, states = [], {}
-    for key in ("confidence", "numbers", "format", "layer", "table", "toc"):
+    for key in ("confidence", "numbers", "cells", "format", "layer", "table", "toc"):
         r = page.get("gates", {}).get(key)
         if not r:
             continue
@@ -294,7 +333,7 @@ def verdict(page: dict, g: dict) -> dict:
         if r["state"] == "fail":
             reasons += r.get("reasons", [f"{key} 실패"])
     num = states.get("numbers")
-    if num == "unverified" and g.get("require_two_engines", True):
+    if (num == "unverified" or states.get("cells") == "unverified") and g.get("require_two_engines", True):
         reasons.append("숫자를 두 번째 엔진으로 확인하지 못함")
     conf = states.get("confidence")
     if conf == "unmeasured" and num not in ("pass", "n/a"):

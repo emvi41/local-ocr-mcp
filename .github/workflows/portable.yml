@@ -117,6 +117,42 @@ jobs:
           & "$env:PKG\python\python.exe" -X utf8 tools\mcp_smoke.py "$env:PKG\python\python.exe" "$env:PKG\app\ocr.py" "$env:RUNNER_TEMP\w2" ocr_engines "{}"
           if ($LASTEXITCODE -ne 0) { throw "mcp smoke failed" }
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: |
+            build/local-ocr-*-win-x64.zip
+            build/local-ocr-*-win-x64.zip.sha256
+          retention-days: 14
+
+      - name: Release (tags only)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" build\local-ocr-*-win-x64.zip build\local-ocr-*-win-x64.zip.sha256 build\local-ocr\SHA256SUMS.txt build\local-ocr\MANIFEST.json --title "local-ocr ${{ github.ref_name }} (Windows x64, no install)" --notes-file docs\RELEASE.md
+
+  # The bench pages of the real guideline (text-layer pages, and two picture pages with typed ground truth)
+  bench:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip
+        run: |
+          $dst = "C:\오프라인 테스트\풀린 곳"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
+          "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
       - name: Bench PP-OCRv5 Korean (mobile det) on the guideline pages
         continue-on-error: true
         env:
@@ -155,20 +191,6 @@ jobs:
           $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $b = "$env:PKG\app\bench"
           & $py -X utf8 $ocr --work "$env:RUNNER_TEMP\ww" bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines winocr | Write-Host
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: local-ocr-win-x64
-          path: |
-            build/local-ocr-*-win-x64.zip
-            build/local-ocr-*-win-x64.zip.sha256
-          retention-days: 14
-
-      - name: Release (tags only)
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${{ github.ref_name }}" build\local-ocr-*-win-x64.zip build\local-ocr-*-win-x64.zip.sha256 build\local-ocr\SHA256SUMS.txt build\local-ocr\MANIFEST.json --title "local-ocr ${{ github.ref_name }} (Windows x64, no install)" --notes-file docs\RELEASE.md
 
   # Accuracy against the synthetic guideline whose every line and table cell is known (bench/synth/truth.json),
   # on picture-only copies that look like scans (turned, low resolution, noisy). Same zip as above, unzipped the

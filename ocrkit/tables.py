@@ -227,6 +227,70 @@ def shaded(gray, cell_px: list[float]) -> bool:
     return 150 < bg < 238
 
 
+def ink(gray, cell_px: list[float], min_share: float = 0.004) -> bool:
+    """Dark pixels inside the cell (ruling excluded by an inset): something is written there."""
+    import numpy as np
+    sub = _inner(gray, cell_px)
+    if sub is None:
+        return False
+    return float((sub < 128).mean()) >= min_share
+
+
+def _inner(gray, cell_px):
+    x0, y0, x1, y1 = (int(round(v)) for v in cell_px)
+    inset = max(3, int(round(min(x1 - x0, y1 - y0) * 0.06)))
+    sub = gray[max(0, y0 + inset):max(0, y1 - inset), max(0, x0 + inset):max(0, x1 - inset)]
+    return sub if sub.size >= 20 else None
+
+
+def cell_sheet(gray, cells_px: list[list[float]], px_per_pt: float, out_path) -> list[dict]:
+    """Stack cell pictures (inside their ruling) one under another on white, with a gap of about one line
+    between them; write the sheet; return each cell's band {y0, y1, x0, y0_src, x0_src} on the sheet."""
+    import cv2
+    import numpy as np
+    pad = max(6, int(round(6 * px_per_pt)))
+    crops, bands = [], []
+    for b in cells_px:
+        x0, y0, x1, y1 = (int(round(v)) for v in b)
+        inset = max(3, int(round(min(x1 - x0, y1 - y0) * 0.06)))
+        sx0, sy0 = max(0, x0 + inset), max(0, y0 + inset)
+        sub = gray[sy0:max(sy0 + 1, y1 - inset), sx0:max(sx0 + 1, x1 - inset)]
+        # thin remains of ruling at the crop edges would be read as 'l' or '|': whiten a 2px rim
+        sub = sub.copy()
+        sub[:2, :] = 255
+        sub[-2:, :] = 255
+        sub[:, :2] = 255
+        sub[:, -2:] = 255
+        crops.append((sub, sx0, sy0))
+    width = max(c[0].shape[1] for c in crops) + 2 * pad
+    y = pad
+    for sub, sx0, sy0 in crops:
+        bands.append({"y0": y, "y1": y + sub.shape[0], "x0": pad, "sx0": sx0, "sy0": sy0})
+        y += sub.shape[0] + pad
+    sheet = np.full((y, width), 255, np.uint8)
+    for (sub, _, _), bd in zip(crops, bands):
+        sheet[bd["y0"]:bd["y1"], bd["x0"]:bd["x0"] + sub.shape[1]] = sub
+    ok, buf = cv2.imencode(".png", sheet)
+    buf.tofile(str(out_path))
+    return bands
+
+
+def read_sheet(bands: list[dict], words: list[dict]) -> list[tuple[str, float | None]]:
+    """Words read on a cell sheet -> (text, lowest confidence) per band, by the word's centre."""
+    per: list[list[dict]] = [[] for _ in bands]
+    for w in words:
+        cy = (w["bbox"][1] + w["bbox"][3]) / 2
+        for i, bd in enumerate(bands):
+            if bd["y0"] - 2 <= cy <= bd["y1"] + 2:
+                per[i].append(w)
+                break
+    out = []
+    for ws in per:
+        confs = [w["conf"] for w in ws if w.get("conf") is not None]
+        out.append((_join([{"text": w["text"], "bbox": w["bbox"]} for w in ws]), round(min(confs), 4) if confs else None))
+    return out
+
+
 # ---------------------------------------------------------------- filling
 
 def _center(b):
@@ -300,15 +364,18 @@ def fill(table: dict, items: list[dict], source: str) -> dict:
                 if source == "ocr" and outside / w > 0.3:
                     straddle.add(i)
                 break
+    srcs_all = set()
     for i, c in enumerate(table["cells"]):
         its = buckets[i]
         c["text"] = _join(its)
-        c["source"] = source
+        srcs = {it.get("src") or ("text_layer" if it.get("glyph") else source) for it in its}
+        srcs_all |= srcs
+        c["source"] = srcs.pop() if len(srcs) == 1 else ("mixed" if srcs else source)
         confs = [it["conf"] for it in its if it.get("conf") is not None]
         c["conf"] = round(min(confs), 4) if confs else None
         if i in straddle:
             c["straddle"] = True
-    table["source"] = source
+    table["source"] = srcs_all.pop() if len(srcs_all) == 1 else ("mixed" if srcs_all else source)
     mark_header(table)
     return table
 

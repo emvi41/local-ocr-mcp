@@ -79,7 +79,7 @@ def table_income(rng: random.Random) -> dict:
     base = [rng.randrange(2_300_000, 2_500_000) // 10 * 10]
     for i in range(1, 6):
         base.append(base[-1] + rng.randrange(900_000, 1_300_000) // 10 * 10)
-    rows = [[{"text": "구 분", "rs": 2}, {"text": "기준 중위소득 대비 선정기준", "cs": 3}, {"text": "비고", "rs": 2}],
+    rows = [[{"text": "구 분", "rs": 2}, {"text": "기준 중위소득 대비 선정기준", "cs": 3}, None, None, {"text": "비고", "rs": 2}],
             [None, {"text": "생계(32%)"}, {"text": "주거(48%)"}, {"text": "교육(50%)"}, None]]
     for i, s in enumerate(sizes):
         b = base[i]
