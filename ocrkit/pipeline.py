@@ -150,6 +150,30 @@ def _is_running(ln: dict, bands: dict) -> bool:
     return False
 
 
+def body_frame(layer_lines: list[dict], ocr_lines: list[dict]) -> tuple[float, float] | None:
+    """Left and right edges of the page's body column: from the text layer's lines when there are a few,
+    otherwise from the OCR lines that run across the page. A twentieth of the lines at each edge is ignored,
+    so one stray mark does not widen the column."""
+    rows = [ln["bbox"] for ln in layer_lines] if len(layer_lines) >= 3 else \
+        [ln["bbox"] for ln in ocr_lines if ln["bbox"][2] - ln["bbox"][0] > ln["bbox"][3] - ln["bbox"][1]]
+    if len(rows) < 3:
+        return None
+    x0s, x1s = sorted(b[0] for b in rows), sorted(b[2] for b in rows)
+    cut = len(rows) // 20
+    return x0s[cut], x1s[len(x1s) - 1 - cut]
+
+
+def _is_margin(ln: dict, frame, ratio: float) -> bool:
+    """Upright-standing text outside the body column: section tabs and marks printed in the outer margin.
+    It stays in the page text; only the page verdict leaves it out (like running heads)."""
+    if not frame or not ratio:
+        return False
+    x0, y0, x1, y1 = ln["bbox"]
+    if (y1 - y0) < ratio * (x1 - x0):
+        return False
+    return x0 >= frame[1] or x1 <= frame[0]
+
+
 _MEANINGFUL = re.compile(r"[가-힣0-9A-Za-z]")
 
 
@@ -216,7 +240,9 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
                     run.append(w)
             if run:
                 kept.append(_lines_of(run)[0])
-        ocr_spans, gate_words, noise = [], [], []
+        ocr_spans, gate_words, noise, margin = [], [], [], 0
+        frame = body_frame(layer_lines, ocr_lines)
+        ratio = float(g.get("margin_vertical_ratio", 1.5) or 0)
         for ln in kept:
             span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
                     "conf": ln["conf"]}
@@ -225,6 +251,9 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
                 continue
             if _is_running(ln, bands or {}):
                 span["running"] = True
+            elif _is_margin(ln, frame, ratio):
+                span["margin"] = True
+                margin += 1
             else:
                 gate_words += ln["words"]
             ocr_spans.append(span)
@@ -236,6 +265,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         if g.get("check_tables", True):
             gate_rows["table"] = gates.table_check(gate_words)
         spans = _merge_spans(spans, ocr_spans) if spans else ocr_spans
+        if margin:
+            out["warnings"].append(f"본문 밖 여백의 세로 글자 {margin}줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌")
         if noise:
             out["noise"] = noise
             out["warnings"].append(f"그림의 일부로 보고 뺀 OCR 줄 {len(noise)}개(글자 {sum(_nonspace(n['text']) for n in noise)})")

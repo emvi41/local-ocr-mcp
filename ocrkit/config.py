@@ -85,6 +85,8 @@ DEFAULT = {
         "require_two_engines": True,    # numbers count only when two engines read the same value
         "check_tables": True,
         "check_toc": True,
+        "margin_vertical_ratio": 1.5,   # upright text (height >= this x width) outside the body column is
+                                        # margin furniture: kept, but not judged (0 turns this off)
     },
 }
 

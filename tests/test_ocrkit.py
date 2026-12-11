@@ -327,6 +327,27 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(p["quality"]["gate"], "pass")
         self.assertTrue(p["spans"][0]["running"])
 
+    def test_margin_tab_does_not_hold_but_body_does(self):
+        lines = [{"text": f"본문 줄 {i}", "bbox": [90, 100 + 20 * i, 500, 112 + 20 * i]} for i in range(6)]
+        tab = W("4", 530, 300, 541, 330, 0.11, line=7)  # upright, right of the body column
+        p = pipeline.assemble(_row("mixed", lines), {"a": [tab], "b": [W("후", 530, 300, 541, 330, line=7)]},
+                              self.S, ["a", "b"])
+        self.assertEqual(p["quality"]["gate"], "pass")
+        self.assertTrue(p["spans"][-1].get("margin") or any(s.get("margin") for s in p["spans"]))
+        self.assertIn("4", p["text"])
+        inside = W("4", 300, 300, 311, 330, 0.11, line=7)  # same mark inside the body column is judged
+        p = pipeline.assemble(_row("mixed", lines), {"a": [inside], "b": [W("후", 300, 300, 311, 330, line=7)]},
+                              self.S, ["a", "b"])
+        self.assertEqual(p["quality"]["gate"], "hold")
+        off = dict(self.S, gates=dict(self.S["gates"], margin_vertical_ratio=0))
+        p = pipeline.assemble(_row("mixed", lines), {"a": [tab], "b": [W("후", 530, 300, 541, 330, line=7)]},
+                              off, ["a", "b"])
+        self.assertEqual(p["quality"]["gate"], "hold")
+        wide = W("2026", 530, 300, 580, 312, 0.11, line=7)  # lying text in the margin is still judged
+        p = pipeline.assemble(_row("mixed", lines), {"a": [wide], "b": [W("2026", 530, 300, 580, 312, line=7)]},
+                              self.S, ["a", "b"])
+        self.assertEqual(p["quality"]["gate"], "hold")
+
 
 # ---------------------------------------------------------------- settings and hashes
 
