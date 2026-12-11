@@ -1,7 +1,8 @@
 # Builds the Windows x64 no-install package and tests it on Windows: unzip into a folder with spaces and
 # Hangul in its name, run the package's own self-check, talk to it over MCP like Qwen Code does, and measure
 # PP-OCRv5 Korean on the bench pages. A tag v* publishes the zip as a GitHub Release asset.
-# Nothing built here is committed to git; the zip is the only product.
+# The zip is the only product. One exception, on request only: a manual run with guide_results=true reads every
+# guideline PDF in guides/ with the package and commits its result folder to results/<doc_id>/ (job guide).
 name: portable
 
 on:
@@ -15,6 +16,11 @@ on:
         description: "Python embeddable 3.14.x (empty: newest on python.org)"
         required: false
         default: ""
+      guide_results:
+        description: "Read the guideline PDFs in guides/ and commit their results to results/<doc_id>/"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -435,6 +441,92 @@ jobs:
 
   # The in-company procedure itself: unzip where the README says, add the README's entry to an existing
   # settings.json without touching what is there, and use the server only through that entry (no network).
+  # The real guidelines in guides/, read with the package as built (default settings), and their result folders
+  # (result.json, pages.json, pages-2.json, pages/*.md, index.md; not the image and engine caches) committed to
+  # results/<doc_id>/ with a README of the run and its page verdicts. Manual runs with guide_results only.
+  guide:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.guide_results
+    runs-on: windows-latest
+    timeout-minutes: 330
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: dl
+      - name: Unzip
+        run: |
+          $dst = "C:\오프라인 테스트\풀린 곳"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive (Get-ChildItem dl\local-ocr-*-win-x64.zip | Select-Object -First 1).FullName -DestinationPath $dst
+          "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
+      - name: Read the guidelines
+        timeout-minutes: 300
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\gws"
+          $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+          $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $kit = "local-ocr " + ((& $py -X utf8 -c "import sys; sys.path.insert(0, sys.argv[1]); import ocrkit; print(ocrkit.__version__)" "$env:PKG\app") -join "")
+          foreach ($f in Get-ChildItem guides\*.pdf) {
+            $t0 = Get-Date
+            $job = (& $py -X utf8 $ocr --work $w job start -- run --pdf $f.FullName) -join "`n" | ConvertFrom-Json
+            $st = $job
+            while ($st.state -eq "running") {
+              $st = (& $py -X utf8 $ocr --work $w job status $job.id --wait 100) -join "`n" | ConvertFrom-Json
+              Write-Host "  $($f.Name) $([math]::Round(((Get-Date) - $t0).TotalMinutes, 1)) min $($st.state) $($st.progress)"
+            }
+            if ($st.state -ne "done") { $st | ConvertTo-Json -Depth 6 | Write-Host; throw "run $($st.state)" }
+            $secs = [math]::Round(((Get-Date) - $t0).TotalSeconds)
+            $res = $st.result
+            $src = Split-Path $res.outputs.result_json
+            $docid = Split-Path $src -Leaf
+            $out = "results\$docid"
+            if (Test-Path $out) { Remove-Item -Recurse -Force $out }
+            New-Item -ItemType Directory -Force $out | Out-Null
+            foreach ($n in @("result.json", "pages.json", "pages-2.json", "index.md")) { Copy-Item (Join-Path $src $n) $out }
+            Copy-Item -Recurse (Join-Path $src "pages") $out
+            # GitHub refuses files over 100MB: a file over 50MB is kept gzipped (name.gz)
+            Get-ChildItem $out -File | Where-Object { $_.Length -gt 50MB } | ForEach-Object {
+              & $py -X utf8 -c "import gzip,shutil,sys; shutil.copyfileobj(open(sys.argv[1],'rb'), gzip.open(sys.argv[1]+'.gz','wb',9))" $_.FullName
+              Remove-Item $_.FullName
+            }
+            $gate = & $py -X utf8 tools\gate_summary.py (Join-Path $src "pages-2.json") --prefix "-" --examples 5
+            $files = Get-ChildItem $out -File | ForEach-Object { "| $($_.Name) | $([math]::Round($_.Length / 1MB, 1))MB |" }
+            $md = @(
+              "# $($f.Name) OCR 결과",
+              "",
+              "- 문서 번호(doc_id): $docid",
+              "- 실행: GitHub Actions run $env:GITHUB_RUN_ID, 커밋 $env:GITHUB_SHA, $kit, 기본 설정(PP-OCRv5 + 확인 판독)",
+              "- 러너: $($cpu.Name.Trim()) $($cpu.NumberOfCores)코어 $($cpu.NumberOfLogicalProcessors)스레드, ${ram}GB, 실행 ${secs}초",
+              "- 쪽 수 $($res.pages), 판정 $($res.quality | ConvertTo-Json -Compress), 쪽 계획 $($res.source | ConvertTo-Json -Compress), 오류 $($res.errors.Count)",
+              "- pages/ 는 쪽별 본문(md), 50MB를 넘는 파일은 .gz로 압축해 두었다",
+              "",
+              "## 쪽 판정 집계(tools/gate_summary.py)",
+              ""
+            ) + $gate + @("", "## 파일", "", "| 파일 | 크기 |", "|---|---|") + $files
+            $md | Set-Content (Join-Path $out "README.md") -Encoding utf8
+            Write-Host "GUIDE $($f.Name) doc_id=$docid seconds=$secs pages=$($res.pages) quality=$($res.quality | ConvertTo-Json -Compress) errors=$($res.errors.Count)"
+            $gate | ForEach-Object { Write-Host "GUIDE-GATE $_" }
+          }
+      - name: Commit the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -q -m "지침 OCR 결과 저장(results/, 실행 $env:GITHUB_RUN_ID, 커밋 $($env:GITHUB_SHA.Substring(0,7)))" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          Write-Host "GUIDE-COMMIT $(git rev-parse --short HEAD)"
+
   settings:
     needs: build
     runs-on: windows-latest
