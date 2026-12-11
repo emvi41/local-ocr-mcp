@@ -215,7 +215,8 @@ def score_page(tp: dict, op: dict | None) -> dict:
            "numbers_missed": sum(ref_nums.values()) - correct, "numbers_extra": extra,
            "wrong_numbers": sorted((hyp_nums - ref_nums).elements())[:12],
            "missed_numbers": sorted((ref_nums - hyp_nums).elements())[:12],
-           "gate": op.get("quality", {}).get("gate"), "source": op.get("source")}
+           "gate": op.get("quality", {}).get("gate"), "reasons": op.get("quality", {}).get("reasons", [])[:6],
+           "source": op.get("source")}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
     th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
     oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}

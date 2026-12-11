@@ -236,7 +236,7 @@ jobs:
           Write-Host "TRUTH-SUMMARY prep=${{ matrix.prep }} $($r.summary | ConvertTo-Json -Compress -Depth 5)"
           foreach ($k in $r.runs.PSObject.Properties.Name) {
             foreach ($p in $r.runs.$k.pages) {
-              Write-Host "TRUTH-PAGE prep=${{ matrix.prep }} $k p$($p.page) cer=$($p.cer) gate=$($p.gate) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ')"
+              Write-Host "TRUTH-PAGE prep=${{ matrix.prep }} $k p$($p.page) cer=$($p.cer) gate=$($p.gate) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') reasons=$($p.reasons -join ' | ')"
             }
           }
 
@@ -339,8 +339,10 @@ jobs:
   # A whole guideline-sized document (545 pages in the real guideline's mix of page kinds, tools/make_scale.py):
   # wall time and the peak memory of every python.exe of the package (the run and its OCR workers), sampled every
   # 2 s, with the run started as a background job the way Qwen Code starts it.
+  # (hours of runner time: on a manual run or a release tag, not on every push)
   scale:
     needs: build
+    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
     runs-on: windows-latest
     timeout-minutes: 330
     defaults:
