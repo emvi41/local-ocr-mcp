@@ -197,3 +197,34 @@ def save_pdf_image(ltimage, out_base) -> dict:
         return {"path": str(write_png(out_base.with_suffix(".png"), w, h, bytes(255 - b for b in data), 0, 8)),
                 "format": "png", "note": "별색(Separation) 농도를 회색으로 바꿈"}
     return {"unsupported": f"색공간 {kind}({info}) {bits}비트"}
+
+
+DEGRADE_KINDS = ("scan150", "blur", "noise", "jpeg", "all")
+
+
+def degrade(path, kind: str) -> None:
+    """Make a clean rendering look like a poor scan, for measuring engines (bench --degrade). Deterministic:
+    the same page gives the same picture every run. Needs Pillow and numpy (in the portable package)."""
+    if not kind:
+        return
+    import io
+    import numpy as np
+    from PIL import Image, ImageFilter
+    kinds = ["scan150", "blur", "noise", "jpeg"] if kind == "all" else [kind]
+    im = Image.open(path).convert("L")
+    w, h = im.size
+    for k in kinds:
+        if k == "scan150":          # a 150 dpi scan enlarged back to the page size
+            im = im.resize((w // 2, h // 2), Image.BILINEAR).resize((w, h), Image.BILINEAR)
+        elif k == "blur":
+            im = im.filter(ImageFilter.GaussianBlur(1.2))
+        elif k == "noise":
+            a = np.asarray(im, dtype=np.float32) + np.random.default_rng(0).normal(0, 14, (h, w))
+            im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        elif k == "jpeg":
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=35)
+            im = Image.open(io.BytesIO(buf.getvalue())).convert("L")
+        else:
+            raise ValueError(f"알 수 없는 열화 종류: {k} ({', '.join(DEGRADE_KINDS)})")
+    im.save(path)

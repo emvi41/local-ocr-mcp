@@ -42,6 +42,9 @@ def _engines_check(w, a):
 TOOLS = [
     _tool("ocr_engines", "쓸 수 있는 OCR 엔진·쪽 렌더러와 각 파일의 해시 확인 상태. 먼저 호출해 무엇이 동작하는지 본다.",
           {}, [], _engines_check),
+    _tool("ocr_doctor", "무설치 묶음 자체 점검: 파일 해시, 묶음 파이썬, 라이브러리 로드, DLL 의존성(정적), 모델 해시, 엔진, "
+          "그리고 quick=false면 벤치 쪽 실제 OCR. 처음 연결했을 때 한 번 호출한다.",
+          {"quick": B}, [], lambda w, a: __import__("ocrkit.doctor", fromlist=["run"]).run(w, a.get("quick", True))),
     _tool("ocr_scan", "PDF 쪽마다 글자층이 있는지, 내용 그림이 있는지 판정(OCR 없이, 빠름). plan: text_layer|mixed|ocr|empty.",
           {"pdf": S, "pages": S}, ["pdf"], lambda w, a: pipeline.scan_pdf(w, a["pdf"], pipeline.parse_pages(a.get("pages")))),
     _tool("ocr_run", "PDF 추출: 글자층은 그대로, 글자층이 없거나 그림 속 글자는 OCR. 결과는 pages.json(지침 장부 입력), "
@@ -67,11 +70,14 @@ TOOLS = [
           "entries 대신 file(JSON 또는 '제목<TAB>쪽' 줄)도 된다.",
           {"doc": S, "entries": {"type": "array", "items": {"type": "object"}}, "file": S, "offset": I}, ["doc"],
           lambda w, a: pipeline.toc(w, a["doc"], a.get("entries") or cli.load_entries(a["file"]), a.get("offset", 0))),
-    _tool("ocr_bench", "글자층이 있는 쪽을 OCR로 읽어 글자층과 비교(문자 오류율 CER, 숫자 재현율). 엔진 비교용. 기본 background.",
-          {"pdf": S, "pages": S, "engines": S, "dpi": I, "limit": I, "background": B}, ["pdf"],
-          lambda w, a: pipeline.bench(w, a["pdf"], a.get("pages"), a.get("engines"), a.get("dpi"), a.get("limit", 5)),
+    _tool("ocr_bench", "엔진 정확도: 글자층이 있는 쪽은 글자층과, 정답 파일(gt 폴더의 p0001.txt)이 있는 쪽은 줄마다 비교"
+          "(문자 오류율 CER, 숫자 재현율). degrade로 낮은 스캔 품질을 흉내 낸다. 엔진 비교용. 기본 background.",
+          {"pdf": S, "pages": S, "engines": S, "dpi": I, "limit": I, "gt": S, "degrade": S, "background": B}, ["pdf"],
+          lambda w, a: pipeline.bench(w, a["pdf"], a.get("pages"), a.get("engines"), a.get("dpi"), a.get("limit", 5),
+                                      None, a.get("gt"), a.get("degrade")),
           lambda a: ["bench", "--pdf", a["pdf"]] + _opt("--pages", a.get("pages")) + _opt("--engines", a.get("engines"))
-          + _opt("--dpi", a.get("dpi")) + _opt("--limit", a.get("limit"))),
+          + _opt("--dpi", a.get("dpi")) + _opt("--limit", a.get("limit")) + _opt("--gt", a.get("gt"))
+          + _opt("--degrade", a.get("degrade"))),
 ]
 BY_NAME = {t["name"]: t for t in TOOLS}
 BACKGROUND_DEFAULT = {"ocr_run", "ocr_bench"}

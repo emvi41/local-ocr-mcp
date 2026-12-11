@@ -474,6 +474,8 @@ class NoNetworkTests(unittest.TestCase):
                 elif isinstance(node, ast.ImportFrom) and node.module:
                     names = [node.module]
                 for n in names:
+                    if f.name == "ppocr_worker.py" and n == "socket":
+                        continue  # imported only to switch connections off (test_worker_switches_off_socket)
                     self.assertNotIn(n.split(".")[0], self.BANNED, f"{f.name}: {n}")
 
     def test_no_shell_true(self):

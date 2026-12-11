@@ -10,9 +10,35 @@ from __future__ import annotations
 import copy
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from . import store
+
+APP = Path(__file__).resolve().parents[1]           # folder of ocr.py (app\ in the portable package)
+ROOT = APP.parent if APP.name == "app" else APP      # package root: python\, models\, app\
+MODELS_LOCK = "models.lock.json"                     # written by the package build: file -> sha256
+
+
+def expand(s: str) -> str:
+    """{root} and {app} in a path setting: the package can sit in any folder."""
+    return str(s).replace("{root}", str(ROOT)).replace("{app}", str(APP)) if s else s
+
+
+def python_exe() -> str:
+    """The Python running this program (the package's python.exe); pythonw is not used for workers."""
+    exe = Path(sys.executable)
+    if exe.name.lower() == "pythonw.exe" and exe.with_name("python.exe").exists():
+        exe = exe.with_name("python.exe")
+    return str(exe)
+
+
+def _model_pins(models_dir: str) -> dict:
+    r"""Hashes the package build recorded for its model files (models\models.lock.json). They are the files
+    the security team approved with the package's SHA256SUMS.txt; a changed file fails the check."""
+    lock = store.read_json(Path(expand(models_dir)) / MODELS_LOCK, {}) or {}
+    return {k: v["sha256"] if isinstance(v, dict) else v for k, v in (lock.get("files") or lock).items()
+            if isinstance(v, (str, dict))}
 
 DEFAULT = {
     "allow_unverified": False,
@@ -21,7 +47,15 @@ DEFAULT = {
     "engines": {
         "primary": "auto",            # auto: first available of the order below
         "secondary": "auto",          # auto: next available one, used for the two-engine number check
-        "order": ["rapidocr", "tesseract", "winocr"],
+        "order": ["ppocr", "tesseract", "winocr", "ppocr_num", "rapidocr"],
+        # PP-OCRv5 Korean (ONNX) in the portable package; models_dir may use {root}
+        "ppocr": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
+                  "rec": "korean_PP-OCRv5_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
+                  "files": {}},
+        # second reader for the two-engine number check: a different model reads the same page
+        "ppocr_num": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
+                      "rec": "ch_PP-OCRv5_rec_server.onnx", "keys": "", "threads": 0, "max_side": 4000,
+                      "files": {}},
         "tesseract": {"exe": "", "tessdata_dir": "", "langs": "kor+eng", "oem": 1, "psm": 6,
                       "files": {}},  # {"exe": sha256, "kor.traineddata": sha256, ...}
         "rapidocr": {"command": [], "models_dir": "", "det": "", "cls": "", "rec": "", "keys": "",
@@ -29,7 +63,7 @@ DEFAULT = {
         "winocr": {"powershell": "", "lang": "ko"},
     },
     "render": {
-        "order": ["winpdf", "command", "embedded"],
+        "order": ["pdfium", "winpdf", "command", "embedded"],
         "command": {"argv": [], "files": {}},  # e.g. ["C:\\ocr\\mutool.exe","draw","-r","{dpi}","-o","{out}","{pdf}","{page}"]
     },
     "limits": {"max_pixels": 40_000_000, "timeout_s": 180},
@@ -59,7 +93,13 @@ def _merge(base, over):
 
 
 def load(work) -> dict:
-    return _merge(DEFAULT, store.read_json(path(work), {}))
+    cfg = _merge(DEFAULT, store.read_json(path(work), {}))
+    for name in ("ppocr", "ppocr_num"):
+        e = cfg["engines"].get(name) or {}
+        if not e.get("files") and e.get("models_dir"):
+            lock = _model_pins(e["models_dir"])
+            e["files"] = {k: lock[e[k]] for k in ("det", "rec", "keys") if e.get(k) and e[k] in lock}
+    return cfg
 
 
 def init(work, overrides: dict | None = None) -> dict:
@@ -95,6 +135,11 @@ def engine_files(name: str, ecfg: dict) -> dict[str, str]:
             tsv = Path(td) / "configs" / "tsv"
             if tsv.exists():
                 files["configs/tsv"] = str(tsv)
+    elif name in ("ppocr", "ppocr_num"):
+        md = expand(ecfg.get("models_dir") or "")
+        for key in ("det", "rec", "keys"):
+            if md and ecfg.get(key):
+                files[key] = str(Path(md) / ecfg[key])
     elif name == "rapidocr":
         cmd = ecfg.get("command") or []
         if cmd:

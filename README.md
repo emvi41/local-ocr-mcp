@@ -4,78 +4,103 @@ PDF 지침을 쪽별 본문으로 만든다. 글자층이 있는 글자는 그�
 PC 안의 OCR 엔진으로 읽는다. 쪽·영역·좌표·신뢰도·엔진을 남기고, 품질 관문(신뢰도, 두 엔진 숫자 일치,
 글자층 대조, 표 검산, 목차 대조)으로 쪽마다 `pass`·`hold`·`missing`을 매긴다.
 
-- 네트워크를 쓰지 않는다. 엔진 실행 파일·모델은 저장소에 없다. 설정에 경로와 SHA-256만 적고, 해시가 맞을 때만 쓴다.
-- 표준 라이브러리 + `vendor/py`(pdfminer.six, charset-normalizer 원문)만 쓴다. pip이 필요 없다.
+- **무설치 묶음**(Windows x64 zip 하나)에 파이썬, 라이브러리, PDF 렌더러(PDFium), 한국어 OCR 모델(PP-OCRv5),
+  Visual C++ 런타임이 모두 들어 있다. 풀고 Qwen Code `settings.json`에 MCP만 연결하면 된다.
+- 네트워크를 쓰지 않는다. 모델·사전은 묶음 안 파일만 쓰고, OCR 작업 프로세스는 소켓 연결 자체를 막는다.
 - 결과 `pages.json`(스키마 `local-ocr/pages-1`)은 welfare-rule-audit 지침 장부의 쪽 입력이다.
 
 판정은 이 도구가 하지 않는다. `pass`는 정해진 검사를 통과했다는 뜻이지 읽은 글자가 맞다는 보증이 아니다.
+OCR은 완벽할 수 없다. 측정값은 `docs/measurements.md`에 있다.
 
-## 1. 설치 (그 PC: .md/.txt만 반입)
+## 0. 반입 조건 체크리스트
 
-1. 이 저장소에서 `python make_bundle.py`로 `dist/local-ocr-bundle.txt` 한 파일을 만든다(파일마다 SHA-256 포함).
-2. 그 파일만 반입한다. 그 PC에서:
-   ```
-   py -3.14 local-ocr-bundle.txt install C:\SSISFrameStudio\workspace\local-ocr-mcp
-   py -3.14 local-ocr-bundle.txt check C:\SSISFrameStudio\workspace\local-ocr-mcp
-   ```
-   `install`은 파일을 쓰기만 하고 아무것도 지우지 않는다(작업 폴더·고친 설정 보존). `check`는 빠진 파일과
-   내용이 다른 파일을 보고한다.
-3. 작업 폴더를 정하고 설정을 만든다:
-   ```
-   py -3.14 C:\SSISFrameStudio\workspace\local-ocr-mcp\ocr.py --work C:\SSISFrameStudio\workspace\ocr-work config init
-   ```
+| 조건 | 어떻게 지키나 | 확인 방법 |
+|---|---|---|
+| 추가 설치·추가 반입 없음 | zip 하나에 `python\`(임베디드 파이썬 3.14 + 라이브러리), `app\`, `models\`가 다 있음. pip·설치 프로그램·관리자 권한을 쓰지 않음 | `doctor`의 `python`·`libs` |
+| VC++ 런타임 | `msvcp140*.dll`·`vcruntime140*.dll`을 `python\`에 같이 넣음(앱 로컬). 시스템 재배포 패키지가 없어도 됨 | `doctor`의 `dlls`(모든 .pyd/.dll의 가져오기 DLL을 정적으로 대조), `vc_runtime`(실제로 읽힌 DLL 위치) |
+| 모델·렌더러 포함 | PP-OCRv5 한국어 인식·검출 모델 4개(해시 고정), PDFium(pypdfium2) | `doctor`의 `models`·`engines` |
+| 어느 폴더에 풀어도 동작 | 모든 경로가 묶음 기준 상대 경로(`{root}`), 파이썬 경로 파일(`._pth`)도 상대 경로 | CI가 `C:\오프라인 테스트\풀린 곳`에 풀어 시험 |
+| 첫 실행에도 내려받기 0건 | 라이브러리의 자동 내려받기를 끄고, OCR 작업 프로세스의 소켓 연결을 막음. 모델이 없으면 내려받지 않고 오류 | `doctor`의 `ocr`(실제 OCR 한 쪽), CI는 프록시를 죽은 주소로 두고 실행 |
+| 바뀐 파일 없음 | 모든 파일의 SHA-256 목록(`SHA256SUMS.txt`) | `doctor`의 `files` 또는 `package verify` |
+| 보안 검토 자료 | `MANIFEST.json`(버전·출처·해시), `SHA256SUMS.txt`, `LICENSES\` | 묶음 최상위 |
 
-## 2. Qwen Code에 MCP로 등록
+## 1. 무설치 묶음 받기와 반입
 
-`settings.json`의 `mcpServers`에 더한다(기존 항목은 그대로 둔다). `timeout`은 밀리초다.
+1. GitHub Release에서 `local-ocr-<버전>-win-x64.zip`과 `.zip.sha256`을 받는다(빌드: `.github/workflows/portable.yml`,
+   `tools/build_portable.py`. 바이너리·모델은 git에 없다).
+2. 반입 전 zip 해시를 확인한다: `certutil -hashfile local-ocr-<버전>-win-x64.zip SHA256` 값이 `.sha256` 파일과 같아야 한다.
+3. 보안팀 검토 자료: zip 안 `MANIFEST.json`(파이썬·휠·모델·런타임의 버전, 받은 곳, SHA-256), `SHA256SUMS.txt`(파일마다),
+   `LICENSES\`(파이썬, 휠마다, 모델 Apache-2.0, VC++ 런타임 안내).
+
+## 2. 풀고 점검
+
+아무 폴더에나 푼다. 예: `C:\SSISFrameStudio\workspace\local-ocr`.
+
+```
+C:\SSISFrameStudio\workspace\local-ocr\ocr.cmd --work C:\SSISFrameStudio\workspace\ocr-work doctor
+```
+
+`"ok": true`면 끝이다. 각 줄(`files`, `python`, `libs`, `vc_runtime`, `dlls`, `models`, `engines`, `ocr`)의
+`ok`가 false면 `detail`에 무엇이 빠졌는지 나온다. `ocr`은 묶음 안 시험 쪽(사업안내 이미지 쪽)을 실제로 읽어 CER을 보인다.
+`--quick`은 실제 OCR을 건너뛴다.
+
+## 3. Qwen Code에 MCP로 등록
+
+사용자 설정 `%USERPROFILE%\.qwen\settings.json`(또는 작업 공간의 `.qwen\settings.json`)의 `mcpServers`에 더한다.
+기존 항목은 그대로 둔다. `command`는 묶음 안 `python.exe`의 절대 경로다(`ocr.cmd`가 아니다: .cmd는 셸 없이 실행되지
+않을 수 있다). `timeout`은 밀리초다.
 
 ```json
-"local-ocr": {
-  "command": "py",
-  "args": ["-3.14", "C:\\SSISFrameStudio\\workspace\\local-ocr-mcp\\ocr.py",
-           "--work", "C:\\SSISFrameStudio\\workspace\\ocr-work", "mcp"],
-  "timeout": 600000
+{
+  "mcpServers": {
+    "local-ocr": {
+      "command": "C:\\SSISFrameStudio\\workspace\\local-ocr\\python\\python.exe",
+      "args": ["-X", "utf8",
+               "C:\\SSISFrameStudio\\workspace\\local-ocr\\app\\ocr.py",
+               "--work", "C:\\SSISFrameStudio\\workspace\\ocr-work",
+               "mcp"],
+      "cwd": "C:\\SSISFrameStudio\\workspace\\local-ocr",
+      "timeout": 600000
+    }
+  }
 }
 ```
 
-스킬 `skills/local-ocr/SKILL.md`를 Qwen Code 스킬 폴더에 복사하면 Qwen이 쓰는 순서와 금지 사항을 읽는다.
+Qwen Code를 다시 열고 `/mcp`로 `local-ocr`가 연결됐는지 본 뒤, 처음 한 번 `ocr_doctor` 도구를 부른다.
+스킬 `app\skills\local-ocr\SKILL.md`를 Qwen Code 스킬 폴더에 복사하면 Qwen이 쓰는 순서와 금지 사항을 읽는다.
 
-MCP 도구: `ocr_engines`, `ocr_scan`, `ocr_run`(뒤에서 실행), `ocr_job_status`, `ocr_page`, `ocr_image`,
+MCP 도구: `ocr_doctor`, `ocr_engines`, `ocr_scan`, `ocr_run`(뒤에서 실행), `ocr_job_status`, `ocr_page`, `ocr_image`,
 `ocr_gate`, `ocr_numbers`, `ocr_table_check`, `ocr_toc`, `ocr_bench`(뒤에서 실행).
-MCP 서버가 없어도 같은 일을 명령줄로 할 수 있다(아래 4절).
 
-## 3. 엔진 준비 (보안팀 승인 뒤)
+## 3a. 엔진
 
-| 엔진 | 설정 키 | 필요한 것 | 비고 |
+| 엔진 | 설정 키 | 들어 있나 | 쓰임 |
 |---|---|---|---|
-| Windows.Media.Ocr | `engines.winocr` | Windows 10/11, 한국어 OCR 언어 기능 | 설치 파일 없음. `engines check`가 PowerShell로 WinRT 사용 가능 여부·한국어 인식기·언어 모드를 자동 확인 |
-| Tesseract | `engines.tesseract` | `tesseract.exe`(설계 고정 버전 5.5.5), `kor.traineddata`, `eng.traineddata` | `exe`, `tessdata_dir` 경로 지정 |
-| RapidOCR(PaddleOCR ONNX) | `engines.rapidocr` | RapidOCR-json 실행 파일과 한국어 det/cls/rec ONNX·keys 파일 | `command`(실행 파일), `models_dir`, `det`, `cls`, `rec`, `keys` |
+| PP-OCRv5 한국어(ONNX) | `engines.ppocr` | 묶음에 포함(기본) | 본문. 검출 `ch_PP-OCRv5_det_mobile`, 인식 `korean_PP-OCRv5_rec_mobile` |
+| PP-OCRv5 서버 인식(ONNX) | `engines.ppocr_num` | 묶음에 포함 | 두 엔진 숫자 확인용 두 번째 판독(한글 없음, 숫자·영문용) |
+| Windows.Media.Ocr | `engines.winocr` | Windows 구성 요소 | 한국어 OCR 언어 기능이 깔린 PC에서만. 보조 |
+| Tesseract | `engines.tesseract` | 없음(선택) | 보안팀이 따로 승인한 경우만. `exe`, `tessdata_dir` 지정 후 `engines pin` |
+| RapidOCR-json | `engines.rapidocr` | 없음(선택) | 외부 실행 파일을 쓰는 예전 방식 |
 
-쪽 그림 만들기(렌더러) 순서는 `render.order`: `winpdf`(Windows.Data.Pdf, 설치 파일 없음) → `command`(예: mutool,
-pdftoppm. `argv`에 `{pdf}` `{page}` `{dpi}` `{out}` `{out_base}`) → `embedded`(PDF 안 그림만, 경고 남김).
+검출기를 큰 모델로 바꾸려면: `ocr.cmd --work W config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx`.
+쪽 그림은 `render.order` 순서(`pdfium` → `winpdf` → `command` → `embedded`)로 만든다. 묶음에서는 PDFium이 쓰인다.
+모델 해시는 `models\models.lock.json`으로 자동 고정되며, 다르면 그 엔진을 쓰지 않는다.
 
-```
-OCR config set engines.tesseract.exe "C:\ocr\tesseract\tesseract.exe"
-OCR config set engines.tesseract.tessdata_dir "C:\ocr\tesseract\tessdata"
-OCR engines check
-OCR engines pin tesseract
-```
+## 3b. .md/.txt만 반입되는 PC (예전 방식)
 
-- 해시가 고정되지 않았거나 다르면(`unverified`·`mismatch`) 그 엔진을 쓰지 않는다. `engines pin`은 승인된 파일을
-  확인한 사람이 실행한다. `allow_unverified`는 개발 PC용이다.
-- `tessdata_dir`를 정하지 않으면 언어 모델 해시를 확인하지 못한다고 경고한다.
-- WinOCR은 Windows 구성 요소라 해시 고정 대상이 아니다. PowerShell이 제한 언어 모드(ConstrainedLanguage)면
-  WinRT를 못 쓰므로 `engines check`가 사유를 보인다.
-- 엔진이 둘 이상이면 주 엔진(`engines.primary`)이 본문을, 보조 엔진(`engines.secondary`)이 숫자 교차 확인을 맡는다.
+zip을 들일 수 없으면 `python make_bundle.py`로 만든 `dist/local-ocr-bundle.txt`(소스 원문만)를 반입해
+`py -3.14 local-ocr-bundle.txt install <폴더>`로 푼다. 이때는 OCR 엔진이 없으므로 Windows OCR이나 따로 승인된
+Tesseract만 쓸 수 있다.
 
 ## 4. 명령
 
-`OCR` = `py -3.14 C:\SSISFrameStudio\workspace\local-ocr-mcp\ocr.py --work C:\SSISFrameStudio\workspace\ocr-work`
+`OCR` = `C:\SSISFrameStudio\workspace\local-ocr\ocr.cmd --work C:\SSISFrameStudio\workspace\ocr-work`
 (cp949 콘솔에서 한글이 깨지면 `--work …` 뒤에 `--ascii`).
 
 | 명령 | 하는 일 |
 |---|---|
+| `doctor [--quick]` | 묶음 자체 점검(체크리스트 0절) |
+| `package verify` | 모든 파일을 `SHA256SUMS.txt`와 대조 |
 | `engines check` / `engines pin <이름>` | 엔진·렌더러 사용 가능 여부와 해시 / 해시 고정 |
 | `config init` / `config show` / `config set <키> <값>` | 설정 |
 | `scan --pdf <PDF>` | 쪽마다 글자층 글자 수, 그림 역할, `plan`(text_layer·mixed·ocr·empty) |
@@ -87,7 +112,7 @@ OCR engines pin tesseract
 | `table-check --doc <id> --page N` | 합계 행·인원수 행의 순서 검산 |
 | `numbers --a <글> --b <글>` | 두 글의 숫자 비교 |
 | `image --image <png/jpg>` | 그림 한 장 OCR |
-| `bench --pdf <PDF> [--limit 5]` | 글자층 쪽을 OCR로 읽어 글자층과 비교(CER, 숫자 재현율) |
+| `bench --pdf <PDF> [--gt <폴더>] [--degrade all] [--engines a,b]` | 글자층 쪽은 글자층과, 정답 파일이 있는 쪽은 줄마다 비교(CER, 숫자 재현율). `--degrade`는 나쁜 스캔 흉내 |
 
 ## 5. 출력과 계약
 

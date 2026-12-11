@@ -9,13 +9,13 @@ description: PDF 지침의 쪽별 본문을 만든다. 글자층이 있으면 �
 
 ## 0. 부르는 법
 
-MCP 서버 `local-ocr`가 있으면 그 도구(`ocr_engines`, `ocr_run` 등)를 쓴다. 없으면 명령줄을 cmd 문법으로 한 줄씩 쓴다.
+MCP 서버 `local-ocr`가 있으면 그 도구(`ocr_doctor`, `ocr_engines`, `ocr_run` 등)를 쓴다. 없으면 명령줄을 cmd 문법으로 한 줄씩 쓴다.
 
 ```
-py -3.14 C:\SSISFrameStudio\workspace\local-ocr-mcp\ocr.py --work C:\SSISFrameStudio\workspace\ocr-work engines check
+C:\SSISFrameStudio\workspace\local-ocr\ocr.cmd --work C:\SSISFrameStudio\workspace\ocr-work doctor --quick
 ```
 
-아래 `OCR`은 `py -3.14 C:\SSISFrameStudio\workspace\local-ocr-mcp\ocr.py --work C:\SSISFrameStudio\workspace\ocr-work`를 줄인 것이다. 실제 명령에는 전체를 쓴다. 한글이 깨져 보이면 `--work` 뒤에 `--ascii`를 넣는다.
+아래 `OCR`은 `C:\SSISFrameStudio\workspace\local-ocr\ocr.cmd --work C:\SSISFrameStudio\workspace\ocr-work`를 줄인 것이다(무설치 묶음을 푼 폴더. 소스만 들인 PC는 `py -3.14 <폴더>\ocr.py --work …`). 실제 명령에는 전체를 쓴다. 한글이 깨져 보이면 `--work` 뒤에 `--ascii`를 넣는다.
 
 - 명령은 2분 안에 끝나야 한다. 문서 전체 추출은 뒤에서 돌린다:
   `OCR job start -- run --pdf "D:\지침\2026 사업안내.pdf"` → 나온 `id`로 `OCR job status <id> --wait 100`을 `state`가 `done`이나 `failed`가 될 때까지 되풀이한다. `stopped`면 같은 명령으로 다시 시작한다(읽은 쪽은 건너뛴다).
@@ -23,6 +23,7 @@ py -3.14 C:\SSISFrameStudio\workspace\local-ocr-mcp\ocr.py --work C:\SSISFrameSt
 
 ## 1. 순서
 
+0. 처음 연결했을 때 한 번 `OCR doctor --quick`(MCP: `ocr_doctor`): `ok`가 false면 `failed`에 적힌 점검 이름과 `detail`을 사람에게 알리고 멈춘다. 네가 파일을 고치거나 내려받지 않는다.
 1. `OCR engines check`: 쓸 수 있는 엔진과 렌더러를 본다. `would_use`에 엔진이 둘이면 숫자를 두 엔진으로 교차 확인한다.
    - 엔진이 하나도 없으면 멈추고 사람에게 알린다. 그래도 `run`은 글자층 쪽을 추출하고, 그림 글자 쪽은 `missing`(원문 미확보)으로 남긴다.
    - 해시 상태가 `unverified`·`mismatch`인 엔진은 쓰지 않는다. 승인된 파일이면 사람이 `OCR engines pin <이름>`을 실행한다. 네가 `allow_unverified`를 켜지 않는다.

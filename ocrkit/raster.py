@@ -5,7 +5,7 @@ Every result is a list of regions: {"path", "bbox" (points, top-left origin of t
 content image stream as its own region (no rendering needed, but text drawn as vectors over an image is
 not seen, so it carries a warning).
 
-Order (settings render.order): winpdf (Windows.Data.Pdf through PowerShell), command (a program the
+Order (settings render.order): pdfium (pypdfium2 in the portable package), winpdf (Windows.Data.Pdf through PowerShell), command (a program the
 settings name, hash-checked, e.g. mutool or pdftoppm), embedded.
 """
 from __future__ import annotations
@@ -32,6 +32,22 @@ def _full(path: Path, page_row: dict, renderer: str, dpi: int) -> dict:
     w, h = images.image_size(path)
     return {"path": str(path), "bbox": [0.0, 0.0, page_row["width"], page_row["height"]], "pixels": [w, h],
             "renderer": renderer, "dpi": dpi}
+
+
+def render_pdfium(pdf: str, page: int, dpi: int, out: Path) -> Path:
+    """PDFium (pypdfium2, in the package): the page as it is drawn, text and vector shapes included, gray."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(str(pdf))
+    try:
+        pg = doc[page - 1]
+        bitmap = pg.render(scale=dpi / 72.0, grayscale=True, may_draw_forms=True)
+        bitmap.to_pil().save(out)
+        pg.close()
+    except Exception as e:  # noqa: BLE001
+        raise RenderError(f"PDFium 렌더 실패: {type(e).__name__}: {e}") from e
+    finally:
+        doc.close()
+    return out
 
 
 def render_command(settings: dict, pdf: str, page: int, dpi: int, out: Path) -> Path:
@@ -86,18 +102,27 @@ def render(settings: dict, status: dict, pdf: str, page_row: dict, out_dir: Path
     tried = []
     for name in settings["render"]["order"]:
         try:
+            if name == "pdfium":
+                if not status.get("render_pdfium", {}).get("usable"):
+                    tried.append({"renderer": name, "reason": status.get("render_pdfium", {}).get("reason", "없음")})
+                    continue
+                render_pdfium(pdf, page_row["page"], dpi, out)
+                images.degrade(out, settings["render"].get("degrade"))
+                return {"regions": [_full(out, page_row, name, dpi)], "renderer": name, "tried": tried, "warnings": []}
             if name == "winpdf":
                 if not status.get("render_winpdf", {}).get("usable"):
                     tried.append({"renderer": name, "reason": status.get("render_winpdf", {}).get("reason", "없음")})
                     continue
                 engines.render_winpdf(settings["engines"]["winocr"], pdf, page_row["page"], dpi, out,
                                       settings["limits"]["timeout_s"])
+                images.degrade(out, settings["render"].get("degrade"))
                 return {"regions": [_full(out, page_row, name, dpi)], "renderer": name, "tried": tried, "warnings": []}
             if name == "command":
                 if not (settings["render"]["command"].get("argv")):
                     tried.append({"renderer": name, "reason": "설정 없음"})
                     continue
                 render_command(settings, pdf, page_row["page"], dpi, out)
+                images.degrade(out, settings["render"].get("degrade"))
                 return {"regions": [_full(out, page_row, name, dpi)], "renderer": name, "tried": tried, "warnings": []}
             if name == "embedded":
                 regions, skipped = embedded(page_row, out_dir)

@@ -14,7 +14,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INCLUDE = ["ocr.py", "README.md", "make_bundle.py", ".gitignore", "ocrkit/*.py", "ocrkit/*.ps1", "schema/*.json",
            "skills/**/*.md", "tests/*.py", "vendor/py/**/*.py", "vendor/py/**/*.json", "vendor/py/**/*.typed",
-           "vendor/py/**/*.txt", "vendor/*.md", "docs/*.md"]
+           "vendor/py/**/*.txt", "vendor/*.md", "docs/*.md",
+           "tools/*.py", "portable/*.txt", "portable/*.json", ".github/workflows/*.yml"]
 
 HEADER = r'''# local-ocr bundle: run with  py -3.14 <this file> install <target folder>
 import hashlib, sys

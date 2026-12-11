@@ -223,11 +223,49 @@ def parse_rapidocr(ans: dict) -> list[dict]:
         raise EngineError(f"rapidocr 오류 {code}: {ans.get('data')}")
     words = []
     for i, item in enumerate(ans.get("data") or []):
-        xs = [p[0] for p in item["box"]]
-        ys = [p[1] for p in item["box"]]
-        words.append({"text": item.get("text", ""), "bbox": [min(xs), min(ys), max(xs), max(ys)],
-                      "conf": round(float(item.get("score", 0.0)), 4), "line": i})
+        parts = item.get("words") or [item]  # word boxes when the worker gives them, else the whole line
+        for w in parts:
+            xs = [p[0] for p in w["box"]]
+            ys = [p[1] for p in w["box"]]
+            words.append({"text": w.get("text", ""), "bbox": [min(xs), min(ys), max(xs), max(ys)],
+                          "conf": round(float(w.get("score", 0.0)), 4), "line": i})
     return words
+
+
+class Ppocr(RapidOcrJson):
+    """PP-OCR models (ONNX) run by this package's own Python through ppocr_worker.py: the portable package's
+    engine. Same protocol as RapidOCR-json; the model files are hash-checked like any engine file."""
+    name = "ppocr"
+
+    def __init__(self, cfg: dict, settings: dict, name: str = "ppocr"):
+        super().__init__(cfg, settings)
+        self.name = name
+
+    def _argv(self) -> list[str]:
+        md = config.expand(self.cfg.get("models_dir") or "")
+        if not self.cfg.get("det") or not self.cfg.get("rec"):
+            raise EngineError(f"{self.name}: 설정에 det·rec 모델 이름이 없음")
+        argv = [config.python_exe(), "-X", "utf8", str(Path(__file__).with_name("ppocr_worker.py"))]
+        for key in ("det", "rec", "keys"):
+            if self.cfg.get(key):
+                argv.append(f"--{key}={Path(md) / self.cfg[key]}")
+        for key, flag in (("threads", "threads"), ("max_side", "maxSide"), ("box_thresh", "boxThresh"),
+                          ("unclip_ratio", "unclip")):
+            if self.cfg.get(key) not in (None, ""):
+                argv.append(f"--{flag}={self.cfg[key]}")
+        return argv
+
+    def available(self) -> dict:
+        try:
+            import importlib.util
+            if importlib.util.find_spec("rapidocr") is None or importlib.util.find_spec("onnxruntime") is None:
+                return {"available": False, "reason": "이 파이썬에 rapidocr·onnxruntime 없음(무설치 묶음의 python.exe로 실행해야 함)"}
+        except (ImportError, ValueError):
+            return {"available": False, "reason": "rapidocr·onnxruntime 확인 실패"}
+        return super().available()
+
+    def version(self) -> str:
+        return f"PP-OCR det={self.cfg.get('det')} rec={self.cfg.get('rec')}"
 
 
 # ---------------------------------------------------------------- Windows built-in
@@ -341,10 +379,12 @@ def render_winpdf(cfg: dict, pdf: str, page: int, dpi: int, out_png: Path, timeo
 
 # ---------------------------------------------------------------- registry
 
-CLASSES = {"tesseract": Tesseract, "rapidocr": RapidOcrJson, "winocr": WinOcr}
+CLASSES = {"ppocr": Ppocr, "ppocr_num": Ppocr, "tesseract": Tesseract, "rapidocr": RapidOcrJson, "winocr": WinOcr}
 
 
 def build(settings: dict, name: str):
+    if CLASSES[name] is Ppocr:
+        return Ppocr(settings["engines"].get(name, {}), settings, name)
     return CLASSES[name](settings["engines"].get(name, {}), settings)
 
 
@@ -365,9 +405,10 @@ def check_all(settings: dict) -> dict:
             ver = {"state": "system", "usable": True, "files": [], "note": "Windows 구성 요소: 해시 고정 대상 아님"}
         if name == "tesseract" and not ecfg.get("tessdata_dir"):
             ver["note"] = "tessdata_dir를 정하지 않아 언어 모델 파일의 해시를 확인하지 못함"
-        avail = build(settings, name).available() if ver["usable"] else {"available": False,
-                                                                          "reason": f"파일 확인 {ver['state']}"}
         eng = build(settings, name)
+        if not files and name in ("ppocr", "ppocr_num"):
+            ver = {"state": "not_set", "usable": False, "files": []}
+        avail = eng.available() if ver["usable"] else {"available": False, "reason": f"파일 확인 {ver['state']}"}
         if hasattr(eng, "close"):
             eng.close()
         out[name] = {"usable": bool(ver["usable"] and avail.get("available")), "hash": ver, **avail}
@@ -375,6 +416,11 @@ def check_all(settings: dict) -> dict:
     files = config.engine_files("command", rc)
     out["render_command"] = config.verify(files, rc.get("files", {}), allow) if files else {"state": "not_set",
                                                                                             "usable": False}
+    try:
+        import pypdfium2  # noqa: F401  (in the portable package's site-packages)
+        out["render_pdfium"] = {"usable": True, "version": getattr(pypdfium2, "V_PYPDFIUM2", "")}
+    except ImportError:
+        out["render_pdfium"] = {"usable": False, "reason": "이 파이썬에 pypdfium2 없음"}
     out["render_winpdf"] = {"usable": bool(out["winocr"].get("pdf_renderer")),
                             "reason": None if out["winocr"].get("pdf_renderer") else "Windows PowerShell·Windows.Data.Pdf 없음"}
     return out

@@ -1,0 +1,168 @@
+# Builds the Windows x64 no-install package and tests it on Windows: unzip into a folder with spaces and
+# Hangul in its name, run the package's own self-check, talk to it over MCP like Qwen Code does, and measure
+# PP-OCRv5 Korean on the bench pages. A tag v* publishes the zip as a GitHub Release asset.
+# Nothing built here is committed to git; the zip is the only product.
+name: portable
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: ["ocrkit/**", "tools/**", "portable/**", "bench/**", "schema/**", ".github/workflows/portable.yml"]
+  workflow_dispatch:
+    inputs:
+      python_version:
+        description: "Python embeddable 3.14.x (empty: newest on python.org)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Unit tests (build host)
+        continue-on-error: true
+        run: python -X utf8 -m unittest discover -s tests -p "test_*.py"
+
+      - name: Download Python embeddable (amd64)
+        run: |
+          $want = "${{ github.event.inputs.python_version }}"
+          $vers = @()
+          if ($want) { $vers = @($want) } else {
+            $html = (Invoke-WebRequest https://www.python.org/ftp/python/ -UseBasicParsing).Content
+            $vers = [regex]::Matches($html, 'href="(3\.14\.\d+)/"') | ForEach-Object { $_.Groups[1].Value } |
+                    Sort-Object { [version]$_ } -Descending
+          }
+          New-Item -ItemType Directory -Force dl | Out-Null
+          foreach ($v in $vers) {
+            $f = "python-$v-embed-amd64.zip"
+            try {
+              Invoke-WebRequest "https://www.python.org/ftp/python/$v/$f" -OutFile "dl\$f" -UseBasicParsing
+              "PYZIP=dl\$f" >> $env:GITHUB_ENV
+              Write-Host "embeddable: $f $((Get-FileHash "dl\$f" -Algorithm SHA256).Hash)"
+              break
+            } catch { Write-Host "no $f" }
+          }
+
+      - name: Download wheels (hash-locked)
+        run: >
+          python -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.14
+          --implementation cp --no-deps --require-hashes -r portable/requirements-win64.txt -d dl\wheels
+
+      - name: Download models (hash-checked)
+        run: python tools/fetch_models.py dl\models
+
+      - name: Find the Visual C++ runtime (VS redist folder)
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" -Directory -ErrorAction SilentlyContinue |
+                 Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $crt) { throw "VC redist folder not found under $vs" }
+          Write-Host "VC runtime from $($crt.FullName)"
+          Get-ChildItem $crt.FullName | ForEach-Object { Write-Host "  $($_.Name) $($_.VersionInfo.FileVersion)" }
+          "VCRT=$($crt.FullName)" >> $env:GITHUB_ENV
+
+      - name: Build
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "0.0.0-ci$(Get-Date -Format yyyyMMddHHmm)" }
+          python -X utf8 tools/build_portable.py --python-zip $env:PYZIP --wheels dl\wheels --models dl\models --vcrt $env:VCRT --out build --zip --version $ver
+          $zip = Get-ChildItem build\local-ocr-*-win-x64.zip | Select-Object -First 1
+          "ZIP=$($zip.FullName)" >> $env:GITHUB_ENV
+          Write-Host "zip bytes: $($zip.Length)"
+          $sizes = Get-ChildItem build\local-ocr -Directory | ForEach-Object {
+            "{0,-10} {1,8:N1} MB" -f $_.Name, ((Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) }
+          $sizes | Write-Host
+
+      # From here on only the unzipped package is used, from a folder like the closed PC's: no setup-python,
+      # no PATH entry, a path with spaces and Hangul, and any download attempt pointed at a dead proxy.
+      - name: Unzip into a fresh folder
+        run: |
+          $dst = "C:\오프라인 테스트\풀린 곳"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Expand-Archive $env:ZIP -DestinationPath $dst
+          "PKG=$dst\local-ocr" >> $env:GITHUB_ENV
+
+      - name: Self-check (doctor)
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $env:PATH = "C:\Windows\System32;C:\Windows"   # no Python, no VC tools on PATH
+          $out = & "$env:PKG\python\python.exe" -X utf8 "$env:PKG\app\ocr.py" --work "$env:RUNNER_TEMP\w" doctor
+          $out | Write-Host
+          $r = ($out -join "`n") | ConvertFrom-Json
+          if (-not $r.ok) { throw "doctor failed: $($r.failed -join ', ')" }
+
+      - name: MCP handshake as Qwen Code does
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          & "$env:PKG\python\python.exe" -X utf8 tools\mcp_smoke.py "$env:PKG\python\python.exe" "$env:PKG\app\ocr.py" "$env:RUNNER_TEMP\w2" ocr_engines "{}"
+          if ($LASTEXITCODE -ne 0) { throw "mcp smoke failed" }
+
+      - name: Bench PP-OCRv5 Korean (mobile det) on the guideline pages
+        continue-on-error: true
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wb"; $b = "$env:PKG\app\bench"
+          foreach ($d in @("", "all")) {
+            $deg = if ($d) { @("--degrade", $d) } else { @() }
+            Write-Host "=== text-layer pages, degrade=$d"
+            & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-6p.pdf" --engines ppocr,ppocr_num @deg | Write-Host
+            Write-Host "=== image pages vs ground truth, degrade=$d"
+            & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr,ppocr_num @deg | Write-Host
+          }
+
+      - name: Bench with the server detector
+        continue-on-error: true
+        env:
+          HTTP_PROXY: http://127.0.0.1:9
+          HTTPS_PROXY: http://127.0.0.1:9
+        run: |
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wd"; $b = "$env:PKG\app\bench"
+          & $py -X utf8 $ocr --work $w config init | Out-Null
+          & $py -X utf8 $ocr --work $w config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx
+          Write-Host "=== det_server: text-layer pages"
+          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-6p.pdf" --engines ppocr | Write-Host
+          Write-Host "=== det_server: image pages vs ground truth"
+          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr | Write-Host
+
+      - name: Windows OCR (if the Korean OCR capability can be added on this runner)
+        continue-on-error: true
+        run: |
+          try { Add-WindowsCapability -Online -Name "Language.OCR~~~ko-KR~0.0.1.0" | Out-Host } catch { Write-Host "capability: $_" }
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $b = "$env:PKG\app\bench"
+          & $py -X utf8 $ocr --work "$env:RUNNER_TEMP\ww" bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines winocr | Write-Host
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-ocr-win-x64
+          path: |
+            build/local-ocr-*-win-x64.zip
+            build/local-ocr-*-win-x64.zip.sha256
+          retention-days: 14
+
+      - name: Release (tags only)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" build\local-ocr-*-win-x64.zip build\local-ocr-*-win-x64.zip.sha256 build\local-ocr\SHA256SUMS.txt build\local-ocr\MANIFEST.json --title "local-ocr ${{ github.ref_name }} (Windows x64, no install)" --notes-file docs\RELEASE.md

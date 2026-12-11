@@ -13,6 +13,8 @@ cannot show Korean, such as a cp949 cmd window).
   ocr.py --work W numbers --a TEXT --b TEXT
   ocr.py --work W job start -- run --pdf F
   ocr.py --work W job status ID [--wait 100]
+  ocr.py --work W doctor [--quick]
+  ocr.py --work W package verify [--root R]
   ocr.py --work W mcp
 """
 from __future__ import annotations
@@ -34,7 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("engines").add_subparsers(dest="cmd", required=True)
     e.add_parser("check")
     x = e.add_parser("pin")
-    x.add_argument("name", choices=["tesseract", "rapidocr", "command"])
+    x.add_argument("name", choices=["ppocr", "ppocr_num", "tesseract", "rapidocr", "command"])
 
     c = sub.add_parser("config").add_subparsers(dest="cmd", required=True)
     c.add_parser("init")
@@ -72,6 +74,8 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--engines")
     x.add_argument("--dpi", type=int)
     x.add_argument("--limit", type=int, default=5)
+    x.add_argument("--gt", help="정답 파일 폴더(p0001.txt: PDF 쪽 번호, 한 줄에 인쇄된 한 줄)")
+    x.add_argument("--degrade", choices=["scan150", "blur", "noise", "jpeg", "all"], help="스캔 품질 흉내")
     x = sub.add_parser("numbers")
     x.add_argument("--a", required=True)
     x.add_argument("--b", required=True)
@@ -85,6 +89,12 @@ def build_parser() -> argparse.ArgumentParser:
     x = j.add_parser("status")
     x.add_argument("id")
     x.add_argument("--wait", type=float, default=0)
+
+    x = sub.add_parser("doctor", help="무설치 묶음 자체 점검(파일·파이썬·라이브러리·DLL·모델·엔진·실제 OCR)")
+    x.add_argument("--quick", action="store_true", help="실제 OCR 한 쪽은 건너뜀")
+    k = sub.add_parser("package").add_subparsers(dest="cmd", required=True)
+    x = k.add_parser("verify", help="무설치 묶음의 모든 파일을 SHA256SUMS.txt와 대조")
+    x.add_argument("--root", default="", help="묶음 폴더(기본: 이 app 폴더의 상위)")
 
     sub.add_parser("mcp")
     x = sub.add_parser("_runjob")
@@ -175,11 +185,21 @@ def dispatch(ns) -> dict:
         return pipeline.toc(w, ns.doc, load_entries(ns.entries), ns.offset)
     if g == "bench":
         prog = (lambda m: jobs.progress(w, ns._job, m)) if getattr(ns, "_job", None) else None  # noqa: E731
-        return pipeline.bench(w, ns.pdf, ns.pages, ns.engines, ns.dpi, ns.limit, prog)
+        return pipeline.bench(w, ns.pdf, ns.pages, ns.engines, ns.dpi, ns.limit, prog, ns.gt, ns.degrade)
     if g == "numbers":
         return compare_numbers(ns.a, ns.b)
     if g == "table-check":
         return table_check_page(w, ns.doc, ns.page)
+    if g == "doctor":
+        from . import doctor
+        return doctor.run(w, ns.quick)
+    if g == "package":
+        from pathlib import Path
+        from . import package
+        res = package.verify(Path(ns.root) if ns.root else config.ROOT)
+        if not res["ok"]:
+            raise ValueError(json.dumps(res, ensure_ascii=False))
+        return res
     if g == "job":
         if c == "start":
             args = ns.args[1:] if ns.args[:1] == ["--"] else ns.args

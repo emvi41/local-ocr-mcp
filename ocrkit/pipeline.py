@@ -513,11 +513,78 @@ def _edit_distance(a: str, b: str) -> int:
     return prev[-1]
 
 
+_NORM = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'", "–": "-", "—": "-", "－": "-", "·": "·",
+                       "ㆍ": "·", "∙": "·", "（": "(", "）": ")", "，": ",", "：": ":"})
+
+
+def _norm(s: str) -> str:
+    """Spaces removed, quote/dash/full-width forms unified: what the CER compares."""
+    return re.sub(r"\s+", "", s.translate(_NORM))
+
+
+def read_gt(path) -> list[str]:
+    """A ground-truth file: one printed line per line; lines starting with # are notes."""
+    return [ln.strip() for ln in Path(path).read_text(encoding="utf-8-sig").splitlines()
+            if ln.strip() and not ln.lstrip().startswith("#")]
+
+
+def _substr_distance(ref: str, hyp: str) -> int:
+    """Fewest edits that turn ref into some stretch of hyp (an OCR line may hold two printed lines side by side)."""
+    prev = [0] * (len(hyp) + 1)
+    for i, ca in enumerate(ref, 1):
+        cur = [i]
+        for j, cb in enumerate(hyp, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return min(prev)
+
+
+def score_lines(gt_lines: list[str], words: list[dict]) -> dict:
+    """Each ground-truth line against the OCR line closest to it (text the ground truth leaves out, such as
+    logos or side tabs, is not counted against the engine). Missing lines count as all wrong.
+    Lenient by design: one OCR line may serve two ground-truth lines, and order is not checked, so this CER is
+    a lower bound on what a reader would see (reading order is checked separately by the page gates)."""
+    lines: dict = {}
+    for w in words:
+        lines.setdefault(w["line"], []).append(w)
+    hyp = [_norm("".join(x["text"] for x in sorted(ws, key=lambda x: x["bbox"][0]))) for ws in lines.values()]
+    errs = chars = 0
+    worst = []
+    for g in gt_lines:
+        ref = _norm(g)
+        if not ref:
+            continue
+        best = min((_substr_distance(ref, h) for h in hyp if h), default=len(ref))
+        # a stretch that needs half the line or more in edits is not this line: count it as missing, so a
+        # missing line cannot score by matching a common word ("급여") inside another line
+        best = len(ref) if best * 2 >= len(ref) else best
+        errs += best
+        chars += len(ref)
+        if best:
+            worst.append({"line": g, "errors": best})
+    worst.sort(key=lambda x: -x["errors"] / max(1, len(_norm(x["line"]))))
+    return {"chars": chars, "errors": errs, "cer": round(errs / max(1, chars), 4), "worst": worst[:5]}
+
+
+def _number_hits(ref_text: str, hyp_text: str) -> tuple[int, int]:
+    ref_nums = gates.numbers(ref_text)
+    pool = list(gates.numbers(hyp_text))
+    hit = 0
+    for x in ref_nums:
+        if x in pool:
+            pool.remove(x)
+            hit += 1
+    return len(ref_nums), hit
+
+
 def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int | None = None, limit: int = 5,
-          progress=None) -> dict:
-    """Read text-layer pages with OCR and compare with the text layer: character error rate (CER, spaces
-    removed) and the share of text-layer numbers OCR read. A measure of the engines on this document's
-    print, not of image-only pages."""
+          progress=None, gt_dir: str | None = None, degrade: str | None = None) -> dict:
+    """Engine accuracy on a document. Two kinds of page:
+      text-layer pages  OCR of the rendered page against the PDF's own text layer (CER, spaces removed, and
+                        the share of the layer's numbers OCR read);
+      pages with a ground-truth file  gt_dir/p0001.txt (PDF page number), one printed line per line: each
+                        line against the closest OCR line (picture pages, scans).
+    degrade: scan150 | blur | noise | jpeg | all makes the rendering look like a poor scan first."""
     settings = config.load(work)
     dpi = int(dpi or settings.get("dpi", 300))
     status = engines.check_all(settings)
@@ -525,33 +592,47 @@ def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int 
         [n for n in settings["engines"]["order"] if status.get(n, {}).get("usable")]))
     sc = pdfscan.scan(pdf, None)
     want = parse_pages(pages)
-    cands = [p for p in sc["pages"] if p["plan"] == "text_layer" and (not want or p["page"] in want)]
-    if not want:
+    gts = {}
+    if gt_dir:
+        for f in sorted(Path(gt_dir).glob("p*.txt")):
+            m = re.match(r"p0*(\d+)$", f.stem)
+            if m:
+                gts[int(m.group(1))] = read_gt(f)
+    cands = [p for p in sc["pages"] if (p["plan"] == "text_layer" or p["page"] in gts)
+             and (not want or p["page"] in want)]
+    if not want and not gts:
         step = max(1, len(cands) // max(1, limit))
         cands = cands[::step][:limit]
     runners: dict = {}
     rows = []
-    bench_settings = dict(settings)
+    bench_settings = json.loads(json.dumps(settings))
+    if degrade:
+        bench_settings["render"]["degrade"] = degrade
     try:
         for i, prow in enumerate(cands, 1):
+            t0 = time.time()
             words, _ = ocr_page(work, sc["doc_id"], pdf, dict(prow, plan="mixed"), bench_settings, status, names,
                                 dpi, runners)
-            ref = "".join(CID_RE.sub(UNKNOWN_GLYPH, ln["text"]) for ln in prow["lines"])
-            ref = re.sub(r"\s+", "", ref)
-            ref_nums = gates.numbers(" ".join(ln["text"] for ln in prow["lines"]))
-            row = {"page": prow["page"], "ref_chars": len(ref)}
-            for n in names:
-                hyp = re.sub(r"\s+", "", "".join(w["text"] for w in words[n]))
-                dist = _edit_distance(ref, hyp)
-                got = gates.numbers(" ".join(w["text"] for w in words[n]))
-                pool = list(got)
-                hit = 0
-                for x in ref_nums:
-                    if x in pool:
-                        pool.remove(x)
-                        hit += 1
-                row[n] = {"cer": round(dist / max(1, len(ref)), 4), "numbers": len(ref_nums), "numbers_read": hit,
-                          "mean_conf": _mean([w.get("conf") for w in words[n]])}
+            row = {"page": prow["page"], "seconds": round(time.time() - t0, 1)}
+            if prow["page"] in gts:
+                gt = gts[prow["page"]]
+                row["kind"] = "ground_truth"
+                row["ref_chars"] = sum(len(_norm(x)) for x in gt)
+                for n in names:
+                    sl = score_lines(gt, words[n])
+                    nums, hit = _number_hits(" ".join(gt), " ".join(w["text"] for w in words[n]))
+                    row[n] = {"cer": sl["cer"], "numbers": nums, "numbers_read": hit, "worst_lines": sl["worst"],
+                              "mean_conf": _mean([w.get("conf") for w in words[n]])}
+            else:
+                ref_text = " ".join(CID_RE.sub(UNKNOWN_GLYPH, ln["text"]) for ln in prow["lines"])
+                ref = _norm(ref_text)
+                row["kind"] = "text_layer"
+                row["ref_chars"] = len(ref)
+                for n in names:
+                    hyp = _norm("".join(w["text"] for w in words[n]))
+                    nums, hit = _number_hits(ref_text, " ".join(w["text"] for w in words[n]))
+                    row[n] = {"cer": round(_edit_distance(ref, hyp) / max(1, len(ref)), 4), "numbers": nums,
+                              "numbers_read": hit, "mean_conf": _mean([w.get("conf") for w in words[n]])}
             rows.append(row)
             if progress:
                 progress(f"{i}/{len(cands)}쪽 (p.{prow['page']})")
@@ -560,14 +641,23 @@ def bench(work, pdf: str, pages=None, engine_names: str | None = None, dpi: int 
             if hasattr(r, "close"):
                 r.close()
     total = {}
-    for n in names:
-        chars = sum(r["ref_chars"] for r in rows)
-        total[n] = {"cer": round(sum(r[n]["cer"] * r["ref_chars"] for r in rows) / max(1, chars), 4),
-                    "number_recall": round(sum(r[n]["numbers_read"] for r in rows) /
-                                           max(1, sum(r[n]["numbers"] for r in rows)), 4)}
-    out = {"doc_id": sc["doc_id"], "dpi": dpi, "engines": names, "pages": rows, "total": total,
-           "note": "글자층이 있는 쪽을 OCR로 읽어 글자층과 비교한 값. 그림 글자의 정확도와 같지 않음(인쇄 품질이 다름)"}
-    store.write_json(store.doc_dir(work, sc["doc_id"]) / "bench.json", out)
+    for kind in ("text_layer", "ground_truth"):
+        part = [r for r in rows if r["kind"] == kind]
+        if not part:
+            continue
+        chars = sum(r["ref_chars"] for r in part)
+        total[kind] = {n: {"pages": len(part), "chars": chars,
+                           "cer": round(sum(r[n]["cer"] * r["ref_chars"] for r in part) / max(1, chars), 4),
+                           "numbers": sum(r[n]["numbers"] for r in part),
+                           "number_recall": round(sum(r[n]["numbers_read"] for r in part) /
+                                                  max(1, sum(r[n]["numbers"] for r in part)), 4),
+                           "seconds_per_page": round(sum(r["seconds"] for r in part) / len(part), 1)}
+                       for n in names}
+    out = {"doc_id": sc["doc_id"], "dpi": dpi, "degrade": degrade or "none", "engines": names,
+           "versions": {n: status.get(n, {}).get("version") for n in names}, "pages": rows, "total": total,
+           "note": "text_layer: 글자층 쪽을 OCR로 읽어 글자층과 비교(같은 문서의 인쇄 품질). ground_truth: 정답 파일의 "
+                   "줄마다 가장 가까운 OCR 줄과 비교(정답 파일에 없는 그림 속 글자는 세지 않음). 초 단위 시간은 이 컴퓨터 기준"}
+    store.write_json(store.doc_dir(work, sc["doc_id"]) / f"bench-{degrade or 'none'}.json", out)
     return out
 
 
