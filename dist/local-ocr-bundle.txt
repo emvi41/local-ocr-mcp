@@ -56,7 +56,7 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 
-#!FILE .github/workflows/portable.yml 522ab0ec80862ccbb53ef0c66126b7246210af8f44707b255123f89260a34fbf
+#!FILE .github/workflows/portable.yml d2f2b73a48d341afe5b18b36d2a40c4ea48632e2f91ba98edfd18c3ed5f2f774
 #|# Builds the Windows x64 no-install package and tests it on Windows: unzip into a folder with spaces and
 #|# Hangul in its name, run the package's own self-check, talk to it over MCP like Qwen Code does, and measure
 #|# PP-OCRv5 Korean on the bench pages. A tag v* publishes the zip as a GitHub Release asset.
@@ -190,22 +190,24 @@ if __name__ == "__main__":
 #|            & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr,ppocr_num @deg | Write-Host
 #|          }
 #|
-#|      - name: Bench with the server detector
+#|      - name: Quality gate on the bench pages (two Korean readers)
 #|        continue-on-error: true
 #|        env:
 #|          HTTP_PROXY: http://127.0.0.1:9
 #|          HTTPS_PROXY: http://127.0.0.1:9
 #|        run: |
-#|          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wd"; $b = "$env:PKG\app\bench"
-#|          & $py -X utf8 $ocr --work $w config init | Out-Null
-#|          & $py -X utf8 $ocr --work $w config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx
-#|          Write-Host "=== det_server: text-layer pages"
-#|          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-6p.pdf" --engines ppocr | Write-Host
-#|          Write-Host "=== det_server: image pages vs ground truth"
-#|          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr | Write-Host
+#|          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wg"; $b = "$env:PKG\app\bench"
+#|          foreach ($f in @("welfare-img2p.pdf", "welfare-6p.pdf")) {
+#|            Write-Host "=== run --force-ocr $f"
+#|            $out = & $py -X utf8 $ocr --work $w run --pdf "$b\$f" --force-ocr
+#|            $out | Write-Host
+#|            $res = (($out -join "`n") | ConvertFrom-Json).outputs.result_json
+#|            & $py -X utf8 -c "import json,sys; r=json.load(open(sys.argv[1],encoding='utf-8')); [print(p['page'], p['source'], p['quality']['gate'], p['quality']['reasons']) for p in r['pages']]" $res
+#|          }
 #|
 #|      - name: Windows OCR (if the Korean OCR capability can be added on this runner)
 #|        continue-on-error: true
+#|        timeout-minutes: 12   # Add-WindowsCapability ran 20+ minutes without finishing on 2026-12-11
 #|        run: |
 #|          try { Add-WindowsCapability -Online -Name "Language.OCR~~~ko-KR~0.0.1.0" | Out-Host } catch { Write-Host "capability: $_" }
 #|          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $b = "$env:PKG\app\bench"
@@ -231,7 +233,7 @@ if __name__ == "__main__":
 #|/work/
 #|/ocr-work/
 #|/dist/*.tmp
-#!FILE README.md 54a95f4fa49ddee6f4fb6812ab2ed762e723ccf4d578ad8e92bfbd8421682007
+#!FILE README.md dda4cce76eaacd4b170fcaa6b5fffc0655d272da4f104393801eea362089b139
 #|# local-ocr: 폐쇄망 PC의 PDF 지침 본문 추출·OCR (MCP)
 #|
 #|PDF 지침을 쪽별 본문으로 만든다. 글자층이 있는 글자는 그대로 쓰고, 글자층이 없거나 글자가 그림인 부분만
@@ -252,7 +254,7 @@ if __name__ == "__main__":
 #||---|---|---|
 #|| 추가 설치·추가 반입 없음 | zip 하나에 `python\`(임베디드 파이썬 3.14 + 라이브러리), `app\`, `models\`가 다 있음. pip·설치 프로그램·관리자 권한을 쓰지 않음 | `doctor`의 `python`·`libs` |
 #|| VC++ 런타임 | `msvcp140*.dll`·`vcruntime140*.dll`을 `python\`에 같이 넣음(앱 로컬). 시스템 재배포 패키지가 없어도 됨 | `doctor`의 `dlls`(모든 .pyd/.dll의 가져오기 DLL을 정적으로 대조), `vc_runtime`(실제로 읽힌 DLL 위치) |
-#|| 모델·렌더러 포함 | PP-OCRv5 한국어 인식·검출 모델 4개(해시 고정), PDFium(pypdfium2) | `doctor`의 `models`·`engines` |
+#|| 모델·렌더러 포함 | 검출 PP-OCRv5, 한국어 인식 PP-OCRv5·PP-OCRv4 모델 3개(해시 고정), PDFium(pypdfium2) | `doctor`의 `models`·`engines` |
 #|| 어느 폴더에 풀어도 동작 | 모든 경로가 묶음 기준 상대 경로(`{root}`), 파이썬 경로 파일(`._pth`)도 상대 경로 | CI가 `C:\오프라인 테스트\풀린 곳`에 풀어 시험 |
 #|| 첫 실행에도 내려받기 0건 | 라이브러리의 자동 내려받기를 끄고, OCR 작업 프로세스의 소켓 연결을 막음. 모델이 없으면 내려받지 않고 오류 | `doctor`의 `ocr`(실제 OCR 한 쪽), CI는 프록시를 죽은 주소로 두고 실행 |
 #|| 바뀐 파일 없음 | 모든 파일의 SHA-256 목록(`SHA256SUMS.txt`) | `doctor`의 `files` 또는 `package verify` |
@@ -311,12 +313,12 @@ if __name__ == "__main__":
 #|| 엔진 | 설정 키 | 들어 있나 | 쓰임 |
 #||---|---|---|---|
 #|| PP-OCRv5 한국어(ONNX) | `engines.ppocr` | 묶음에 포함(기본) | 본문. 검출 `ch_PP-OCRv5_det_mobile`, 인식 `korean_PP-OCRv5_rec_mobile` |
-#|| PP-OCRv5 서버 인식(ONNX) | `engines.ppocr_num` | 묶음에 포함 | 두 엔진 숫자 확인용 두 번째 판독(한글 없음, 숫자·영문용) |
+#|| PP-OCRv4 한국어(ONNX) | `engines.ppocr_num` | 묶음에 포함 | 두 엔진 숫자 확인용 두 번째 판독. 검출은 같고 인식 모델(`korean_PP-OCRv4_rec_mobile`)이 다르다 |
 #|| Windows.Media.Ocr | `engines.winocr` | Windows 구성 요소 | 한국어 OCR 언어 기능이 깔린 PC에서만. 보조 |
 #|| Tesseract | `engines.tesseract` | 없음(선택) | 보안팀이 따로 승인한 경우만. `exe`, `tessdata_dir` 지정 후 `engines pin` |
 #|| RapidOCR-json | `engines.rapidocr` | 없음(선택) | 외부 실행 파일을 쓰는 예전 방식 |
 #|
-#|검출기를 큰 모델로 바꾸려면: `ocr.cmd --work W config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx`.
+#|서버 검출기(`ch_PP-OCRv5_det_server`)와 중국어 서버 인식기는 CI 측정에서 더 나빠 묶음에서 뺐다(`docs/measurements.md` §5).
 #|쪽 그림은 `render.order` 순서(`pdfium` → `winpdf` → `command` → `embedded`)로 만든다. 묶음에서는 PDFium이 쓰인다.
 #|모델 해시는 `models\models.lock.json`으로 자동 고정되며, 다르면 그 엔진을 쓰지 않는다.
 #|
@@ -854,7 +856,7 @@ if __name__ == "__main__":
 #|        except (ValueError, OSError):
 #|            pass
 #|    sys.exit(run())
-#!FILE ocrkit/config.py 2761460c09cadbce0b6e5fb7004fe2e62d3b50566737f37adebbd0397222dd2e
+#!FILE ocrkit/config.py ae35d45c9bddfd1ce9f3e8e7e30efcd09ea81babfaf5d657e9d7f8ed995e2846
 #|"""Settings in <work>/ocr-config.json, and the hash check of every external program and model.
 #|
 #|An engine or renderer that names program or model files is used only when each file's SHA-256 matches
@@ -909,9 +911,11 @@ if __name__ == "__main__":
 #|        "ppocr": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
 #|                  "rec": "korean_PP-OCRv5_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
 #|                  "files": {}},
-#|        # second reader for the two-engine number check: a different model reads the same page
+#|        # second reader for the two-engine number check: another Korean model (PP-OCRv4, trained separately)
+#|        # reads the same page. The Chinese server model that was here read 29-60% of the numbers on Korean pages
+#|        # (CI bench 2026-12-11), so its disagreements said nothing about the page
 #|        "ppocr_num": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
-#|                      "rec": "ch_PP-OCRv5_rec_server.onnx", "keys": "", "threads": 0, "max_side": 4000,
+#|                      "rec": "korean_PP-OCRv4_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
 #|                      "files": {}},
 #|        "tesseract": {"exe": "", "tessdata_dir": "", "langs": "kor+eng", "oem": 1, "psm": 6,
 #|                      "files": {}},  # {"exe": sha256, "kor.traineddata": sha256, ...}
@@ -4032,24 +4036,21 @@ if __name__ == "__main__":
 #|}
 #|$json = $result | ConvertTo-Json -Depth 8 -Compress
 #|[System.IO.File]::WriteAllText($P.Out, $json, (New-Object System.Text.UTF8Encoding($false)))
-#!FILE portable/models.json 4e50c3df193143cc57ddf7ad226d57aca29d7326633077f54236a2f40515799a
+#!FILE portable/models.json 48504a83b279b9e1b7d9e2bb0d2e9885d6fd37fc3454e4e2db530beb3ea98611
 #|{
 #|  "comment": "ONNX models for the portable package. Hashes are the ones RapidOCR 3.10.x publishes in rapidocr/default_models.yaml; the build refuses a file whose SHA256 differs. Licence: Apache-2.0 (PaddleOCR PP-OCRv5, converted to ONNX by RapidAI).",
 #|  "source": "rapidocr 3.10.1 default_models.yaml (onnxruntime / PP-OCRv5)",
 #|  "license": "Apache-2.0",
 #|  "models": [
-#|    {"name": "ch_PP-OCRv5_det_mobile.onnx", "kind": "det", "use": "ppocr, ppocr_num (text detection, default)",
+#|    {"name": "ch_PP-OCRv5_det_mobile.onnx", "kind": "det", "use": "ppocr, ppocr_num (text detection)",
 #|     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
 #|     "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"},
-#|    {"name": "ch_PP-OCRv5_det_server.onnx", "kind": "det", "use": "optional larger detector (engines.ppocr.det)",
-#|     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_server.onnx",
-#|     "sha256": "0f8846b1d4bba223a2a2f9d9b44022fbc22cc019051a602b41a7fda9667e4cad"},
 #|    {"name": "korean_PP-OCRv5_rec_mobile.onnx", "kind": "rec", "use": "ppocr (Korean + digits + Latin)",
 #|     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/korean_PP-OCRv5_rec_mobile.onnx",
 #|     "sha256": "cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b"},
-#|    {"name": "ch_PP-OCRv5_rec_server.onnx", "kind": "rec", "use": "ppocr_num (second reader for the number check; no Hangul)",
-#|     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_server.onnx",
-#|     "sha256": "e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a"}
+#|    {"name": "korean_PP-OCRv4_rec_mobile.onnx", "kind": "rec", "use": "ppocr_num (second Korean reader for the two-engine number check: an earlier model generation, trained separately)",
+#|     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv4/rec/korean_PP-OCRv4_rec_mobile.onnx",
+#|     "sha256": "ab151ba9065eccd98f884cf4d927db091be86137276392072edd4f9d43ad7426"}
 #|  ]
 #|}
 #!FILE portable/requirements-win64.txt 078fe0723331e30badebec3103dafb9a94ac78c0eb982d4c7f7ffdb8cc1fa1f0

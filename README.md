@@ -18,7 +18,7 @@ OCR은 완벽할 수 없다. 측정값은 `docs/measurements.md`에 있다.
 |---|---|---|
 | 추가 설치·추가 반입 없음 | zip 하나에 `python\`(임베디드 파이썬 3.14 + 라이브러리), `app\`, `models\`가 다 있음. pip·설치 프로그램·관리자 권한을 쓰지 않음 | `doctor`의 `python`·`libs` |
 | VC++ 런타임 | `msvcp140*.dll`·`vcruntime140*.dll`을 `python\`에 같이 넣음(앱 로컬). 시스템 재배포 패키지가 없어도 됨 | `doctor`의 `dlls`(모든 .pyd/.dll의 가져오기 DLL을 정적으로 대조), `vc_runtime`(실제로 읽힌 DLL 위치) |
-| 모델·렌더러 포함 | PP-OCRv5 한국어 인식·검출 모델 4개(해시 고정), PDFium(pypdfium2) | `doctor`의 `models`·`engines` |
+| 모델·렌더러 포함 | 검출 PP-OCRv5, 한국어 인식 PP-OCRv5·PP-OCRv4 모델 3개(해시 고정), PDFium(pypdfium2) | `doctor`의 `models`·`engines` |
 | 어느 폴더에 풀어도 동작 | 모든 경로가 묶음 기준 상대 경로(`{root}`), 파이썬 경로 파일(`._pth`)도 상대 경로 | CI가 `C:\오프라인 테스트\풀린 곳`에 풀어 시험 |
 | 첫 실행에도 내려받기 0건 | 라이브러리의 자동 내려받기를 끄고, OCR 작업 프로세스의 소켓 연결을 막음. 모델이 없으면 내려받지 않고 오류 | `doctor`의 `ocr`(실제 OCR 한 쪽), CI는 프록시를 죽은 주소로 두고 실행 |
 | 바뀐 파일 없음 | 모든 파일의 SHA-256 목록(`SHA256SUMS.txt`) | `doctor`의 `files` 또는 `package verify` |
@@ -77,12 +77,12 @@ MCP 도구: `ocr_doctor`, `ocr_engines`, `ocr_scan`, `ocr_run`(뒤에서 실행)
 | 엔진 | 설정 키 | 들어 있나 | 쓰임 |
 |---|---|---|---|
 | PP-OCRv5 한국어(ONNX) | `engines.ppocr` | 묶음에 포함(기본) | 본문. 검출 `ch_PP-OCRv5_det_mobile`, 인식 `korean_PP-OCRv5_rec_mobile` |
-| PP-OCRv5 서버 인식(ONNX) | `engines.ppocr_num` | 묶음에 포함 | 두 엔진 숫자 확인용 두 번째 판독(한글 없음, 숫자·영문용) |
+| PP-OCRv4 한국어(ONNX) | `engines.ppocr_num` | 묶음에 포함 | 두 엔진 숫자 확인용 두 번째 판독. 검출은 같고 인식 모델(`korean_PP-OCRv4_rec_mobile`)이 다르다 |
 | Windows.Media.Ocr | `engines.winocr` | Windows 구성 요소 | 한국어 OCR 언어 기능이 깔린 PC에서만. 보조 |
 | Tesseract | `engines.tesseract` | 없음(선택) | 보안팀이 따로 승인한 경우만. `exe`, `tessdata_dir` 지정 후 `engines pin` |
 | RapidOCR-json | `engines.rapidocr` | 없음(선택) | 외부 실행 파일을 쓰는 예전 방식 |
 
-검출기를 큰 모델로 바꾸려면: `ocr.cmd --work W config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx`.
+서버 검출기(`ch_PP-OCRv5_det_server`)와 중국어 서버 인식기는 CI 측정에서 더 나빠 묶음에서 뺐다(`docs/measurements.md` §5).
 쪽 그림은 `render.order` 순서(`pdfium` → `winpdf` → `command` → `embedded`)로 만든다. 묶음에서는 PDFium이 쓰인다.
 모델 해시는 `models\models.lock.json`으로 자동 고정되며, 다르면 그 엔진을 쓰지 않는다.
 

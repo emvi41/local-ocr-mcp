@@ -52,9 +52,11 @@ DEFAULT = {
         "ppocr": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
                   "rec": "korean_PP-OCRv5_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
                   "files": {}},
-        # second reader for the two-engine number check: a different model reads the same page
+        # second reader for the two-engine number check: another Korean model (PP-OCRv4, trained separately)
+        # reads the same page. The Chinese server model that was here read 29-60% of the numbers on Korean pages
+        # (CI bench 2026-12-11), so its disagreements said nothing about the page
         "ppocr_num": {"models_dir": "{root}/models", "det": "ch_PP-OCRv5_det_mobile.onnx",
-                      "rec": "ch_PP-OCRv5_rec_server.onnx", "keys": "", "threads": 0, "max_side": 4000,
+                      "rec": "korean_PP-OCRv4_rec_mobile.onnx", "keys": "", "threads": 0, "max_side": 4000,
                       "files": {}},
         "tesseract": {"exe": "", "tessdata_dir": "", "langs": "kor+eng", "oem": 1, "psm": 6,
                       "files": {}},  # {"exe": sha256, "kor.traineddata": sha256, ...}

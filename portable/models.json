@@ -3,17 +3,14 @@
   "source": "rapidocr 3.10.1 default_models.yaml (onnxruntime / PP-OCRv5)",
   "license": "Apache-2.0",
   "models": [
-    {"name": "ch_PP-OCRv5_det_mobile.onnx", "kind": "det", "use": "ppocr, ppocr_num (text detection, default)",
+    {"name": "ch_PP-OCRv5_det_mobile.onnx", "kind": "det", "use": "ppocr, ppocr_num (text detection)",
      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
      "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae"},
-    {"name": "ch_PP-OCRv5_det_server.onnx", "kind": "det", "use": "optional larger detector (engines.ppocr.det)",
-     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_server.onnx",
-     "sha256": "0f8846b1d4bba223a2a2f9d9b44022fbc22cc019051a602b41a7fda9667e4cad"},
     {"name": "korean_PP-OCRv5_rec_mobile.onnx", "kind": "rec", "use": "ppocr (Korean + digits + Latin)",
      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/korean_PP-OCRv5_rec_mobile.onnx",
      "sha256": "cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b"},
-    {"name": "ch_PP-OCRv5_rec_server.onnx", "kind": "rec", "use": "ppocr_num (second reader for the number check; no Hangul)",
-     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_server.onnx",
-     "sha256": "e09385400eaaaef34ceff54aeb7c4f0f1fe014c27fa8b9905d4709b65746562a"}
+    {"name": "korean_PP-OCRv4_rec_mobile.onnx", "kind": "rec", "use": "ppocr_num (second Korean reader for the two-engine number check: an earlier model generation, trained separately)",
+     "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv4/rec/korean_PP-OCRv4_rec_mobile.onnx",
+     "sha256": "ab151ba9065eccd98f884cf4d927db091be86137276392072edd4f9d43ad7426"}
   ]
 }

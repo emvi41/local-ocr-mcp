@@ -131,22 +131,24 @@ jobs:
             & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr,ppocr_num @deg | Write-Host
           }
 
-      - name: Bench with the server detector
+      - name: Quality gate on the bench pages (two Korean readers)
         continue-on-error: true
         env:
           HTTP_PROXY: http://127.0.0.1:9
           HTTPS_PROXY: http://127.0.0.1:9
         run: |
-          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wd"; $b = "$env:PKG\app\bench"
-          & $py -X utf8 $ocr --work $w config init | Out-Null
-          & $py -X utf8 $ocr --work $w config set engines.ppocr.det ch_PP-OCRv5_det_server.onnx
-          Write-Host "=== det_server: text-layer pages"
-          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-6p.pdf" --engines ppocr | Write-Host
-          Write-Host "=== det_server: image pages vs ground truth"
-          & $py -X utf8 $ocr --work $w bench --pdf "$b\welfare-img2p.pdf" --gt "$b\gt-img" --engines ppocr | Write-Host
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wg"; $b = "$env:PKG\app\bench"
+          foreach ($f in @("welfare-img2p.pdf", "welfare-6p.pdf")) {
+            Write-Host "=== run --force-ocr $f"
+            $out = & $py -X utf8 $ocr --work $w run --pdf "$b\$f" --force-ocr
+            $out | Write-Host
+            $res = (($out -join "`n") | ConvertFrom-Json).outputs.result_json
+            & $py -X utf8 -c "import json,sys; r=json.load(open(sys.argv[1],encoding='utf-8')); [print(p['page'], p['source'], p['quality']['gate'], p['quality']['reasons']) for p in r['pages']]" $res
+          }
 
       - name: Windows OCR (if the Korean OCR capability can be added on this runner)
         continue-on-error: true
+        timeout-minutes: 12   # Add-WindowsCapability ran 20+ minutes without finishing on 2026-12-11
         run: |
           try { Add-WindowsCapability -Online -Name "Language.OCR~~~ko-KR~0.0.1.0" | Out-Host } catch { Write-Host "capability: $_" }
           $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $b = "$env:PKG\app\bench"
