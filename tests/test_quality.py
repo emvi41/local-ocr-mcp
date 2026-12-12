@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from ocrkit import pdfscan, pipeline, prep, store, structure, tables, truth  # noqa: E402
+from ocrkit import gates, pdfscan, pipeline, prep, store, structure, tables, truth  # noqa: E402
 
 HAVE_CV = all(importlib.util.find_spec(m) for m in ("cv2", "numpy"))
 HAVE_PDFIUM = importlib.util.find_spec("pypdfium2") is not None
@@ -225,6 +225,20 @@ class TablesInPdf(unittest.TestCase):
             self.assertEqual([t["header_rows"] for t in p["tables"]], [t["header_rows"] for t in tp["tables"]])
         self.assertEqual(ok, cells)
         self.assertGreater(cells, 300)
+
+    def test_cell_reread_must_not_lose_numbers(self):
+        # holdout p486: the page reading had '1)' '2)' in a form cell; both readings of the cell lost them
+        cells = [{"row": 0, "col": 0, "source": "ocr", "text": "가 나", "check_text": "가 나", "reread": True},
+                 {"row": 0, "col": 1, "source": "ocr", "text": "3", "check_text": "3", "reread": True}]
+        pipeline.mark_lost(cells, ["1) 가 2) 나", "3"])
+        self.assertEqual(cells[0]["numbers_lost"], ["1", "2"])
+        self.assertNotIn("numbers_lost", cells[1])
+        self.assertEqual(gates.cell_numbers([{"cells": cells}], {}, True)["state"], "fail")
+        # a figure moved to the next cell by the cell reading is not lost
+        moved = [{"row": 0, "col": 0, "source": "ocr", "text": "", "reread": True},
+                 {"row": 0, "col": 1, "source": "ocr", "text": "12", "check_text": "12", "reread": True}]
+        pipeline.mark_lost(moved, ["12", ""])
+        self.assertFalse(any("numbers_lost" in c for c in moved))
 
     def test_cell_number_gate(self):
         from ocrkit import gates
@@ -663,6 +677,11 @@ class UnreadInk(unittest.TestCase):
             w = [{"text": "03개월 이상", "bbox": [4, 8, 270, 72]}]
             glyphs.ring_zero(w, page(draw))
             self.assertEqual(w[0]["text"], want)
+        # the bullet before a word (holdout p325 '○ 급여종류별' read '0급여종류별' on a 200-dpi scan)
+        for draw, want in ((ring, "○ 급여종류별"), (zero, "0급여종류별")):
+            w = [{"text": "0급여종류별", "bbox": [4, 16, 270, 64]}]
+            glyphs.ring_zero(w, page(draw))
+            self.assertEqual(w[0]["text"], want)
         other = [{"text": "0.5배", "bbox": [4, 16, 270, 64]}]
         glyphs.ring_zero(other, page(ring))
         self.assertEqual(other[0]["text"], "0.5배")
@@ -710,6 +729,39 @@ class UnreadInk(unittest.TestCase):
         apart = [{"text": "2", "bbox": [28, 36, 52, 64], "conf": .9, "line": 0},
                  dict(words[0], bbox=[18, 30, 400, 70]), words[1]]
         self.assertEqual([b["word"] for b in glyphs.find_badges(g, apart)], [2])
+
+    def test_page_number_in_a_grey_disc(self):
+        """A page number printed white in a light grey disc with no word beside it (guideline p38 '12' on a
+        200-dpi scan, left out by the reading): read again and put back as a line of its own in both readings,
+        only where both agree; a disc already read is left alone."""
+        import cv2
+        import numpy as np
+        from ocrkit import glyphs
+        g = np.full((300, 600), 255, np.uint8)
+        g[40:52, 60:500] = 0                                                   # body lines read
+        g[80:92, 60:500] = 0
+        cv2.circle(g, (60, 250), 22, 200, -1)                                  # the grey disc, white 12
+        cv2.putText(g, "12", (44, 261), cv2.FONT_HERSHEY_SIMPLEX, 0.8, 255, 2)
+        words = [{"text": "본문 첫 줄", "bbox": [56, 36, 504, 56], "conf": .95, "line": 0},
+                 {"text": "본문 둘째 줄", "bbox": [56, 76, 504, 96], "conf": .95, "line": 1}]
+        check = [{"text": "", "bbox": [56, 36, 504, 56], "line": 0, "same_box": True},
+                 {"text": "", "bbox": [56, 76, 504, 96], "line": 1, "same_box": True}]
+        found = glyphs.find_badges(g, words)
+        self.assertEqual([(b["word"], b["inside"]) for b in found], [(None, False)])
+        strip, rows = glyphs.badge_strip(found)
+
+        def at(text, conf=.99):
+            y = (rows[0][0] + rows[0][1]) / 2
+            return {"text": text, "bbox": [40, y - 10, 90, y + 10], "conf": conf}
+        w2, c2 = [dict(w) for w in words], [dict(c) for c in check]
+        self.assertEqual(glyphs.apply_badges(w2, c2, found, [at("12")], [at("12")], rows), 1)
+        self.assertEqual([(w["text"], w["line"]) for w in w2][-1], ("12", 2))
+        self.assertEqual([(c["text"], c["line"], c["same_box"]) for c in c2][-1], ("12", 2, True))
+        w3, c3 = [dict(w) for w in words], [dict(c) for c in check]
+        self.assertEqual(glyphs.apply_badges(w3, c3, found, [at("12")], [at("13")], rows), 0)   # disagree
+        self.assertEqual(len(w3), 2)
+        read = words + [{"text": "12", "bbox": [44, 240, 76, 262], "conf": .9, "line": 2}]
+        self.assertEqual(glyphs.find_badges(g, read), [])
 
     def test_item_numbers_lost_in_a_form_cell(self):
         """A form drawn as one big cell, read again without its item numbers ('1. 성명:' read '성명:', guideline

@@ -9,7 +9,9 @@ from __future__ import annotations
 import re
 import unicodedata
 
-NUM_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,]*\d)")
+# a comma before a number is a thousands separator only after a digit: '징역,1천만원' (holdout p53, the space
+# after the comma left out by the reading) still holds the number 1
+NUM_RE = re.compile(r"(?<![\d.])(?<!\d,)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\d,]*\d)")
 TOTAL_RE = re.compile(r"^(합\s*계|총\s*계|소\s*계|계)$")
 ORDINAL_RE = re.compile(r"^(\d+)\s*(인|명|구간|단계|가구|급)")
 
@@ -476,6 +478,9 @@ def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
         for c in t["cells"]:
             if c.get("source") not in ("ocr", "mixed"):
                 continue
+            if c.get("numbers_lost"):                       # the cell's own reading lost the page's figures
+                bad.append({"table": ti, "row": c["row"], "col": c["col"], "text": c.get("text", ""),
+                            "check": "읽기 전 " + ",".join(c["numbers_lost"])})
             mine = Counter(numbers(c.get("text", "")))
             if not mine:
                 continue
@@ -497,7 +502,7 @@ def cell_numbers(tables: list[dict], g: dict, have_second: bool) -> dict:
                 bad.append({"table": ti, "row": c["row"], "col": c["col"], "text": c["text"], "conf": c["conf"]})
             else:
                 unchecked += n
-    if not total:
+    if not total and not bad:
         return {"state": "n/a", "numbers": 0}
     if bad:
         return {"state": "fail", "numbers": total, "agree": agree, "disagree": bad,

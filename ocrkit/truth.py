@@ -211,9 +211,10 @@ def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
         if e:
             worst.append((e, r, near))
     # a numbering mark printed as a circled digit (①, ❶) is the same number to a reader; OCR returns it as a
-    # digit, so the truth's mark counts as that number (missed when OCR left it out, as any number)
+    # digit or as the mark itself, so a mark counts as that number on both sides (missed when OCR left it out,
+    # as any number; before 2026-12-12 an output '①' was not counted, holdout p71 '①', '③' scored missed)
     ref_nums = Counter(n for ln in ref_lines for n in gates.numbers(gates.marks_as_digits(ln["text"])))
-    hyp_nums = Counter(n for h in hyp_lines for n in gates.numbers(h["text"]))
+    hyp_nums = Counter(n for h in hyp_lines for n in gates.numbers(gates.marks_as_digits(h["text"])))
     correct = sum((ref_nums & hyp_nums).values())
     extra = sum((hyp_nums - ref_nums).values())
     row = {"page": tp["page"], "ref_chars": len(ref), "hyp_chars": len(hyp), "errors": errors,

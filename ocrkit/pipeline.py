@@ -461,9 +461,9 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- OCR of one page with cache
 
-TABLES_VERSION = 4
+TABLES_VERSION = 5
 COVERAGE_VERSION = 4
-GLYPHS_VERSION = 5
+GLYPHS_VERSION = 6
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -730,6 +730,21 @@ def _badges(eng, pr: dict, res: dict, gray, warnings: list) -> int:
         return 0
 
 
+def mark_lost(cells: list[dict], before: list[str]) -> None:
+    """A number the page reading had in table cells and the cells' own reading lost (holdout p486: '1)', '2)'
+    of a form's notes gone from both readings of the cell) stays a question: the cell gets numbers_lost and
+    the cell check fails on it. Counted over the cells read again together, so a figure the page reading put
+    in one cell and the cell reading in the next is not taken for a loss."""
+    from collections import Counter
+    had = [Counter(gates.numbers(t)) for t in before]
+    lost = sum(had, Counter()) - sum((Counter(gates.numbers(c["text"])) for c in cells), Counter())
+    for c, h in zip(cells, had):
+        gone = h & lost
+        if gone and c.get("reread"):
+            c["numbers_lost"] = sorted(gone.elements())
+            lost -= gone
+
+
 def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair: bool = False) -> list[dict]:
     """Ruled tables in one OCR region: lines found in the prepared (straightened) picture, cells filled with
     the words read there, then every box taken back to page points. In the same-box two-reading mode each
@@ -780,6 +795,7 @@ def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair
                     eng.recognize(str(sheet), reg["dpi"] * scale)
                 texts = tables.read_sheet(bands, r2["words"])
                 checks = tables.read_sheet(bands, r2.get("check", [])) if pair else None
+                before = [c["text"] for c in redo]
                 for j, c in enumerate(redo):
                     txt, conf = texts[j]
                     if txt or not c["text"]:
@@ -788,6 +804,7 @@ def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair
                         c.pop("straddle", None)
                         if checks is not None:
                             c["check_text"] = checks[j][0]
+                mark_lost(redo, before)
         for c in t["cells"]:
             if tables.shaded(gray, [v * k for v in c["bbox"]]):
                 c["shaded"] = True

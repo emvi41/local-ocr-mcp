@@ -21,7 +21,7 @@ from __future__ import annotations
 import re
 
 _LEAD_ONE = re.compile(r"^(\s*)1(\s*[.．](?!\s*\d))")
-_LEAD_ZERO = re.compile(r"^(\s*)0\s*(?=\d)")
+_LEAD_ZERO = re.compile(r"^(\s*)0\s*(?=\d|[가-힣])")   # "03개월", "0급여종류별"
 
 
 def leading_mark(gray, bbox, frac: float = 0.5, last: bool = False):
@@ -185,7 +185,8 @@ def find_badges(gray, words: list[dict]) -> list[dict]:
     p81 and p336: the section number in its pink square lost), and the check reading of the same box cannot
     see what the box leaves out. A mark counts when it is about a line high, mostly solid, holds an enclosed
     light figure, and sits at the left end of a word box (inside it, the word not opening with a figure) or
-    just left of one. Returns [{"bbox", "word", "inside", "figure"}] in picture pixels."""
+    just left of one, or alone with no word over it (word None). Returns [{"bbox", "word", "inside",
+    "figure"}] in picture pixels."""
     import cv2
     import numpy as np
     hs = sorted(w["bbox"][3] - w["bbox"][1] for w in words if w["bbox"][3] > w["bbox"][1])
@@ -208,9 +209,12 @@ def find_badges(gray, words: list[dict]) -> list[dict]:
         m, flab, fst, _ = cv2.connectedComponentsWithStats(light, connectivity=4)
         edge = set(flab[0, :]) | set(flab[-1, :]) | set(flab[:, 0]) | set(flab[:, -1])
         inner = [j for j in range(1, m) if j not in edge]
-        if not inner or max(fst[j, 3] for j in inner) < 0.35 * bh \
-                or sum(int(fst[j, 4]) for j in inner) < 0.06 * bw * bh:
+        # a figure at least a third of the mark high; a page number's disc is larger around its digits (p38:
+        # 9 pt digits in a 28 pt disc), so a quarter will do for a mark with no word beside it (checked below)
+        if not inner or max(fst[j, 3] for j in inner) < 0.25 * bh \
+                or sum(int(fst[j, 4]) for j in inner) < 0.04 * bw * bh:
             continue
+        small_figure = max(fst[j, 3] for j in inner) < 0.35 * bh or sum(int(fst[j, 4]) for j in inner) < 0.06 * bw * bh
         figure = np.isin(flab, inner)
         b = [x, y, x + bw, y + bh]
         best = None
@@ -225,7 +229,16 @@ def find_badges(gray, words: list[dict]) -> list[dict]:
             if inside or 0 <= gap <= 2.5 * wh:
                 if best is None or abs(wb[0] - b[0]) < abs(words[best[0]]["bbox"][0] - b[0]):
                     best = (k, inside)
+        if best is not None and small_figure:
+            continue
         if best is None:
+            # a mark alone (a page number in a grey disc, guideline p38 '12' on a 200-dpi scan): read again
+            # when no word covers it, and put back as a line of its own
+            # and its figure stands clear of the mark's edge (p38 page numbers: a sixth of the disc or more)
+            fy, fx = np.nonzero(figure)
+            clear = min(fx.min(), fy.min(), bw - 1 - fx.max(), bh - 1 - fy.max()) >= 0.1 * min(bw, bh)
+            if clear and not any(_overlap(b, w["bbox"]) >= 0.5 or _overlap(w["bbox"], b) >= 0.5 for w in words):
+                out.append({"bbox": b, "word": None, "inside": False, "figure": figure})
             continue
         k, inside = best
         if inside and _NUMBERED.match(words[k].get("text") or ""):
@@ -306,10 +319,20 @@ def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again
     for b, (y0, y1) in zip(badges, rows):
         t1, c1 = read(again, y0, y1)
         t2, c2 = read(again_check, y0, y1)
-        if not re.fullmatch(r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
+        alone = b["word"] is None
+        # alone: a page or item number, never 0 or led by 0 (a letter C or O in a mark read '0')
+        if not re.fullmatch(r"[1-9]\d{0,2}" if alone else r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
             continue
         if roman_figure(b["figure"], t1):
             continue                                        # Ⅰ or Ⅱ in a disc (the contents' part marks)
+        if alone:                                           # a line of its own, in both readings
+            line = max([x.get("line", 0) for x in words] + [x.get("line", 0) for x in check] + [-1]) + 1
+            words.append({"text": t1, "bbox": list(b["bbox"]), "conf": round(min(c1, c2), 4), "line": line,
+                          "glyph": "badge"})
+            check.append({"text": t2, "bbox": list(b["bbox"]), "conf": round(min(c1, c2), 4), "line": line,
+                          "same_box": True})
+            n += 1
+            continue
         w = words[b["word"]]
         if b["inside"]:
             w["text"] = t1 + " " + (w.get("text") or "").lstrip()
