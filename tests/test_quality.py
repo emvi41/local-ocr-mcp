@@ -548,6 +548,50 @@ class UnreadInk(unittest.TestCase):
         g[ring] = 0                                             # an icon: one shape
         self.assertEqual(coverage.uncovered(g, boxes), [])
 
+    def test_roman_one_read_as_digit_one(self):
+        """'Ⅰ. 사업 개요' read '1. 사업 개요' (both readings agree on a 1 the page does not print): the first mark
+        is looked at, and a plain bar or a bar with equal centred serifs is the numeral; a 1 with a flag at its
+        top left (with or without a base) stays a 1, and so does a mark too small to judge."""
+        import numpy as np
+        from ocrkit import glyphs
+
+        def page(draw, h=40):
+            g = np.full((80, 300), 255, np.uint8)
+            draw(g, h)
+            g[20 + h - 5:20 + h, 40:45] = 0                       # the full stop
+            for k in range(4):                                     # the words after it
+                g[20:20 + h, 70 + k * 50:70 + k * 50 + 30] = 0
+            return g
+
+        def bar(g, h):
+            g[20:20 + h, 10:16] = 0
+
+        def serif_bar(g, h):
+            g[20:20 + h, 14:19] = 0
+            g[20:24, 8:25] = 0
+            g[16 + h:20 + h, 8:25] = 0
+
+        def one(g, h):
+            g[20:20 + h, 14:20] = 0
+            for r in range(10):                                    # the flag, down to the left
+                g[20 + r:22 + r, 14 - r:14] = 0
+
+        def one_base(g, h):
+            one(g, h)
+            g[16 + h:20 + h, 6:28] = 0
+
+        for draw, want in ((bar, "Ⅰ. 사업 개요"), (serif_bar, "Ⅰ. 사업 개요"), (one, "1. 사업 개요"),
+                           (one_base, "1. 사업 개요")):
+            w = [{"text": "1. 사업 개요", "bbox": [4, 16, 270, 64]}]
+            glyphs.roman_one(w, page(draw))
+            self.assertEqual(w[0]["text"], want, draw.__name__)
+        small = [{"text": "1. 사업 개요", "bbox": [4, 16, 270, 44]}]
+        glyphs.roman_one(small, page(bar, h=20))
+        self.assertEqual(small[0]["text"], "1. 사업 개요")
+        other = [{"text": "1.5배 이하", "bbox": [4, 16, 270, 64]}, {"text": "10. 사업", "bbox": [4, 16, 270, 64]}]
+        glyphs.roman_one(other, page(bar))
+        self.assertEqual([x["text"] for x in other], ["1.5배 이하", "10. 사업"])
+
     def test_figure_left_out_before_a_line_read(self):
         # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
         # a bullet or a bracket there is not

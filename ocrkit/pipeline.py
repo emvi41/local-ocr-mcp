@@ -22,7 +22,7 @@ import re
 import time
 from pathlib import Path
 
-from . import __version__, config, coverage, engines, gates, pdfscan, prep, raster, store, structure
+from . import __version__, config, coverage, engines, gates, glyphs, pdfscan, prep, raster, store, structure
 
 CID_RE = re.compile(r"\(cid:\d+\)")
 UNKNOWN_GLYPH = "�"
@@ -454,6 +454,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 4
 COVERAGE_VERSION = 3
+GLYPHS_VERSION = 1
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -527,6 +528,7 @@ def _settings_key(settings: dict, names: list[str], status: dict, dpi: int) -> s
     parts = {"dpi": dpi, "render": settings["render"], "prep": prep.settings_of(settings),
              "tables": [TABLES_VERSION, settings.get("tables")],
              "coverage": [COVERAGE_VERSION, settings.get("coverage"), settings["gates"].get("check_coverage", True)],
+             "glyphs": [GLYPHS_VERSION, settings.get("glyphs")],
              "engines": {n: settings["engines"].get(n) for n in names},
              "versions": {n: status.get(n, {}).get("version") for n in names}, "kit": __version__}
     return hashlib.sha256(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
@@ -604,6 +606,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     found_tables: list[dict] = []
     uncovered: list[dict] = []
     check_cov = settings["gates"].get("check_coverage", True)
+    roman_one = (settings.get("glyphs") or {}).get("roman_one", True)
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -612,6 +615,14 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
         for i, (reg, pr) in enumerate(zip(rendered["regions"], preps)):
             dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
             res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
+            gray = None
+            if roman_one or (n == todo[0] and check_cov):
+                try:
+                    gray = prep._load_gray(pr["path"])
+                except Exception as e:  # noqa: BLE001  (the checks on the picture are extra)
+                    rendered["warnings"].append(f"그림 다시 읽기 실패: {type(e).__name__}: {e}")
+            if roman_one and gray is not None:
+                glyphs.roman_one(res["words"], gray)          # 'Ⅰ.' read as '1.' (glyphs.py)
             rot = _rotation(pr, reg)
             for w in raster.to_points(prep.map_words(res["words"], pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
@@ -623,10 +634,10 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                 if rot:
                     w["rot"] = rot
                 chk.append(w)
-            if n == todo[0] and check_cov:
+            if n == todo[0] and check_cov and gray is not None:
                 # dark marks no word box covers: a line the detector missed (both readings use its boxes)
                 try:
-                    pieces = coverage.uncovered(prep._load_gray(pr["path"]), [w["bbox"] for w in res["words"]],
+                    pieces = coverage.uncovered(gray, [w["bbox"] for w in res["words"]],
                                                 settings.get("coverage"))
                     for p in raster.to_points(prep.map_words(pieces, pr["transform"]), reg):
                         uncovered.append({"bbox": p["bbox"], "fill": p["fill"]})
