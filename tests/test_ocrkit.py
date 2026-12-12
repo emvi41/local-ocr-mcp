@@ -347,6 +347,24 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual([t["bbox"][1] for t in p["tables"]], [200, 300])
         self.assertIn("이자소득 산정 예시", p["text"])
 
+    def test_grid_inside_one_word_is_not_a_table(self):
+        # guideline p497 cover '제10편': the title's big letters cut into a 22 pt 'table'; the cell over '0' read
+        # '-' and the page's 10 was lost. A grid within one word's box is that word's strokes; a real table of
+        # two rows next to it stays
+        from ocrkit import tables as tb
+
+        def grid(xs, ys):
+            return tb.grid([(y, xs[0], xs[-1]) for y in ys], [(x, ys[0], ys[-1]) for x in xs])
+        title = grid([298, 314, 327, 340, 352], [168, 185, 190])
+        real = grid([100, 200, 300], [300, 315, 330])
+        row = dict(_row("ocr", [], 0, False), tables=[title, real])
+        ocr = {"a": [W("제10편", 296, 166, 354, 191, line=0),
+                     W("구분", 105, 302, 150, 313, line=1), W("금액", 205, 302, 250, 313, line=1),
+                     W("이자", 105, 317, 150, 328, line=2), W("1,000", 205, 317, 250, 328, line=2)]}
+        p = pipeline.assemble(row, ocr, self.S, ["a"])
+        self.assertEqual([t["bbox"][1] for t in p["tables"]], [300])
+        self.assertIn("제10편", p["text"])
+
     def test_margin_tab_does_not_hold_but_body_does(self):
         lines = [{"text": f"본문 줄 {i}", "bbox": [90, 100 + 20 * i, 500, 112 + 20 * i]} for i in range(6)]
         tab = W("4", 530, 300, 541, 330, 0.11, line=7)  # upright, right of the body column

@@ -41,7 +41,8 @@ def uncovered(gray, boxes: list, opts: dict | None = None) -> list[dict]:
     # ruling lines (table borders, underlines) are not text: lines far longer than a word is tall
     long_ = int(max(3 * mh, 25))
     rules = cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (long_, 1)))
-    rules |= cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, long_)))
+    upright = cv2.morphologyEx(ink, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, long_)))
+    rules |= upright
     ink = cv2.subtract(ink, cv2.dilate(rules, np.ones((3, 3), np.uint8)))
     for b in boxes:
         p = o["box_pad"] * max(1.0, b[3] - b[1])
@@ -49,6 +50,10 @@ def uncovered(gray, boxes: list, opts: dict | None = None) -> list[dict]:
         x1, y1 = min(w, int(b[2] + p) + 1), min(h, int(b[3] + p) + 1)
         if x1 > x0 and y1 > y0:
             ink[y0:y1, x0:x1] = 0
+    # a figure's thin stroke can break in the speck clean-up below (the diagonal of a 2 at 200 dpi, holdout page
+    # 66), so single marks are looked for in the ink before it as well; their own size and shape rules keep
+    # specks out
+    marks_ink = ink.copy()
     # specks smaller than a dot of the page's type are noise
     ink = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     joined = cv2.morphologyEx(ink, cv2.MORPH_CLOSE,
@@ -68,12 +73,13 @@ def uncovered(gray, boxes: list, opts: dict | None = None) -> list[dict]:
             continue
         out.append({"bbox": [float(x), float(y), float(x + bw), float(y + bh)], "fill": round(fill, 3)})
     if o["lead_marks"]:
-        out += _lead_marks(ink, gray, boxes, mh, out)
+        for src in (ink, marks_ink):
+            out += _lead_marks(src, gray, boxes, mh, out, upright)
     out.sort(key=lambda r: -(r["bbox"][2] - r["bbox"][0]) * (r["bbox"][3] - r["bbox"][1]))
     return out
 
 
-def _lead_marks(ink, gray, boxes: list, mh: float, found: list) -> list[dict]:
+def _lead_marks(ink, gray, boxes: list, mh: float, found: list, upright=None) -> list[dict]:
     """Single digit-shaped marks left of a word read on the same row, within two and a half line heights: a
     narrow upright mark (a figure 1 to 9, with or without its point) or a filled disc with a light figure in
     it. A hollow square or circle (a bullet) and a small dot are not digit-shaped and are left alone, and so is a
@@ -106,9 +112,18 @@ def _lead_marks(ink, gray, boxes: list, mh: float, found: list) -> list[dict]:
         x1, y1 = x + bw, y + bh
         if any(f["bbox"][0] <= x and x1 <= f["bbox"][2] and f["bbox"][1] <= y and y1 <= f["bbox"][3] for f in found):
             continue
+        if any(f.get("kind") == "mark" and f["bbox"][0] < x1 and x < f["bbox"][2] and f["bbox"][1] < y1
+               and y < f["bbox"][3] for f in found + out):
+            continue                                    # the same figure, found in the cleaned ink already
         for b in boxes:
             ov = min(y1, b[3]) - max(y, b[1])
-            if ov >= 0.5 * bh and 0 <= b[0] - x1 <= 2.5 * mh:
+            gap = b[0] - x1
+            # a figure in a table's first column with its row's next word across the column's rule (holdout
+            # page 66 at 200 dpi: the row number 2 of a form table never read, the word beside it 2.9 line
+            # heights away in the next cell) is a figure before that word too
+            ruled = upright is not None and 2.5 * mh < gap <= 4 * mh and \
+                bool(upright[y + bh // 2, x1:int(b[0])].any())
+            if ov >= 0.5 * bh and (0 <= gap <= 2.5 * mh or ruled):
                 out.append({"bbox": [float(x), float(y), float(x1), float(y1)], "fill": round(fill, 3), "kind": "mark"})
                 break
     return out

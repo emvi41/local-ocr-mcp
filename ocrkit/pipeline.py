@@ -367,6 +367,14 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["tables"] = [t for t in out["tables"] if not (
                 any(c.get("source") in ("ocr", "mixed") for c in t["cells"])
                 and t["bbox"][3] - t["bbox"][1] < mh)]
+        word_boxes = [w["bbox"] for w in free + covered_words] + layer_boxes
+        # a grid inside one word read on the page is that word's own strokes, not a table of rows: big title
+        # letters cut into 'cells' (guideline p497 '제10편': the cell over '0' read '-', the page's 10 lost;
+        # p142 '이자소득 산정 예시' at 10 pt, a line of the text layer). A real table of two rows or more never
+        # sits within one word's or one line's box
+        out["tables"] = [t for t in out["tables"] if not (
+            any(c.get("source") in ("ocr", "mixed") for c in t["cells"]) and any(_within_word(t["bbox"], b)
+                                                                               for b in word_boxes))]
         tboxes = [t["bbox"] for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
         if tboxes:
             ocr_tables = [t for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
@@ -461,8 +469,8 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- OCR of one page with cache
 
-TABLES_VERSION = 5
-COVERAGE_VERSION = 4
+TABLES_VERSION = 6
+COVERAGE_VERSION = 5
 GLYPHS_VERSION = 6
 
 
@@ -728,6 +736,13 @@ def _badges(eng, pr: dict, res: dict, gray, warnings: list) -> int:
     except Exception as e:  # noqa: BLE001  (an extra reading; the page stands without it)
         warnings.append(f"번호 표시 다시 읽기 실패: {type(e).__name__}: {e}")
         return 0
+
+
+def _within_word(tb: list, wb: list) -> bool:
+    """A table box that one word's box covers for at least seven tenths of its width and of its height."""
+    w = min(tb[2], wb[2]) - max(tb[0], wb[0])
+    h = min(tb[3], wb[3]) - max(tb[1], wb[1])
+    return w > 0 and h > 0 and w >= 0.7 * (tb[2] - tb[0]) and h >= 0.7 * (tb[3] - tb[1])
 
 
 def mark_lost(cells: list[dict], before: list[str]) -> None:

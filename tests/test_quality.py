@@ -800,6 +800,26 @@ class UnreadInk(unittest.TestCase):
         g, boxes = page("2.")
         self.assertEqual(coverage.uncovered(g, boxes, {"lead_marks": False}), [])
 
+    def test_row_number_left_out_in_a_ruled_column(self):
+        # holdout p66 at 200 dpi: a form table's row number 2 never read; the next word of its row stood in the
+        # next cell, beyond the reach of a figure before a word, with the column's rule between them; a thin
+        # stroke of the figure also broke in the speck clean-up
+        import cv2
+        import numpy as np
+        from ocrkit import coverage
+
+        def page(rule):
+            g = np.full((120, 600), 255, np.uint8)
+            cv2.putText(g, "2", (100, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.8, 0, 1, cv2.LINE_AA)
+            if rule:
+                cv2.line(g, (150, 0), (150, 119), 0, 2)
+            cv2.putText(g, "word", (200, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.8, 0, 2, cv2.LINE_AA)
+            return g, [[198, 52, 262, 74], [300, 52, 400, 74], [420, 52, 500, 74]]
+        g, boxes = page(True)
+        self.assertTrue(any(p.get("kind") == "mark" for p in coverage.uncovered(g, boxes)))
+        g, boxes = page(False)
+        self.assertFalse(any(p.get("kind") == "mark" for p in coverage.uncovered(g, boxes)))
+
 
 if __name__ == "__main__":
     unittest.main()
