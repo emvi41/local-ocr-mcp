@@ -416,7 +416,7 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         gate_rows["format"] = gates.number_format(gate_words)
         if g.get("check_coverage", True):
             gate_rows["coverage"] = coverage.gate(_unread(page_row.get("uncovered", []), layer_boxes,
-                                                          out["tables"]), g)
+                                                          out["tables"], layer_lines), g)
         if covered_words:
             gate_rows["layer"] = gates.layer_agreement(covered_words, layer_lines, float(g.get("number_min_conf", 0.90)))
         if g.get("check_tables", True):
@@ -483,7 +483,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 TABLES_VERSION = 6
-COVERAGE_VERSION = 6
+COVERAGE_VERSION = 7
 GLYPHS_VERSION = 9
 
 
@@ -581,7 +581,21 @@ def _item_numbers(text: str) -> int:
     return sum(1 for ln in text.splitlines() if _ITEM.match(ln))
 
 
-def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[dict]:
+def _layer_badge(b: list, layer_lines: list) -> bool:
+    """A badge whose figure the text layer holds (guideline p47 and 21 more mixed pages: the section number
+    '1' of '1 급여신청 주체' is text in the layer, drawn white on the pink square that starts left of it): a
+    layer line opening with a figure that starts inside the badge and shares at least half its height."""
+    bh = b[3] - b[1]
+    for ln in layer_lines:
+        lb = ln.get("bbox") or [0, 0, 0, 0]
+        ov = min(b[3], lb[3]) - max(b[1], lb[1])
+        if bh > 0 and ov >= 0.5 * min(bh, lb[3] - lb[1]) and b[0] <= lb[0] < b[2] \
+                and re.match(r"\s*[0-9①-⑳❶-❿➀-➓]", ln.get("text") or ""):
+            return True
+    return False
+
+
+def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict], layer_lines: list | None = None) -> list[dict]:
     """Pieces of unread ink (page points) that no other reading of the page holds: half or more under a text
     layer line, or inside a table cell that has text (a cell read again on its own), and they are read. A
     digit-shaped mark left out before a word (kind 'mark') inside a cell is held by the cell only when as many
@@ -607,6 +621,8 @@ def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[
     for p in pieces:
         b = p["bbox"]
         if layer_boxes and _covered(b, layer_boxes) >= 0.5:
+            continue
+        if p.get("kind") == "badge" and layer_lines and _layer_badge(b, layer_lines):
             continue
         k = cell_of(b)
         if k is not None:

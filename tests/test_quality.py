@@ -827,6 +827,21 @@ class UnreadInk(unittest.TestCase):
         cell["text"] = "1. 성명:\n2. 세대주 성명(시설명):\n3. 주소(소재지):\n「시행규칙」 제40조에 따라"
         self.assertEqual(pipeline._unread(marks + blot, [], tables_), [])
 
+    def test_badge_whose_figure_is_in_the_text_layer(self):
+        """A mixed page (guideline p47 and 21 more): the section number '1' of '1 급여신청 주체' is text in the
+        layer, drawn on a pink square that starts left of the line. The badge the picture reading could not
+        read back is the layer's figure, not a lost number; a badge before a line without a figure, or a line
+        that starts elsewhere, is still a question."""
+        badge = [{"bbox": [85, 191, 116, 219], "fill": 1.0, "kind": "badge"}]
+        lines = [{"bbox": [95.7, 197.7, 212.7, 216.7], "text": "1 급여신청  주체"}]
+        boxes = [ln["bbox"] for ln in lines]
+        self.assertEqual(pipeline._unread(badge, boxes, [], lines), [])
+        self.assertEqual(len(pipeline._unread(badge, boxes, [], [dict(lines[0], text="급여신청  주체")])), 1)
+        self.assertEqual(len(pipeline._unread(badge, boxes, [], [dict(lines[0], bbox=[130, 197.7, 212.7, 216.7])])), 1)
+        self.assertEqual(len(pipeline._unread(badge, boxes, [])), 1)
+        blot = [{"bbox": [85, 191, 116, 219], "fill": .4}]            # only a badge is the layer's figure
+        self.assertEqual(len(pipeline._unread(blot, boxes, [], lines)), 1)
+
     def test_figure_left_out_before_a_line_read(self):
         # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
         # a bullet or a bracket there is not
