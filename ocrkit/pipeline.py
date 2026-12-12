@@ -454,7 +454,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 4
 COVERAGE_VERSION = 4
-GLYPHS_VERSION = 3
+GLYPHS_VERSION = 4
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -542,11 +542,21 @@ def in_tables(b, tables_: list[dict]) -> bool:
     return any(_inside(pt, t.get("outline") or t["bbox"]) for t in tables_)
 
 
+_ITEM = re.compile(r"^\s*[\[(（]?\s*(\d{1,3}|[①-⑳❶-➓])\s*[.)．）]?")
+
+
+def _item_numbers(text: str) -> int:
+    """How many lines of a cell's reading open with a number (an item number '1.', '2)', '(3)', '①'): a mark
+    left out before a word stands for one of these, not for a number inside a sentence ('제40조')."""
+    return sum(1 for ln in text.splitlines() if _ITEM.match(ln))
+
+
 def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[dict]:
     """Pieces of unread ink (page points) that no other reading of the page holds: half or more under a text
     layer line, or inside a table cell that has text (a cell read again on its own), and they are read. A
-    digit-shaped mark left out before a word (kind 'mark') inside a cell is held by the cell only when the
-    cell's reading has at least as many numbers as the cell has such marks: a form drawn as one big cell
+    digit-shaped mark left out before a word (kind 'mark') inside a cell is held by the cell only when as many
+    lines of the cell's reading open with a number as the cell has such marks (numbers inside sentences, such
+    as '제40조' in the same form, do not count): a form drawn as one big cell
     ('1. 성명:' .. '5. 제출용도:', guideline p457) read again without its item numbers still loses them."""
     cells = [c for t in tables_ for c in t.get("cells", []) if (c.get("text") or "").strip()]
 
@@ -570,7 +580,7 @@ def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[
             continue
         k = cell_of(b)
         if k is not None:
-            if p.get("kind") != "mark" or len(gates.numbers(cells[k].get("text") or "")) >= marks[k]:
+            if p.get("kind") != "mark" or _item_numbers(cells[k].get("text") or "") >= marks[k]:
                 continue
         out.append(p)
     return out

@@ -306,6 +306,7 @@ jobs:
                 foreach ($x in $p.worst_lines) { Write-Host "$tag-LINE $k p$orig errors=$($x.errors) truth=$($x.truth) closest=$($x.closest)" }
                 if ($p.gate -eq "pass" -and ($p.wrong_numbers.Count + $p.missed_numbers.Count) -gt 0) {
                   foreach ($x in $p.ocr_spans) { if ($x.text -match '\d') { Write-Host "$tag-SPAN $k p$orig bbox=$($x.bbox -join ',') margin=$($x.margin) table=$($x.table) text=$($x.text)" } }
+                  foreach ($x in $p.uncovered) { Write-Host "$tag-UNREAD $k p$orig bbox=$($x.bbox -join ',') kind=$($x.kind)" }
                 }
               }
             }

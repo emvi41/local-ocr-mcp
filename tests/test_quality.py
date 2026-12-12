@@ -624,6 +624,12 @@ class UnreadInk(unittest.TestCase):
             w = [{"text": "03개월 이상", "bbox": [4, 16, 270, 64]}]
             glyphs.ring_zero(w, page(draw))
             self.assertEqual(w[0]["text"], want, draw.__name__)
+        # the bullet half as high as the letters, in a box drawn loose around the line (p81 at 200 dpi)
+        small = lambda g: cv2.circle(g, (25, 44), 12, 0, 1)                     # noqa: E731
+        for draw, want in ((small, "○ 3개월 이상"), (zero, "03개월 이상")):
+            w = [{"text": "03개월 이상", "bbox": [4, 8, 270, 72]}]
+            glyphs.ring_zero(w, page(draw))
+            self.assertEqual(w[0]["text"], want)
         other = [{"text": "0.5배", "bbox": [4, 16, 270, 64]}]
         glyphs.ring_zero(other, page(ring))
         self.assertEqual(other[0]["text"], "0.5배")
@@ -666,6 +672,11 @@ class UnreadInk(unittest.TestCase):
         self.assertEqual(glyphs.apply_badges(w3, c3, found, [at(0, "2", .5)], [at(0, "2")], rows), 0)
         read = [dict(words[0], text="2 주 소득자가 사망", bbox=[18, 30, 400, 70]), words[1]]
         self.assertEqual([b["word"] for b in glyphs.find_badges(g, read)], [1])   # already read: left alone
+        # the figure read as a word of its own, the next word's box drawn over the badge (guideline p397:
+        # '4' and '보장방안' whose box starts at the badge): left alone, not put in front a second time
+        apart = [{"text": "2", "bbox": [28, 36, 52, 64], "conf": .9, "line": 0},
+                 dict(words[0], bbox=[18, 30, 400, 70]), words[1]]
+        self.assertEqual([b["word"] for b in glyphs.find_badges(g, apart)], [2])
 
     def test_item_numbers_lost_in_a_form_cell(self):
         """A form drawn as one big cell, read again without its item numbers ('1. 성명:' read '성명:', guideline
@@ -676,7 +687,11 @@ class UnreadInk(unittest.TestCase):
         marks = [{"bbox": [10, y, 16, y + 10], "fill": .4, "kind": "mark"} for y in (20, 60, 100)]
         blot = [{"bbox": [100, 200, 160, 210], "fill": .3}]
         self.assertEqual(len(pipeline._unread(marks + blot, [], tables_)), 3)
-        cell["text"] = "1. 성명: 2. 세대주 성명(시설명): 3. 주소(소재지):"
+        # numbers inside the form's sentences are not its item numbers (p457 at 300 dpi passed with 1 to 5
+        # left out: '제40조', '제2조제2호' in the same cell)
+        cell["text"] = "성명:\n세대주 성명(시설명):\n주소(소재지):\n「시행규칙」 제40조에 따라 제2조제2호에 따른"
+        self.assertEqual(len(pipeline._unread(marks + blot, [], tables_)), 3)
+        cell["text"] = "1. 성명:\n2. 세대주 성명(시설명):\n3. 주소(소재지):\n「시행규칙」 제40조에 따라"
         self.assertEqual(pipeline._unread(marks + blot, [], tables_), [])
 
     def test_figure_left_out_before_a_line_read(self):

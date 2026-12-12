@@ -233,7 +233,10 @@ def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
                          | ({"margin": True} if sp.get("margin") else {}) | ({"table": sp["table"]} if "table" in sp else {})
                          for sp in op.get("spans", []) if sp.get("source") == "ocr"],
            "noise": [{"bbox": [round(v) for v in n["bbox"]], "text": n.get("text", "")[:40], "conf": n.get("conf")}
-                     for n in op.get("noise", [])]}
+                     for n in op.get("noise", [])],
+           # unread ink the picture check found (page points), to see why a page with a number left out passed
+           "uncovered": [{"bbox": [round(v) for v in u["bbox"]], "kind": u.get("kind", "")}
+                         for u in op.get("uncovered", [])][:20]}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
     th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
     oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}

@@ -24,8 +24,9 @@ _LEAD_ONE = re.compile(r"^(\s*)1(\s*[.．](?!\s*\d))")
 _LEAD_ZERO = re.compile(r"^(\s*)0\s*(?=\d)")
 
 
-def leading_mark(gray, bbox):
-    """The first tall mark of a word box (picture pixels): a boolean numpy array cut to the mark, or None."""
+def leading_mark(gray, bbox, frac: float = 0.5):
+    """The first mark of a word box (picture pixels) at least frac of the box high: a boolean numpy array cut
+    to the mark, or None."""
     import cv2
     import numpy as np
     h_img, w_img = gray.shape[:2]
@@ -38,7 +39,7 @@ def leading_mark(gray, bbox):
     thr, _ = cv2.threshold(crop, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     ink = (crop <= thr).astype(np.uint8)                  # Otsu: above the threshold is paper
     n, lab, stats, _ = cv2.connectedComponentsWithStats(ink, connectivity=8)
-    tall = [i for i in range(1, n) if stats[i, cv2.CC_STAT_HEIGHT] >= 0.5 * (y1 - y0)
+    tall = [i for i in range(1, n) if stats[i, cv2.CC_STAT_HEIGHT] >= frac * (y1 - y0)
             and stats[i, cv2.CC_STAT_HEIGHT] < 0.98 * (y1 - y0) + 4]
     if not tall:
         return None
@@ -128,7 +129,9 @@ def ring_zero(words: list[dict], gray) -> int:
         if not _LEAD_ZERO.match(w.get("text") or ""):
             continue
         try:
-            ok = ring_bullet(leading_mark(gray, w["bbox"]))
+            # the bullet is about half the height of the letters, and a reading box drawn loose around the
+            # line (guideline p81 at 200 dpi: box 16 pt, ○ 7 pt) leaves it under half the box
+            ok = ring_bullet(leading_mark(gray, w["bbox"], 0.3))
         except Exception:  # noqa: BLE001  (a shape check only; the reading stands without it)
             ok = False
         if ok:
@@ -194,8 +197,10 @@ def find_badges(gray, words: list[dict]) -> list[dict]:
         k, inside = best
         if inside and _NUMBERED.match(words[k].get("text") or ""):
             continue                                        # the figure was read
-        if not inside and any(_overlap(b, w["bbox"]) >= 0.5 for w in words):
-            continue                                        # read as a word of its own
+        if any(j != k and (_overlap(b, w["bbox"]) >= 0.5 or _overlap(w["bbox"], b) >= 0.5)
+               for j, w in enumerate(words)):
+            continue                                        # read as a word of its own (p50, p253, p397:
+            #                                               the figure read apart, the heading box over it)
         out.append({"bbox": b, "word": k, "inside": inside, "figure": figure})
     return out
 
