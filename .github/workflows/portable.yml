@@ -308,6 +308,8 @@ jobs:
                   foreach ($x in $p.ocr_spans) { if ($x.text -match '\d' -or $x.text.Length -le 3) { Write-Host "$tag-SPAN $k p$orig bbox=$($x.bbox -join ',') margin=$($x.margin) table=$($x.table) text=$($x.text)" } }
                   foreach ($x in $p.uncovered) { Write-Host "$tag-UNREAD $k p$orig bbox=$($x.bbox -join ',') kind=$($x.kind)" }
                   foreach ($x in $p.noise) { Write-Host "$tag-NOISE $k p$orig bbox=$($x.bbox -join ',') conf=$($x.conf) text=$($x.text)" }
+                  foreach ($x in $p.raw_words) { Write-Host "$tag-RAW $k p$orig bbox=$($x.bbox -join ',') conf=$($x.conf) text=$($x.text)" }
+                  foreach ($x in $p.raw_uncovered) { Write-Host "$tag-RAWUNREAD $k p$orig bbox=$($x.bbox -join ',') kind=$($x.kind) fill=$($x.fill)" }
                 }
               }
             }

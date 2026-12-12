@@ -237,7 +237,8 @@ def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
                      for n in op.get("noise", [])],
            # unread ink the picture check found (page points), to see why a page with a number left out passed
            "uncovered": [{"bbox": [round(v) for v in u["bbox"]], "kind": u.get("kind", "")}
-                         for u in op.get("uncovered", [])][:20]}
+                         for u in (op.get("gates", {}).get("coverage", {}).get("uncovered")
+                                   or op.get("uncovered", []))][:20]}
     row["tables"] = score_tables(tp.get("tables", []), op.get("tables", []))
     th = {norm(h["text"]): h["level"] for h in tp.get("headings", [])}
     oh = {norm(h["text"]): h.get("level") for h in op.get("headings", [])}
@@ -312,6 +313,16 @@ def bench(work, pdf: str, truth_path: str, variants: str | None = None, engine_n
         sc = score(result, truth if kind == "pdf" or not want else
                    dict(truth, pages=[dict(p, page=i + 1) for i, p in enumerate(truth["pages"])]))
         sc["total"]["seconds_per_page"] = round((time.time() - t0) / max(1, len(result["pages"])), 1)
+        # a pass page with a number left out: the page's raw readings and the ink no word covered, from the
+        # page cache, to see where the number went without running the OCR again
+        for row in sc["pages"]:
+            if row.get("gate") == "pass" and row.get("missed_numbers"):
+                rec = store.read_json(store.doc_dir(work, result["doc_id"]) / "ocr" / f"p{row['page']:04d}.json") or {}
+                first = next(iter(rec.get("words", {}).values()), [])
+                row["raw_words"] = [{"bbox": [round(v) for v in w["bbox"]], "text": (w.get("text") or "")[:20],
+                                     "conf": w.get("conf")} for w in first][:200]
+                row["raw_uncovered"] = [{"bbox": [round(v) for v in u["bbox"]], "kind": u.get("kind", ""),
+                                         "fill": u.get("fill")} for u in rec.get("uncovered", [])][:40]
         sc["total"]["quality"] = summ["quality"]
         out["runs"][kind] = sc
         if progress:
