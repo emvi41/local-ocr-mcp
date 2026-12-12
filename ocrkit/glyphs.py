@@ -374,10 +374,15 @@ def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again
         if not re.fullmatch(r"[1-9]\d{0,2}" if alone else r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
             roman = any(re.fullmatch(r"[IVXⅠ-Ⅻ]+", t) for t in (t1, t2)) or \
                 roman_figure(b["figure"], t1 if re.fullmatch(r"\d+", t1) else "1")
-            if not alone and not roman:
+            w = words[b["word"]] if not alone else {}
+            text_line = (w.get("conf") or 0.0) >= 0.8 and \
+                len(re.findall(r"[가-힣]", w.get("text") or "")) >= 2
+            if not alone and not roman and text_line:
                 # a figure seen opening a line and not read back: the number is still missing (guideline p50
                 # at 300 dpi: ❷ and ❼ left out of their lines, the strip readings not agreeing), so the page
-                # must not pass on it; a mark alone may be an icon and is left as it is
+                # must not pass on it. A mark alone may be an icon and is left as it is, and so is a mark before
+                # anything but a line of Korean text read with confidence (a face in a drawing on the part
+                # pages p26, p246, p496, beside a scrap the drawing was read as)
                 b["unread"] = True
             continue
         if roman_figure(b["figure"], t1):

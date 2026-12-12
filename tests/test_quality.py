@@ -771,6 +771,11 @@ class UnreadInk(unittest.TestCase):
         _, rows = glyphs.badge_strip(found)
         self.assertEqual(glyphs.apply_badges([dict(words[0])], [dict(check[0])], found, [], [], rows), 0)
         self.assertTrue(found[0].get("unread"))                 # no reading took it for 1: still a question
+        scrap = [dict(words[0], text="GW", conf=.6)]           # a mark before a scrap of a drawing: left alone
+        found = glyphs.find_badges(one, scrap)
+        _, rows = glyphs.badge_strip(found)
+        glyphs.apply_badges(scrap, [dict(check[0])], found, [], [], rows)
+        self.assertFalse(found[0].get("unread"))
 
     def test_page_number_in_a_grey_disc(self):
         """A page number printed white in a light grey disc with no word beside it (guideline p38 '12' on a
