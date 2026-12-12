@@ -213,7 +213,7 @@ jobs:
   truth:
     needs: build
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -287,21 +287,26 @@ jobs:
           HTTPS_PROXY: http://127.0.0.1:9
         run: |
           $env:PATH = "C:\Windows\System32;C:\Windows"
-          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"; $w = "$env:RUNNER_TEMP\wr"
-          $t = Get-Content -Raw -Encoding utf8 src\bench\real\truth.json | ConvertFrom-Json
-          $pages = ($t.pages | ForEach-Object { $_.page }) -join ","
+          $py = "$env:PKG\python\python.exe"; $ocr = "$env:PKG\app\ocr.py"
           $pdf = (Get-ChildItem src\guides\*.pdf | Select-Object -First 1).FullName
-          $out = & $py -X utf8 $ocr --work $w truth bench --pdf $pdf --truth src\bench\real\truth.json --pages $pages --variants img300,scan200,scan150,skew3
-          $r = ($out -join "`n") | ConvertFrom-Json
-          Write-Host "REALTRUTH-SUMMARY $($r.summary | ConvertTo-Json -Compress -Depth 5)"
-          $order = $pages -split ","
-          foreach ($k in $r.runs.PSObject.Properties.Name) {
-            foreach ($p in $r.runs.$k.pages) {
-              $orig = $order[[int]$p.page - 1]
-              Write-Host "REALTRUTH-PAGE $k p$orig cer=$($p.cer) gate=$($p.gate) nums=$($p.numbers) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') cells=$($p.tables.cells_structure_ok)/$($p.tables.cells) reasons=$($p.reasons -join ' | ')"
-              foreach ($x in $p.worst_lines) { Write-Host "REALTRUTH-LINE $k p$orig errors=$($x.errors) truth=$($x.truth) closest=$($x.closest)" }
-              if ($p.gate -eq "pass" -and ($p.wrong_numbers.Count + $p.missed_numbers.Count) -gt 0) {
-                foreach ($x in $p.ocr_spans) { if ($x.text -match '\d') { Write-Host "REALTRUTH-SPAN $k p$orig bbox=$($x.bbox -join ',') margin=$($x.margin) table=$($x.table) text=$($x.text)" } }
+          # truth.json: the 40 pages the OCR was tuned on; holdout.json: 40 other pages never looked at while tuning
+          foreach ($set in @(@{tag="REALTRUTH"; file="truth.json"; variants="img300,scan200,scan150,skew3"},
+                             @{tag="HOLDOUT"; file="holdout.json"; variants="img300,scan200"})) {
+            $tag = $set.tag; $tf = "src\bench\real\$($set.file)"; $w = "$env:RUNNER_TEMP\w$tag"
+            $t = Get-Content -Raw -Encoding utf8 $tf | ConvertFrom-Json
+            $pages = ($t.pages | ForEach-Object { $_.page }) -join ","
+            $out = & $py -X utf8 $ocr --work $w truth bench --pdf $pdf --truth $tf --pages $pages --variants $set.variants
+            $r = ($out -join "`n") | ConvertFrom-Json
+            Write-Host "$tag-SUMMARY $($r.summary | ConvertTo-Json -Compress -Depth 5)"
+            $order = $pages -split ","
+            foreach ($k in $r.runs.PSObject.Properties.Name) {
+              foreach ($p in $r.runs.$k.pages) {
+                $orig = $order[[int]$p.page - 1]
+                Write-Host "$tag-PAGE $k p$orig cer=$($p.cer) gate=$($p.gate) nums=$($p.numbers) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') cells=$($p.tables.cells_structure_ok)/$($p.tables.cells) reasons=$($p.reasons -join ' | ')"
+                foreach ($x in $p.worst_lines) { Write-Host "$tag-LINE $k p$orig errors=$($x.errors) truth=$($x.truth) closest=$($x.closest)" }
+                if ($p.gate -eq "pass" -and ($p.wrong_numbers.Count + $p.missed_numbers.Count) -gt 0) {
+                  foreach ($x in $p.ocr_spans) { if ($x.text -match '\d') { Write-Host "$tag-SPAN $k p$orig bbox=$($x.bbox -join ',') margin=$($x.margin) table=$($x.table) text=$($x.text)" } }
+                }
               }
             }
           }
