@@ -1,7 +1,7 @@
 {
  "schema": "local-ocr/1",
  "kit": "0.2.0",
- "created": "2026-12-12 05:48:56",
+ "created": "2026-12-12 06:32:28",
  "source": {
   "path": "D:\\a\\local-ocr-mcp\\local-ocr-mcp\\guides\\2026 국민기초 생활보장 사업안내.pdf",
   "name": "2026 국민기초 생활보장 사업안내.pdf",
@@ -267,7 +267,7 @@
   "ocr_pages": 175,
   "check": "same_box"
  },
- "seconds": 1057.4,
+ "seconds": 1640.6,
  "pages": [
   {
    "page": 1,
@@ -34802,7 +34802,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "tables": [],
    "noise": [
@@ -34831,6 +34831,19 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
+    },
+    {
+     "source": "ocr_noise",
+     "engine": "ppocr",
+     "bbox": [
+      135.33,
+      387.78,
+      139.65,
+      391.62
+     ],
+     "text": "+",
+     "conf": 0.9949,
+     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -34994,7 +35007,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.932,
+     "conf": 0.9327,
      "size": 12.7,
      "running": true
     },
@@ -35057,39 +35070,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        175.88,
-        293.47,
-        204.2,
-        310.27
-       ],
-       "fill": 0.263
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -47322,7 +47319,7 @@
       447.77
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -47689,7 +47686,7 @@
       447.77
      ],
      "text": "2",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -47869,23 +47866,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -47900,18 +47882,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -53938,23 +53918,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        182.61,
-        116.14,
-        210.93
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -53981,18 +53946,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -61086,7 +61049,7 @@
       347.23
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -61533,7 +61496,7 @@
       347.23
      ],
      "text": "1",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "size": 11.0,
      "running": true
     },
@@ -117767,23 +117730,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -117798,18 +117746,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -120196,23 +120142,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.18,
-        190.77,
-        115.9,
-        219.09
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -120227,18 +120158,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -192443,23 +192372,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        99.1,
-        116.14,
-        127.42
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -192474,18 +192388,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -199389,23 +199301,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        99.1,
-        116.14,
-        127.42
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -199420,18 +199317,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -255117,7 +255012,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "tables": [],
    "noise": [
@@ -255146,6 +255041,19 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
+    },
+    {
+     "source": "ocr_noise",
+     "engine": "ppocr",
+     "bbox": [
+      135.33,
+      387.78,
+      139.65,
+      391.62
+     ],
+     "text": "+",
+     "conf": 0.9949,
+     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -255309,7 +255217,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.932,
+     "conf": 0.9327,
      "size": 12.7,
      "running": true
     },
@@ -255372,39 +255280,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        175.88,
-        293.47,
-        204.2,
-        310.27
-       ],
-       "fill": 0.263
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -256246,23 +256138,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -256277,18 +256154,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -286209,23 +286084,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -286240,18 +286100,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -295453,23 +295311,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -295484,18 +295327,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -326174,23 +326015,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -326205,18 +326031,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -329705,23 +329529,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -329736,18 +329545,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -345380,23 +345187,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -345411,18 +345203,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -353549,23 +353339,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -353580,18 +353355,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -359647,23 +359420,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -359692,18 +359450,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -369311,23 +369067,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        209.49,
-        116.14,
-        237.8
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -369342,18 +369083,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -378228,23 +377967,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        209.49,
-        116.14,
-        237.8
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -378259,18 +377983,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -383293,7 +383015,7 @@
       471.05
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -383485,7 +383207,7 @@
       471.05
      ],
      "text": "2",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -383616,23 +383338,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        209.49,
-        116.14,
-        237.8
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -383647,18 +383354,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -506722,7 +506427,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "tables": [],
    "noise": [
@@ -506751,6 +506456,19 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
+    },
+    {
+     "source": "ocr_noise",
+     "engine": "ppocr",
+     "bbox": [
+      135.33,
+      387.78,
+      139.65,
+      391.62
+     ],
+     "text": "+",
+     "conf": 0.9949,
+     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -506914,7 +506632,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.932,
+     "conf": 0.9327,
      "size": 12.7,
      "running": true
     },
@@ -506977,39 +506695,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        175.88,
-        293.47,
-        204.2,
-        310.27
-       ],
-       "fill": 0.263
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -508772,23 +508474,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.18,
-        209.25,
-        115.9,
-        237.56
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -508803,18 +508490,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -514809,23 +514494,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        209.49,
-        116.14,
-        237.8
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -514840,18 +514510,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -521630,23 +521298,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        199.89,
-        116.14,
-        228.2
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -521689,18 +521342,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -525637,23 +525288,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        191.01,
-        116.14,
-        219.33
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -525668,18 +525304,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -529992,7 +529626,7 @@
       619.58
      ],
      "text": "고객의 소리접수: 080-365-5000(핸드폰이용시 02-2008-5000)",
-     "conf": 0.9419,
+     "conf": 0.942,
      "size": 6.7
     },
     {
@@ -531847,23 +531481,8 @@
      "bad": []
     },
     "coverage": {
-     "state": "fail",
-     "pieces": 1,
-     "uncovered": [
-      {
-       "bbox": [
-        85.42,
-        181.41,
-        116.14,
-        209.73
-       ],
-       "fill": 1.0,
-       "kind": "badge"
-      }
-     ],
-     "reasons": [
-      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
-     ]
+     "state": "pass",
+     "pieces": 0
     },
     "layer": {
      "state": "pass",
@@ -531878,18 +531497,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
-    ]
+    "reasons": []
    },
    "headings": [
     {

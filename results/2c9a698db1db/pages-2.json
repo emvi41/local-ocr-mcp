@@ -47498,13 +47498,11 @@
    "measured_chars": 0,
    "ocr_chars": 46,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "spans": [
     {
@@ -47552,7 +47550,7 @@
       81.34,
       301.63
      ],
-     "conf": 0.932,
+     "conf": 0.9327,
      "chars": 2
     },
     {
@@ -47647,7 +47645,7 @@
       301.63
      ],
      "source": "ocr",
-     "conf": 0.932,
+     "conf": 0.9327,
      "engine": "ppocr",
      "size": 12.7,
      "running": true,
@@ -47755,15 +47753,13 @@
    "tables": [],
    "headings": [],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     }
    }
@@ -65975,10 +65971,8 @@
    "measured_chars": 561,
    "ocr_chars": 35,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -66193,7 +66187,7 @@
       116.14,
       447.77
      ],
-     "conf": 0.9996,
+     "conf": 0.9997,
      "chars": 1
     },
     {
@@ -66593,7 +66587,7 @@
       447.77
      ],
      "source": "ocr",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "engine": "ppocr",
      "size": 28.3,
      "running": true,
@@ -66933,7 +66927,7 @@
       447.77
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -67141,15 +67135,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -74930,10 +74922,8 @@
    "measured_chars": 720,
    "ocr_chars": 34,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "보이는 글자와 글자층의 위치 관계를 정하지 못함(일치 줄의 어긋남이 제각각)"
@@ -76362,15 +76352,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -84885,7 +84873,7 @@
       112.3,
       347.23
      ],
-     "conf": 0.9997,
+     "conf": 0.9996,
      "chars": 1
     },
     {
@@ -86120,7 +86108,7 @@
       347.23
      ],
      "source": "ocr",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "engine": "ppocr",
      "size": 11.0,
      "running": true,
@@ -87440,7 +87428,7 @@
       347.23
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -169570,10 +169558,8 @@
    "measured_chars": 491,
    "ocr_chars": 1,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -170596,15 +170582,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -172651,10 +172635,8 @@
    "measured_chars": 378,
    "ocr_chars": 38,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 1줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -173963,15 +173945,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -276539,10 +276519,8 @@
    "measured_chars": 693,
    "ocr_chars": 38,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 1줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -277747,15 +277725,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -287221,10 +287197,8 @@
    "measured_chars": 657,
    "ocr_chars": 38,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 1줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -288391,15 +288365,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -363415,13 +363387,11 @@
    "measured_chars": 0,
    "ocr_chars": 46,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "spans": [
     {
@@ -363469,7 +363439,7 @@
       81.34,
       301.63
      ],
-     "conf": 0.932,
+     "conf": 0.9327,
      "chars": 2
     },
     {
@@ -363564,7 +363534,7 @@
       301.63
      ],
      "source": "ocr",
-     "conf": 0.932,
+     "conf": 0.9327,
      "engine": "ppocr",
      "size": 12.7,
      "running": true,
@@ -363672,15 +363642,13 @@
    "tables": [],
    "headings": [],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     }
    }
@@ -364063,10 +364031,8 @@
    "measured_chars": 430,
    "ocr_chars": 33,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -365037,15 +365003,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -406474,10 +406438,8 @@
    "measured_chars": 638,
    "ocr_chars": 34,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 2개(글자 2)"
@@ -407634,15 +407596,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -420978,10 +420938,8 @@
    "measured_chars": 591,
    "ocr_chars": 34,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -422078,15 +422036,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -464613,10 +464569,8 @@
    "measured_chars": 616,
    "ocr_chars": 1,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -465395,15 +465349,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -469711,10 +469663,8 @@
    "measured_chars": 476,
    "ocr_chars": 33,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -470672,15 +470622,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -492468,10 +492416,8 @@
    "measured_chars": 600,
    "ocr_chars": 29,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -493503,15 +493449,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -504465,10 +504409,8 @@
    "measured_chars": 443,
    "ocr_chars": 1,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -505267,15 +505209,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -512787,10 +512727,8 @@
    "measured_chars": 522,
    "ocr_chars": 29,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -513794,15 +513732,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -527096,10 +527032,8 @@
    "measured_chars": 579,
    "ocr_chars": 30,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -528175,15 +528109,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -540504,10 +540436,8 @@
    "measured_chars": 454,
    "ocr_chars": 31,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -541535,15 +541465,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -548948,10 +548876,8 @@
    "measured_chars": 501,
    "ocr_chars": 1,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -549106,7 +549032,7 @@
       116.14,
       471.05
      ],
-     "conf": 0.9996,
+     "conf": 0.9997,
      "chars": 1
     },
     {
@@ -549388,7 +549314,7 @@
       471.05
      ],
      "source": "ocr",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "engine": "ppocr",
      "size": 28.3,
      "running": true,
@@ -549574,7 +549500,7 @@
       471.05
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -549714,15 +549640,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -720845,13 +720769,11 @@
    "measured_chars": 0,
    "ocr_chars": 46,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
+    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
    ],
    "spans": [
     {
@@ -720899,7 +720821,7 @@
       81.34,
       301.63
      ],
-     "conf": 0.932,
+     "conf": 0.9327,
      "chars": 2
     },
     {
@@ -720994,7 +720916,7 @@
       301.63
      ],
      "source": "ocr",
-     "conf": 0.932,
+     "conf": 0.9327,
      "engine": "ppocr",
      "size": 12.7,
      "running": true,
@@ -721102,15 +721024,13 @@
    "tables": [],
    "headings": [],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "table": "n/a"
     }
    }
@@ -721673,10 +721593,8 @@
    "measured_chars": 923,
    "ocr_chars": 32,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "보이는 글자와 글자층의 위치 관계를 정하지 못함(일치 줄의 어긋남이 제각각)",
@@ -723721,15 +723639,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -731701,10 +731617,8 @@
    "measured_chars": 477,
    "ocr_chars": 36,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 3줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌",
@@ -733071,15 +732985,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -742239,10 +742151,8 @@
    "measured_chars": 471,
    "ocr_chars": 2,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -743305,15 +743215,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -748730,10 +748638,8 @@
    "measured_chars": 399,
    "ocr_chars": 1,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
@@ -749392,15 +749298,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
@@ -753842,7 +753746,7 @@
       237.31,
       619.58
      ],
-     "conf": 0.9419,
+     "conf": 0.942,
      "chars": 40
     },
     {
@@ -755264,7 +755168,7 @@
       619.58
      ],
      "source": "ocr",
-     "conf": 0.9419,
+     "conf": 0.942,
      "engine": "ppocr",
      "size": 6.7,
      "size_basis": "box_height"
@@ -756180,10 +756084,8 @@
    "measured_chars": 725,
    "ocr_chars": 32,
    "quality": {
-    "gate": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
-    ]
+    "gate": "pass",
+    "reasons": []
    },
    "warnings": [
     "본문 밖 여백의 세로 글자 3줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌"
@@ -758677,15 +758579,13 @@
     }
    ],
    "gate": {
-    "result": "hold",
-    "reasons": [
-     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
-    ],
+    "result": "pass",
+    "reasons": [],
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "fail",
+     "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     }
