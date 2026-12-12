@@ -292,6 +292,20 @@ def number_format(words: list[dict]) -> dict:
             "reasons": ["자릿수 쉼표가 맞지 않는 숫자: " + ", ".join(b["text"] for b in bad[:8])]}
 
 
+def marks_as_digits(text: str) -> str:
+    """Circled numbering marks (①, ❶, ⑳) written as their digits: a reader sees the same number, and OCR
+    returns the mark as a digit."""
+    out = []
+    for ch in text or "":
+        if unicodedata.category(ch) == "No" and "CIRCLED" in unicodedata.name(ch, ""):
+            v = unicodedata.numeric(ch, None)
+            if v is not None and float(v).is_integer():
+                out.append(f" {int(v)} ")
+                continue
+        out.append(ch)
+    return "".join(out)
+
+
 def layer_agreement(covered_words: list[dict], text_lines: list[dict], min_conf: float = 0.90) -> dict:
     """Numbers OCR sees where the text layer also has text must match the text layer (a visible figure
     that differs from the hidden text layer is a known way PDFs mislead extraction).
@@ -307,7 +321,7 @@ def layer_agreement(covered_words: list[dict], text_lines: list[dict], min_conf:
         layer_nums = set()
         for ln in text_lines:
             if _overlap(w["bbox"], ln["bbox"], pad=0.5):
-                layer_nums.update(numbers(ln["text"]))
+                layer_nums.update(numbers(marks_as_digits(ln["text"])))
         for n in ns:
             if not layer_nums and (w.get("conf") is None or w["conf"] < min_conf):
                 weak.append({"value": n, "ocr_text": w["text"], "bbox": w["bbox"], "conf": w.get("conf")})

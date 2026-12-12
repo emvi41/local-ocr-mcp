@@ -389,8 +389,16 @@ class FalseHoldGuards(unittest.TestCase):
         self.assertEqual(got[0]["conf"], .8)
 
     def test_truth_reads_circled_marks_as_numbers(self):
-        from ocrkit import gates, truth
-        self.assertEqual(gates.numbers(truth._marks_as_digits("② 과거 ❶ 주 ⑳")), ["2", "1", "20"])
+        from ocrkit import gates
+        self.assertEqual(gates.numbers(gates.marks_as_digits("② 과거 ❶ 주 ⑳")), ["2", "1", "20"])
+        # guideline p197: the layer holds ①②③, OCR reads 1 2 3 over them; the same figures, no disagreement
+        layer = [{"text": "① 수급(권)자와 부양의무자가", "bbox": [100, 100, 400, 112]},
+                 {"text": "② 수급(권)자가 부양의무자의", "bbox": [100, 120, 400, 132]}]
+        words = [{"text": "1", "bbox": [100, 100, 108, 112], "conf": .99},
+                 {"text": "2", "bbox": [100, 120, 108, 132], "conf": .99}]
+        self.assertEqual(gates.layer_agreement(words, layer)["state"], "pass")
+        words[1]["text"] = "3"
+        self.assertEqual(gates.layer_agreement(words, layer)["disagree"][0]["value"], "3")
 
 
 class HeadingLevels(unittest.TestCase):

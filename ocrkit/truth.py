@@ -187,19 +187,6 @@ def score_tables(truth_tables: list[dict], out_tables: list[dict]) -> dict:
             "cell_cer": round(cell_err / max(1, cell_chars), 4), "extra_tables": len(out_tables) - len(used)}
 
 
-def _marks_as_digits(text: str) -> str:
-    import unicodedata
-    out = []
-    for ch in text or "":
-        if unicodedata.category(ch) == "No" and "CIRCLED" in unicodedata.name(ch, ""):
-            v = unicodedata.numeric(ch, None)
-            if v is not None and float(v).is_integer():
-                out.append(f" {int(v)} ")
-                continue
-        out.append(ch)
-    return "".join(out)
-
-
 def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
     ref_lines = tp["lines"]
     ref = _ordered(ref_lines)
@@ -225,7 +212,7 @@ def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
             worst.append((e, r, near))
     # a numbering mark printed as a circled digit (①, ❶) is the same number to a reader; OCR returns it as a
     # digit, so the truth's mark counts as that number (missed when OCR left it out, as any number)
-    ref_nums = Counter(n for ln in ref_lines for n in gates.numbers(_marks_as_digits(ln["text"])))
+    ref_nums = Counter(n for ln in ref_lines for n in gates.numbers(gates.marks_as_digits(ln["text"])))
     hyp_nums = Counter(n for h in hyp_lines for n in gates.numbers(h["text"]))
     correct = sum((ref_nums & hyp_nums).values())
     extra = sum((hyp_nums - ref_nums).values())
