@@ -370,6 +370,27 @@ class FalseHoldGuards(unittest.TestCase):
         self.assertFalse(pipeline._in_tab_column({"bbox": [300, 382, 330, 391]}, frame, tabs))   # body text
         self.assertFalse(pipeline._in_tab_column({"bbox": [505, 382, 512, 391]}, frame, tabs))   # other column
         self.assertFalse(pipeline._in_tab_column({"bbox": [518, 382, 527, 391]}, frame, []))     # no tabs
+        # a piece of the current part's wider tab starts just before the column (guideline p39: "4")
+        tabs2 = [[525, 134, 535, 150], [526, 254, 535, 271], [526, 495, 535, 509]]
+        self.assertTrue(pipeline._in_tab_column({"bbox": [518, 384, 525, 391]}, frame, tabs2))
+        self.assertFalse(pipeline._in_tab_column({"bbox": [505, 384, 512, 391]}, frame, tabs2))
+
+    def test_grouped_number_cut_after_comma_is_joined(self):
+        from ocrkit import gates
+        self.assertEqual(gates.mend_digit_groups("3,008, 132"), "3,008,132")
+        self.assertEqual(gates.mend_digit_groups("100, 200"), "100, 200")
+        self.assertEqual(gates.mend_digit_groups("3,008, 132, 5"), "3,008, 132, 5")
+        ws = [{"text": "3,008,", "bbox": [0, 0, 20, 10], "conf": .9, "line": 1},
+              {"text": "132", "bbox": [21, 0, 30, 10], "conf": .8, "line": 1},
+              {"text": "100,", "bbox": [40, 0, 50, 10], "conf": .9, "line": 1},
+              {"text": "200", "bbox": [51, 0, 60, 10], "conf": .9, "line": 1}]
+        got = pipeline._mend_words(ws)
+        self.assertEqual([w["text"] for w in got], ["3,008,132", "100,", "200"])
+        self.assertEqual(got[0]["conf"], .8)
+
+    def test_truth_reads_circled_marks_as_numbers(self):
+        from ocrkit import gates, truth
+        self.assertEqual(gates.numbers(truth._marks_as_digits("② 과거 ❶ 주 ⑳")), ["2", "1", "20"])
 
 
 class HeadingLevels(unittest.TestCase):
@@ -489,6 +510,21 @@ class UnreadInk(unittest.TestCase):
         g = coverage.gate(found, {})
         self.assertEqual(g["state"], "fail")
         self.assertEqual(coverage.gate(found, {"check_coverage": False})["state"], "n/a")
+
+    def test_solid_band_and_single_shape_are_not_text(self):
+        # guideline p142/p196: a solid coloured band; p322/p413: one drawn icon; neither is unread text
+        import numpy as np
+        from ocrkit import coverage
+        gray, boxes = self._page(0)
+        h = int(np.median([b[3] - b[1] for b in boxes]))
+        y = int(max(b[3] for b in boxes)) + 3 * h
+        g = gray.copy()
+        g[y:y + h, 100:100 + 12 * h] = 169                      # a pink band: full, no letters
+        cx = 100 + 20 * h
+        yy, xx = np.ogrid[:g.shape[0], :g.shape[1]]
+        ring = (np.hypot(yy - (y + h), xx - cx) < 1.5 * h) & (np.hypot(yy - (y + h), xx - cx) > 1.1 * h)
+        g[ring] = 0                                             # an icon: one shape
+        self.assertEqual(coverage.uncovered(g, boxes), [])
 
 
 if __name__ == "__main__":

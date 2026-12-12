@@ -15,6 +15,9 @@ DEFAULTS = {
     "height_range": [0.5, 1.8], # piece height as a share of the median height of the words read
     "min_fill": 0.12,           # dark share of the piece's box (a scrap of noise or a thin frame is lower)
     "box_pad": 0.25,            # words read are blanked out with this share of their height around them
+    "max_fill": 0.8,            # a piece darker than this is a filled box or band, not type (bold type is under 0.65)
+    "min_glyphs": 2,            # a line of type is several separate marks of about a letter's size; one blob,
+                                # one filled box or one drawing is not (guideline 2c9a698db1db p142·196·360·505)
 }
 
 
@@ -55,12 +58,24 @@ def uncovered(gray, boxes: list, opts: dict | None = None) -> list[dict]:
         x, y, bw, bh, _ = stats[i]
         if not (lo * mh <= bh <= hi * mh) or bw < o["min_width_lines"] * mh:
             continue
-        fill = float((ink[y:y + bh, x:x + bw] > 0).mean())
-        if fill < o["min_fill"]:
+        piece = ink[y:y + bh, x:x + bw]
+        fill = float((piece > 0).mean())
+        if fill < o["min_fill"] or fill > o["max_fill"]:
+            continue
+        if o["min_glyphs"] and _glyphs(piece, mh) < o["min_glyphs"]:
             continue
         out.append({"bbox": [float(x), float(y), float(x + bw), float(y + bh)], "fill": round(fill, 3)})
     out.sort(key=lambda r: -(r["bbox"][2] - r["bbox"][0]) * (r["bbox"][3] - r["bbox"][1]))
     return out
+
+
+def _glyphs(piece, mh: float) -> int:
+    """Separate marks in a piece that are sized like a letter or a digit (or a part of one): at least a third of
+    the line height tall and at most one and a half line heights wide."""
+    import cv2
+    import numpy as np
+    n, _, st, _ = cv2.connectedComponentsWithStats((piece > 0).astype(np.uint8), connectivity=8)
+    return sum(1 for i in range(1, n) if st[i, 3] >= 0.33 * mh and st[i, 2] <= 1.5 * mh)
 
 
 def gate(pieces: list[dict], g: dict) -> dict:

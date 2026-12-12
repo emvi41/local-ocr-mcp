@@ -14,6 +14,20 @@ TOTAL_RE = re.compile(r"^(합\s*계|총\s*계|소\s*계|계)$")
 ORDINAL_RE = re.compile(r"^(\d+)\s*(인|명|구간|단계|가구|급)")
 
 
+# a grouped number the recogniser cut after a comma ("3,008, 132", or "3,008," and "132" as two boxes): the
+# group after the comma has exactly three digits and the part before already holds a comma group, so a list
+# such as "100, 200" is left alone
+_SPLIT_GROUP = re.compile(r"(?<![\d,.])(\d{1,3}(?:,\d{3})+),\s+(\d{3})(?![\d,.])")
+
+
+def mend_digit_groups(text: str) -> str:
+    prev = None
+    while prev != text:
+        prev, text = text, _SPLIT_GROUP.sub(r"\1,\2", text)
+    return text
+
+
+
 def numbers(text: str) -> list[str]:
     """Normalized numeric values in text: '3,044,848' -> '3044848', '2.5' -> '2.5'."""
     out = []

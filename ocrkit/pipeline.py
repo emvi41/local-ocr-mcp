@@ -42,6 +42,36 @@ def _covered(b, boxes) -> float:
     return min(1.0, tot / a)
 
 
+_ENDS_GROUPED = re.compile(r"(?<![\d,.])\d{1,3}(?:,\d{3})+,$")
+_STARTS_GROUP = re.compile(r"^\d{3}(?![\d,.])")
+
+
+def _mend_words(words: list[dict] | None) -> list[dict] | None:
+    """Joins the two halves of a grouped number cut after a comma, inside one reading or across two boxes of
+    one line that touch (gap under half the line height)."""
+    if not words:
+        return words
+    out: list[dict] = []
+    for w in words:
+        t = w.get("text") or ""
+        fixed = gates.mend_digit_groups(t)
+        if fixed != t:
+            w = dict(w, text=fixed)
+        if out and out[-1].get("line") == w.get("line") and "line" in w:
+            a = out[-1]
+            h = max(a["bbox"][3] - a["bbox"][1], w["bbox"][3] - w["bbox"][1])
+            gap = w["bbox"][0] - a["bbox"][2]
+            if _ENDS_GROUPED.search(a["text"]) and _STARTS_GROUP.match(w["text"]) and -0.2 * h <= gap < 0.5 * h:
+                confs = [c for c in (a.get("conf"), w.get("conf")) if c is not None]
+                out[-1] = dict(a, text=a["text"] + w["text"],
+                               bbox=[min(a["bbox"][0], w["bbox"][0]), min(a["bbox"][1], w["bbox"][1]),
+                                     max(a["bbox"][2], w["bbox"][2]), max(a["bbox"][3], w["bbox"][3])],
+                               conf=min(confs) if confs else None)
+                continue
+        out.append(w)
+    return out
+
+
 def _lines_of(words: list[dict]) -> list[dict]:
     groups: dict = {}
     order = []
@@ -183,7 +213,17 @@ def _in_tab_column(ln: dict, frame, tab_cols: list) -> bool:
     x0, _, x1, _ = ln["bbox"]
     if not (x0 >= frame[1] or x1 <= frame[0]):
         return False
-    return any(min(x1, b[2]) - max(x0, b[0]) > 0.5 * (x1 - x0) for b in tab_cols)
+    if any(min(x1, b[2]) - max(x0, b[0]) > 0.5 * (x1 - x0) for b in tab_cols):
+        return True
+    # the tab of the current part is often drawn wider (a coloured block reaching toward the body), so a
+    # piece of it starts a little before the tabs' column: within three quarters of a tab width, same side
+    right = [b for b in tab_cols if b[0] >= frame[1]]
+    left = [b for b in tab_cols if b[2] <= frame[0]]
+    if x0 >= frame[1] and right:
+        return x0 >= min(b[0] for b in right) - 0.75 * max(b[2] - b[0] for b in right)
+    if x1 <= frame[0] and left:
+        return x1 <= max(b[2] for b in left) + 0.75 * max(b[2] - b[0] for b in left)
+    return False
 
 
 _MEANINGFUL = re.compile(r"[가-힣0-9A-Za-z]")
@@ -228,8 +268,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["tables"] = page_tables(page_row, bool(layer_lines), [], None)
             out["numbers"] = page_numbers(spans, out["tables"], None)
             return out
-        primary = ocr.get(engines_used[0]) or []
-        secondary = ocr.get(engines_used[1]) if len(engines_used) > 1 else None
+        primary = _mend_words(ocr.get(engines_used[0])) or []
+        secondary = _mend_words(ocr.get(engines_used[1])) if len(engines_used) > 1 else None
         ocr_lines = _lines_of(primary)
         if layer_lines:
             reg = register(ocr_lines, layer_lines)
@@ -264,9 +304,14 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             if _is_noise(ln, secondary, "kor" in str(settings.get("lang", ""))):
                 noise.append({k: v for k, v in span.items() if k != "words"} | {"source": "ocr_noise"})
                 continue
+            at_margin = _is_margin(ln, frame, ratio) or _in_tab_column(ln, frame, tab_cols)
             if _is_running(ln, bands or {}):
+                # section tabs repeat at the same place on many pages, so they are also running marks; they
+                # keep the margin flag too, so a reader can tell them from a running head in the body column
                 span["running"] = True
-            elif _is_margin(ln, frame, ratio) or _in_tab_column(ln, frame, tab_cols):
+                if at_margin:
+                    span["margin"] = True
+            elif at_margin:
                 span["margin"] = True
                 margin += 1
             else:
@@ -373,8 +418,8 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- OCR of one page with cache
 
-TABLES_VERSION = 3
-COVERAGE_VERSION = 1
+TABLES_VERSION = 4
+COVERAGE_VERSION = 2
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:

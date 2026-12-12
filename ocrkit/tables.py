@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import re
 
+from .gates import mend_digit_groups
+
 TOL = 2.0          # points: two lines closer than this are one line
 MIN_LEN = 6.0      # points: shorter strokes are not table lines
 MIN_CELL = 3.5     # points: grid lines closer than this (double rules) are merged
@@ -343,7 +345,7 @@ def _join(items: list[dict]) -> str:
                     s += " "
             s += it["text"]
             prev = it
-        lines.append(s.strip())
+        lines.append(mend_digit_groups(s.strip()))
     return "\n".join(ln for ln in lines if ln)
 
 
