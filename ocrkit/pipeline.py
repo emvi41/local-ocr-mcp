@@ -453,7 +453,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 TABLES_VERSION = 4
-COVERAGE_VERSION = 3
+COVERAGE_VERSION = 4
 GLYPHS_VERSION = 3
 
 
@@ -544,16 +544,34 @@ def in_tables(b, tables_: list[dict]) -> bool:
 
 def _unread(pieces: list[dict], layer_boxes: list, tables_: list[dict]) -> list[dict]:
     """Pieces of unread ink (page points) that no other reading of the page holds: half or more under a text
-    layer line, or inside a table cell that has text (a cell read again on its own), and they are read."""
-    cells = [c["bbox"] for t in tables_ for c in t.get("cells", []) if (c.get("text") or "").strip()]
+    layer line, or inside a table cell that has text (a cell read again on its own), and they are read. A
+    digit-shaped mark left out before a word (kind 'mark') inside a cell is held by the cell only when the
+    cell's reading has at least as many numbers as the cell has such marks: a form drawn as one big cell
+    ('1. 성명:' .. '5. 제출용도:', guideline p457) read again without its item numbers still loses them."""
+    cells = [c for t in tables_ for c in t.get("cells", []) if (c.get("text") or "").strip()]
+
+    def cell_of(b):
+        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        for k, c in enumerate(cells):
+            cb = c["bbox"]
+            if cb[0] <= cx <= cb[2] and cb[1] <= cy <= cb[3]:
+                return k
+        return None
+    marks: dict = {}
+    for p in pieces:
+        if p.get("kind") == "mark":
+            k = cell_of(p["bbox"])
+            if k is not None:
+                marks[k] = marks.get(k, 0) + 1
     out = []
     for p in pieces:
         b = p["bbox"]
         if layer_boxes and _covered(b, layer_boxes) >= 0.5:
             continue
-        cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-        if any(c[0] <= cx <= c[2] and c[1] <= cy <= c[3] for c in cells):
-            continue
+        k = cell_of(b)
+        if k is not None:
+            if p.get("kind") != "mark" or len(gates.numbers(cells[k].get("text") or "")) >= marks[k]:
+                continue
         out.append(p)
     return out
 
@@ -646,7 +664,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                     pieces = coverage.uncovered(gray, [w["bbox"] for w in res["words"]],
                                                 settings.get("coverage"))
                     for p in raster.to_points(prep.map_words(pieces, pr["transform"]), reg):
-                        uncovered.append({"bbox": p["bbox"], "fill": p["fill"]})
+                        uncovered.append({"bbox": p["bbox"], "fill": p["fill"]} | ({"kind": p["kind"]} if p.get("kind") else {}))
                 except Exception as e:  # noqa: BLE001  (an extra check; the reading stands without it)
                     rendered["warnings"].append(f"읽지 못한 글자 찾기 실패: {type(e).__name__}: {e}")
             if n == todo[0] and settings.get("tables", {}).get("raster", True):

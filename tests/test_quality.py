@@ -667,6 +667,18 @@ class UnreadInk(unittest.TestCase):
         read = [dict(words[0], text="2 주 소득자가 사망", bbox=[18, 30, 400, 70]), words[1]]
         self.assertEqual([b["word"] for b in glyphs.find_badges(g, read)], [1])   # already read: left alone
 
+    def test_item_numbers_lost_in_a_form_cell(self):
+        """A form drawn as one big cell, read again without its item numbers ('1. 성명:' read '성명:', guideline
+        p457): the digit-shaped marks found before the words stay unread unless the cell's reading has as many
+        numbers; other ink in a cell with text is the cell's."""
+        cell = {"bbox": [0, 0, 500, 500], "text": "성명: 세대주 성명(시설명): 주소(소재지):"}
+        tables_ = [{"cells": [cell]}]
+        marks = [{"bbox": [10, y, 16, y + 10], "fill": .4, "kind": "mark"} for y in (20, 60, 100)]
+        blot = [{"bbox": [100, 200, 160, 210], "fill": .3}]
+        self.assertEqual(len(pipeline._unread(marks + blot, [], tables_)), 3)
+        cell["text"] = "1. 성명: 2. 세대주 성명(시설명): 3. 주소(소재지):"
+        self.assertEqual(pipeline._unread(marks + blot, [], tables_), [])
+
     def test_figure_left_out_before_a_line_read(self):
         # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
         # a bullet or a bracket there is not
