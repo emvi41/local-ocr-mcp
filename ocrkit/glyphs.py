@@ -322,6 +322,13 @@ def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again
         alone = b["word"] is None
         # alone: a page or item number, never 0 or led by 0 (a letter C or O in a mark read '0')
         if not re.fullmatch(r"[1-9]\d{0,2}" if alone else r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
+            roman = any(re.fullmatch(r"[IVXⅠ-Ⅻ]+", t) for t in (t1, t2)) or \
+                roman_figure(b["figure"], t1 if re.fullmatch(r"\d+", t1) else "1")
+            if not alone and not roman:
+                # a figure seen opening a line and not read back: the number is still missing (guideline p50
+                # at 300 dpi: ❷ and ❼ left out of their lines, the strip readings not agreeing), so the page
+                # must not pass on it; a mark alone may be an icon and is left as it is
+                b["unread"] = True
             continue
         if roman_figure(b["figure"], t1):
             continue                                        # Ⅰ or Ⅱ in a disc (the contents' part marks)

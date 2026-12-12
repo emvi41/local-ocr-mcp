@@ -325,14 +325,27 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         ocr_spans, gate_words, noise, margin = [], [], [], 0
         ratio = float(g.get("margin_vertical_ratio", 1.5) or 0)
         frame = tab_column(kept, body_frame(layer_lines, ocr_lines), ratio)
-        tab_cols = [ln["bbox"] for ln in kept if _is_margin(ln, frame, ratio)]
+        # the side margin is beside the body's lines: a reading in the page's top or bottom tenth and beyond the
+        # body's first or last line is a page number or a running line, judged with the page (guideline p38, p81
+        # at 200 dpi: the page number '12' or '55', read 8 pt wide and 13 pt high, looked upright beside the
+        # column and went unchecked). Section tabs run beside the body, inside those bands
+        body = [ln["bbox"] for ln in layer_lines + kept if ln["bbox"][2] - ln["bbox"][0] > ln["bbox"][3] - ln["bbox"][1]
+                and frame and ln["bbox"][0] < frame[1] and ln["bbox"][2] > frame[0]]
+        ph = float(page_row.get("height") or 0)
+        beside = kept
+        if ph and len(body) >= 3:
+            top, bottom = min(b[1] for b in body), max(b[3] for b in body)
+            beside = [ln for ln in kept if not ((ln["bbox"][1] >= bottom and ln["bbox"][1] >= 0.9 * ph)
+                                               or (ln["bbox"][3] <= top and ln["bbox"][3] <= 0.1 * ph))]
+        tab_cols = [ln["bbox"] for ln in beside if _is_margin(ln, frame, ratio)]
         for ln in kept:
             span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
                     "conf": ln["conf"], "size": round(ln["bbox"][3] - ln["bbox"][1], 1), "words": ln["words"]}
             if _is_noise(ln, secondary, "kor" in str(settings.get("lang", ""))):
                 noise.append({k: v for k, v in span.items() if k != "words"} | {"source": "ocr_noise"})
                 continue
-            at_margin = _is_margin(ln, frame, ratio) or _in_tab_column(ln, frame, tab_cols)
+            at_margin = any(ln is b for b in beside) and (_is_margin(ln, frame, ratio)
+                                                          or _in_tab_column(ln, frame, tab_cols))
             if _is_running(ln, bands or {}):
                 # section tabs repeat at the same place on many pages, so they are also running marks; they
                 # keep the margin flag too, so a reader can tell them from a running head in the body column
@@ -470,8 +483,8 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- OCR of one page with cache
 
 TABLES_VERSION = 6
-COVERAGE_VERSION = 5
-GLYPHS_VERSION = 6
+COVERAGE_VERSION = 6
+GLYPHS_VERSION = 7
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -692,7 +705,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                 # dark marks no word box covers: a line the detector missed (both readings use its boxes)
                 try:
                     pieces = coverage.uncovered(gray, [w["bbox"] for w in res["words"]],
-                                                settings.get("coverage"))
+                                                settings.get("coverage")) + res.get("badges_unread", [])
                     for p in raster.to_points(prep.map_words(pieces, pr["transform"]), reg):
                         uncovered.append({"bbox": p["bbox"], "fill": p["fill"]} | ({"kind": p["kind"]} if p.get("kind") else {}))
                 except Exception as e:  # noqa: BLE001  (an extra check; the reading stands without it)
@@ -731,8 +744,11 @@ def _badges(eng, pr: dict, res: dict, gray, warnings: list) -> int:
         path = str(pr["path"]) + ".badges.png"
         prep._save(path, strip)
         again = eng.recognize(path, 300, check=True)
-        return glyphs.apply_badges(res["words"], res.setdefault("check", []), found, again["words"],
-                                   again.get("check", []), rows)
+        n = glyphs.apply_badges(res["words"], res.setdefault("check", []), found, again["words"],
+                                again.get("check", []), rows)
+        res["badges_unread"] = [{"bbox": list(b["bbox"]), "fill": 1.0, "kind": "badge"} for b in found
+                                if b.get("unread")]
+        return n
     except Exception as e:  # noqa: BLE001  (an extra reading; the page stands without it)
         warnings.append(f"번호 표시 다시 읽기 실패: {type(e).__name__}: {e}")
         return 0

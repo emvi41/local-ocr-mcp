@@ -365,6 +365,19 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual([t["bbox"][1] for t in p["tables"]], [300])
         self.assertIn("제10편", p["text"])
 
+    def test_page_number_below_the_body_is_not_a_margin_tab(self):
+        # guideline p81 at 200 dpi: the page number '55' read 8 pt wide and 13 pt high beyond the column's right
+        # edge looked upright and was left out of the checks; it lies below the body, in the page's bottom tenth
+        lines = [{"text": f"본문 줄 {i}", "bbox": [90, 100 + 80 * i, 480, 112 + 80 * i]} for i in range(7)]
+        row = dict(_row("mixed", lines), height=765, width=567)
+        tab = W("4", 530, 300, 541, 330, 0.11, line=7)
+        num = W("55", 483, 704, 491, 717, line=8)
+        p = pipeline.assemble(row, {"a": [tab, num], "b": [W("후", 530, 300, 541, 330, line=7),
+                                                          W("55", 483, 704, 491, 717, line=8)]}, self.S, ["a", "b"])
+        sp = {s_["text"]: s_ for s_ in p["spans"] if s_["source"] == "ocr"}
+        self.assertTrue(sp["4"].get("margin"))
+        self.assertFalse(sp["55"].get("margin"))
+
     def test_margin_tab_does_not_hold_but_body_does(self):
         lines = [{"text": f"본문 줄 {i}", "bbox": [90, 100 + 20 * i, 500, 112 + 20 * i]} for i in range(6)]
         tab = W("4", 530, 300, 541, 330, 0.11, line=7)  # upright, right of the body column

@@ -722,6 +722,8 @@ class UnreadInk(unittest.TestCase):
         w3, c3 = [dict(w) for w in words], [dict(c) for c in check]
         self.assertEqual(glyphs.apply_badges(w3, c3, found, [at(0, "2")], [at(0, "3")], rows), 0)  # disagree
         self.assertEqual(glyphs.apply_badges(w3, c3, found, [at(0, "2", .5)], [at(0, "2")], rows), 0)
+        # a figure seen and not read back stays a question (guideline p50: ❷ ❼ left out); the bar of Ⅰ does not
+        self.assertEqual([bool(b.get("unread")) for b in found], [True, False])
         read = [dict(words[0], text="2 주 소득자가 사망", bbox=[18, 30, 400, 70]), words[1]]
         self.assertEqual([b["word"] for b in glyphs.find_badges(g, read)], [1])   # already read: left alone
         # the figure read as a word of its own, the next word's box drawn over the badge (guideline p397:
@@ -760,6 +762,7 @@ class UnreadInk(unittest.TestCase):
         w3, c3 = [dict(w) for w in words], [dict(c) for c in check]
         self.assertEqual(glyphs.apply_badges(w3, c3, found, [at("12")], [at("13")], rows), 0)   # disagree
         self.assertEqual(len(w3), 2)
+        self.assertFalse(found[0].get("unread"))            # a mark alone may be an icon: no question on it
         read = words + [{"text": "12", "bbox": [44, 240, 76, 262], "conf": .9, "line": 2}]
         self.assertEqual(glyphs.find_badges(g, read), [])
 
