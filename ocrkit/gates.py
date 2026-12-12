@@ -59,6 +59,27 @@ def latin_roman(text: str) -> str | None:
     return str(v) if v else None
 
 
+_ROMAN_LATIN = {v: k for k, v in _ROMAN_VAL.items()}
+
+
+def _roman_signs(text: str, latin: bool = False) -> list[tuple[str, str]]:
+    """Each Roman numeral of text as (value, the digits a digit-only reader makes of it). A digit-only model
+    reads the strokes I of a numeral as ones and has no V or X (guideline p105, p283: 'IV' in a pink disc, read
+    'IV' by the first model and '1' by the check model), so Ⅳ is read '1', Ⅲ '111', Ⅴ nothing. A Latin numeral
+    opening a line counts with latin (a run of them on the page), or alone when it holds a V or an X: a lone
+    'I' may be the digit 1 misread, 'IV' is not."""
+    out = []
+    m = _LATIN_ROMAN.match(text or "")
+    if m and m.group(1) in _ROMAN_VAL and (latin or set(m.group(1)) & {"V", "X"}):
+        out.append((str(_ROMAN_VAL[m.group(1)]), "1" * m.group(1).count("I")))
+    for ch in text or "":
+        if 0x2160 <= ord(ch) <= 0x217B:
+            v = unicodedata.numeric(ch, None)
+            if v is not None and float(v).is_integer():
+                out.append((str(int(v)), "1" * _ROMAN_LATIN.get(int(v), "").count("I")))
+    return out
+
+
 def _roman_values(text: str, latin: bool = False) -> list[str]:
     """Values of the Unicode Roman numeral signs in text (Ⅰ U+2160 .. ⅻ U+217B): '1' for Ⅰ, '2' for Ⅱ. With
     latin, also a Latin-capital numeral opening the line (the caller decides the page has a run of them)."""
@@ -125,9 +146,15 @@ def match_numbers(mine, theirs, g: dict | None = None, text: str = "", check_tex
             bullets -= 1
         mine, theirs = +mine, +theirs
     if theirs:
-        for v in _roman_values(text, bool(g.get("_latin_roman"))):
+        for v, ones in _roman_signs(text, bool(g.get("_latin_roman"))):
             if theirs.get(v, 0) > 0:
                 theirs[v] -= 1
+            elif ones and theirs.get(ones, 0) > 0:
+                theirs[ones] -= 1
+        # a rule '│' kept by its shape (glyphs.bar_rule) at a word's end is the bar the check model reads '1'
+        rules = sum(1 for wd in text.split() if wd[:1] == "│" or wd[-1:] == "│")
+        if rules and theirs.get("1", 0) > 0:
+            theirs["1"] -= min(rules, theirs["1"])
         theirs = +theirs
     if g.get("separator_from_primary", True):
         for n in list(mine):

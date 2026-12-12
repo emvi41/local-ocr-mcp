@@ -327,6 +327,26 @@ class AssembleTests(unittest.TestCase):
         self.assertEqual(p["quality"]["gate"], "pass")
         self.assertTrue(p["spans"][0]["running"])
 
+    def test_grid_lower_than_a_line_is_not_a_table(self):
+        # guideline p142: a pink banner '이자소득 산정 예시' drawn with a rounded box gave a 'table' 10 pt high with
+        # five cells cut through its letters, and the stroke of 시 alone in a cell was read '1:'. A grid lower than
+        # the words holds no row of text; its words stay a page line. Tables of one or two text rows stay.
+        from ocrkit import tables as tb
+
+        def grid(xs, ys):
+            return tb.grid([(y, xs[0], xs[-1]) for y in ys], [(x, ys[0], ys[-1]) for x in xs])
+        thin = grid([104, 113, 124, 140, 146, 166], [107, 113, 117])
+        real = grid([100, 200, 300], [200, 215, 230])
+        one = grid([100, 200, 300], [300, 314])
+        row = dict(_row("ocr", [], 0, False), tables=[thin, real, one])
+        ocr = {"a": [W("이자소득 산정 예시", 100, 104, 170, 118, line=0),
+                     W("구분", 105, 202, 150, 213, line=1), W("금액", 205, 202, 250, 213, line=1),
+                     W("이자", 105, 217, 150, 228, line=2), W("1,000", 205, 217, 250, 228, line=2),
+                     W("합계", 105, 302, 150, 313, line=3), W("2,000", 205, 302, 250, 313, line=3)]}
+        p = pipeline.assemble(row, ocr, self.S, ["a"])
+        self.assertEqual([t["bbox"][1] for t in p["tables"]], [200, 300])
+        self.assertIn("이자소득 산정 예시", p["text"])
+
     def test_margin_tab_does_not_hold_but_body_does(self):
         lines = [{"text": f"본문 줄 {i}", "bbox": [90, 100 + 20 * i, 500, 112 + 20 * i]} for i in range(6)]
         tab = W("4", 530, 300, 541, 330, 0.11, line=7)  # upright, right of the body column
@@ -574,6 +594,18 @@ class CheckPathTests(unittest.TestCase):
         self.assertEqual((r["state"], r.get("disagree", [])), ("n/a", []))   # no number on the page, none missed
         alone = gates.number_agreement(prim[:2], [chk("1 조사의 개요", 0, 0)], None, {})
         self.assertEqual(alone["state"], "fail")
+        # the check model reads the I of 'IV' as 1 and has no V; 'IV' alone (p283) is numbering, a 4 is not read
+        ones = gates.number_agreement(prim, [chk("1 조사의 개요", 0, 0), chk("1 재산조사", 1, 20)], None, {})
+        self.assertEqual((ones["state"], ones.get("disagree", [])), ("n/a", []))
+        iv = gates.number_agreement(prim[2:], [chk("1 재산조사", 1, 20)], None, {})
+        self.assertEqual((iv["state"], iv.get("disagree", [])), ("n/a", []))
+        uni = gates.number_agreement([W("Ⅳ 재산조사", 0, 20, 60, 30, line=1)], [chk("1 재산조사", 1, 20)], None, {})
+        self.assertEqual(uni.get("disagree", []), [])
+        # what neither the value nor the strokes give stays a difference: 'IV' with a check 11 or 7, 'I' alone
+        # with a check 1
+        for t in ("11 재산조사", "7 재산조사"):
+            self.assertEqual(gates.number_agreement(prim[2:], [chk(t, 1, 20)], None, {})["state"], "fail", t)
+        self.assertEqual(gates.number_agreement(prim[:2], [chk("1 조사의 개요", 0, 0)], None, {})["state"], "fail")
 
     def test_check_reading_point_and_bullet(self):
         # the check model drops the point of 4.17% and reads the bullet ○ as a zero: the digits still agree,

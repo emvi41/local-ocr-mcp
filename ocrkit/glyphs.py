@@ -24,9 +24,9 @@ _LEAD_ONE = re.compile(r"^(\s*)1(\s*[.．](?!\s*\d))")
 _LEAD_ZERO = re.compile(r"^(\s*)0\s*(?=\d)")
 
 
-def leading_mark(gray, bbox, frac: float = 0.5):
-    """The first mark of a word box (picture pixels) at least frac of the box high: a boolean numpy array cut
-    to the mark, or None."""
+def leading_mark(gray, bbox, frac: float = 0.5, last: bool = False):
+    """The first mark of a word box (picture pixels) at least frac of the box high (with last, the last one): a
+    boolean numpy array cut to the mark, or None."""
     import cv2
     import numpy as np
     h_img, w_img = gray.shape[:2]
@@ -43,15 +43,16 @@ def leading_mark(gray, bbox, frac: float = 0.5):
             and stats[i, cv2.CC_STAT_HEIGHT] < 0.98 * (y1 - y0) + 4]
     if not tall:
         return None
-    i = min(tall, key=lambda k: stats[k, cv2.CC_STAT_LEFT])
+    i = max(tall, key=lambda k: stats[k, cv2.CC_STAT_LEFT] + stats[k, cv2.CC_STAT_WIDTH]) if last else \
+        min(tall, key=lambda k: stats[k, cv2.CC_STAT_LEFT])
     l, t, w, h = (int(stats[i, k]) for k in (cv2.CC_STAT_LEFT, cv2.CC_STAT_TOP, cv2.CC_STAT_WIDTH,
                                              cv2.CC_STAT_HEIGHT))
     return lab[t:t + h, l:l + w] == i
 
 
-def bar_shaped(mark, min_h: int = 16) -> bool:
-    """The mark is a Roman numeral one: a plain upright bar, or a bar with equal serifs centred on it at top
-    and bottom. The digit 1 (a flag at the top left, a base or none) is not."""
+def bar_shaped(mark, min_h: int = 16, serif: bool = True) -> bool:
+    """The mark is a Roman numeral one: a plain upright bar, or (with serif) a bar with equal serifs centred on
+    it at top and bottom. The digit 1 (a flag at the top left, a base or none) is not."""
     import numpy as np
     if mark is None:
         return False
@@ -68,7 +69,7 @@ def bar_shaped(mark, min_h: int = 16) -> bool:
     tw, bw = int(top.sum(axis=1).max()), int(bot.sum(axis=1).max())
     if w <= 1.3 * stem and tw <= 1.3 * stem and h >= 3 * w and abs(tw - bw) <= 0.25 * max(tw, bw):
         return True                                         # plain bar (gothic)
-    if tw < 2 * stem or bw < 2 * stem or abs(tw - bw) > 0.25 * max(tw, bw):
+    if not serif or tw < 2 * stem or bw < 2 * stem or abs(tw - bw) > 0.25 * max(tw, bw):
         return False
 
     def centre(part):
@@ -79,8 +80,15 @@ def bar_shaped(mark, min_h: int = 16) -> bool:
         return False                                        # the middle is not one upright stroke (a 2, a 7)
     stem_c = (cm[0] + cm[-1]) / 2.0
     tol = 0.15 * w
-    return abs(centre(top) - centre(bot)) <= tol and abs(centre(top) - stem_c) <= tol \
-        and abs(centre(bot) - stem_c) <= tol                # serifs equal and centred (myeongjo)
+    if not (abs(centre(top) - centre(bot)) <= tol and abs(centre(top) - stem_c) <= tol
+            and abs(centre(bot) - stem_c) <= tol):
+        return False
+
+    def even(part):                                         # a serif reaches out on both sides alike; the flag
+        cols = np.nonzero(part.any(axis=0))[0]              # of a 1 (guideline p386 '1개월' at 150 dpi: 3 px
+        a, b = cm[0] - cols[0], cols[-1] - cm[-1]           # left, 1 right) does not
+        return min(a, b) >= 1 and min(a, b) >= 0.5 * max(a, b)
+    return even(top) and even(bot)                          # serifs equal and centred (myeongjo)
 
 
 def ring_bullet(mark, min_h: int = 10) -> bool:
@@ -138,6 +146,31 @@ def ring_zero(words: list[dict], gray) -> int:
             w["text"] = _LEAD_ZERO.sub(lambda g: g.group(1) + "○ ", w["text"], count=1)
             w["glyph"] = "ring_bullet"
             n += 1
+    return n
+
+
+def bar_rule(words: list[dict], gray) -> int:
+    """Words that open or close with '|' whose mark there is a plain upright bar keep it as the rule '│' (U+2502):
+    a separator ('차례 | CONTENTS', guideline p3) that the digit-only check reading of the same box reads '1'.
+    The digit 1 of the page's type is not a plain bar (its flag; bar_shaped), so a 1 read as '|' stays '|'.
+    Changes the words in place; returns how many."""
+    n = 0
+    for w in words:
+        t = w.get("text") or ""
+        for last in (False, True):
+            s = t.rstrip() if last else t.lstrip()
+            if not s or s[-1 if last else 0] != "|":
+                continue
+            try:
+                ok = bar_shaped(leading_mark(gray, w["bbox"], 0.5, last), serif=False)
+            except Exception:  # noqa: BLE001  (a shape check only; the reading stands without it)
+                ok = False
+            if ok:
+                k = t.rfind("|") if last else t.find("|")
+                t = t[:k] + "│" + t[k + 1:]
+                w["text"] = t
+                w["glyph"] = "bar_rule"
+                n += 1
     return n
 
 

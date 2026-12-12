@@ -592,6 +592,39 @@ class UnreadInk(unittest.TestCase):
         glyphs.roman_one(other, page(bar))
         self.assertEqual([x["text"] for x in other], ["1.5배 이하", "10. 사업"])
 
+    def test_rule_after_a_word_is_not_a_one(self):
+        """'차례 | CONTENTS' (guideline p3): the first reading keeps the rule as '|', the digit-only check reading
+        of the same box reads '1'. A plain bar at the word's end is the rule '│' and pairs with that 1; a 1 with
+        a flag read as '|' stays '|' and the check's 1 stays a difference."""
+        import numpy as np
+        from ocrkit import gates, glyphs
+
+        def page(last):
+            g = np.full((80, 300), 255, np.uint8)
+            for k in range(2):                                     # the word before the rule
+                g[20:60, 20 + k * 50:20 + k * 50 + 30] = 0
+            last(g)
+            return g
+
+        def bar(g):
+            g[22:58, 140:144] = 0
+
+        def one(g):
+            g[20:60, 140:146] = 0
+            for r in range(10):
+                g[20 + r:22 + r, 140 - r:140] = 0
+
+        for draw, want in ((bar, "차례│"), (one, "차례|")):
+            w = [{"text": "차례|", "bbox": [16, 16, 150, 64], "line": 0}]
+            glyphs.bar_rule(w, page(draw))
+            self.assertEqual(w[0]["text"], want, draw.__name__)
+            chk = [{"text": "1", "bbox": [16, 16, 150, 64], "line": 0, "same_box": True}]
+            r = gates.number_agreement([dict(w[0], conf=.99)], chk, None, {})
+            self.assertEqual(r["state"], "n/a" if draw is bar else "fail", draw.__name__)
+        mid = [{"text": "가|나", "bbox": [16, 16, 150, 64], "line": 0}]
+        glyphs.bar_rule(mid, page(bar))
+        self.assertEqual(mid[0]["text"], "가|나")                  # only a word's first or last sign
+
     def test_round_bullet_read_as_zero(self):
         """'○ 3개월 이상' read '03개월 이상' by both readings (guideline p81 on a 200-dpi scan): a round hollow
         first mark is the bullet; a narrow 0, a 0 touching the next digit ('02.') and a filled dot stay."""

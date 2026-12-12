@@ -358,6 +358,15 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             out["tables"] = [t for t in out["tables"] if not (
                 any(c.get("source") in ("ocr", "mixed") for c in t["cells"])
                 and (t["bbox"][0] >= frame[1] - 2 or t["bbox"][2] <= frame[0] + 2))]
+        # a grid lower than the page's words holds no row of text: a banner drawn with a rounded box (guideline
+        # p142 '이자소득 산정 예시', a 10 pt grid cut into five 'cells' through its letters, the stroke of 시 read
+        # '1:'); its readings stay page lines. A one-row table is a line high and more, and stays
+        hs = sorted(w["bbox"][3] - w["bbox"][1] for w in free if w["bbox"][3] > w["bbox"][1])
+        if hs:
+            mh = hs[len(hs) // 2]
+            out["tables"] = [t for t in out["tables"] if not (
+                any(c.get("source") in ("ocr", "mixed") for c in t["cells"])
+                and t["bbox"][3] - t["bbox"][1] < mh)]
         tboxes = [t["bbox"] for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
         if tboxes:
             ocr_tables = [t for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
@@ -454,7 +463,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 4
 COVERAGE_VERSION = 4
-GLYPHS_VERSION = 4
+GLYPHS_VERSION = 5
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -637,6 +646,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     roman_one = (settings.get("glyphs") or {}).get("roman_one", True)
     ring_zero = (settings.get("glyphs") or {}).get("ring_zero", True)
     badges = (settings.get("glyphs") or {}).get("badges", True)
+    bar_rule = (settings.get("glyphs") or {}).get("bar_rule", True)
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -646,7 +656,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
             dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
             res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
             gray = None
-            if roman_one or ring_zero or badges or (n == todo[0] and check_cov):
+            if roman_one or ring_zero or badges or bar_rule or (n == todo[0] and check_cov):
                 try:
                     gray = prep._load_gray(pr["path"])
                 except Exception as e:  # noqa: BLE001  (the checks on the picture are extra)
@@ -655,6 +665,8 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                 glyphs.roman_one(res["words"], gray)          # 'Ⅰ.' read as '1.' (glyphs.py)
             if ring_zero and gray is not None:
                 glyphs.ring_zero(res["words"], gray)          # '○ 3개월' read as '03개월' (glyphs.py)
+            if bar_rule and gray is not None:
+                glyphs.bar_rule(res["words"], gray)           # '차례 | CONTENTS': the rule read '1' by the check
             if badges and pair and gray is not None:
                 _badges(eng, pr, res, gray, rendered["warnings"])  # ❶, a white figure in a pink square
             rot = _rotation(pr, reg)
