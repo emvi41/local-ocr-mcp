@@ -300,6 +300,9 @@ jobs:
               $orig = $order[[int]$p.page - 1]
               Write-Host "REALTRUTH-PAGE $k p$orig cer=$($p.cer) gate=$($p.gate) nums=$($p.numbers) missed=$($p.missed_numbers -join ' ') wrong=$($p.wrong_numbers -join ' ') cells=$($p.tables.cells_structure_ok)/$($p.tables.cells) reasons=$($p.reasons -join ' | ')"
               foreach ($x in $p.worst_lines) { Write-Host "REALTRUTH-LINE $k p$orig errors=$($x.errors) truth=$($x.truth) closest=$($x.closest)" }
+              if ($p.gate -eq "pass" -and ($p.wrong_numbers.Count + $p.missed_numbers.Count) -gt 0) {
+                foreach ($x in $p.ocr_spans) { if ($x.text -match '\d') { Write-Host "REALTRUTH-SPAN $k p$orig bbox=$($x.bbox -join ',') margin=$($x.margin) table=$($x.table) text=$($x.text)" } }
+              }
             }
           }
 

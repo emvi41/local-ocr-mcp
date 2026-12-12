@@ -1,5 +1,6 @@
 {
  "schema": "truth-1",
+ "margin_not_in_truth": true,
  "note": "text layer of 2026 국민기초 생활보장 사업안내.pdf; 40 of 360 text-layer pages, seed 2026",
  "doc_id": "2c9a698db1db",
  "pages": [

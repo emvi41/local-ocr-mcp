@@ -120,7 +120,7 @@ def _ordered(lines: list[dict]) -> str:
     return "".join(norm(ln["text"]) for ln in out)
 
 
-def _out_lines(page: dict) -> list[dict]:
+def _out_lines(page: dict, skip_margin: bool = False) -> list[dict]:
     """Output lines with boxes for ordering. A deskewed page's boxes are where the text is printed on the turned
     scan; for reading order they are taken on the page as it was read (turned back), as the pipeline does."""
     rot = None
@@ -128,7 +128,7 @@ def _out_lines(page: dict) -> list[dict]:
         rot = [page["deskew"]["angle"], *page["deskew"]["center"]]
     out = []
     for s in page.get("spans", []):
-        if not s.get("text"):
+        if not s.get("text") or (skip_margin and s.get("margin")):
             continue
         b = s["bbox"]
         if rot:
@@ -187,12 +187,12 @@ def score_tables(truth_tables: list[dict], out_tables: list[dict]) -> dict:
             "cell_cer": round(cell_err / max(1, cell_chars), 4), "extra_tables": len(out_tables) - len(used)}
 
 
-def score_page(tp: dict, op: dict | None) -> dict:
+def score_page(tp: dict, op: dict | None, skip_margin: bool = False) -> dict:
     ref_lines = tp["lines"]
     ref = _ordered(ref_lines)
     if op is None:
         return {"page": tp["page"], "missing": True, "ref_chars": len(ref), "errors": len(ref)}
-    hyp_lines = _out_lines(op)
+    hyp_lines = _out_lines(op, skip_margin)
     hyp = _ordered(hyp_lines)
     errors = edit_distance(ref, hyp)
     # line CER: each truth line against the closest output line
@@ -228,6 +228,7 @@ def score_page(tp: dict, op: dict | None) -> dict:
            # OCR spans of the page (box in points, height, text) and lines dropped as noise, to see where a
            # line went when one is missing
            "ocr_spans": [{"bbox": [round(v) for v in sp["bbox"]], "text": sp.get("text", "")[:40]}
+                         | ({"margin": True} if sp.get("margin") else {}) | ({"table": sp["table"]} if "table" in sp else {})
                          for sp in op.get("spans", []) if sp.get("source") == "ocr"],
            "noise": [{"bbox": [round(v) for v in n["bbox"]], "text": n.get("text", "")[:40], "conf": n.get("conf")}
                      for n in op.get("noise", [])]}
@@ -241,7 +242,11 @@ def score_page(tp: dict, op: dict | None) -> dict:
 
 def score(result: dict, truth: dict) -> dict:
     by = {p["page"]: p for p in result.get("pages", [])}
-    rows = [score_page(tp, by.get(tp["page"])) for tp in truth["pages"] if not result.get("pages") or tp["page"] in by]
+    # a truth taken from a text layer lacks the margin tabs drawn as pictures (tools/make_real_truth.py): the
+    # output's margin lines (kept in the text, left out of the page verdict) are then left out of the score too
+    skip = bool(truth.get("margin_not_in_truth"))
+    rows = [score_page(tp, by.get(tp["page"]), skip) for tp in truth["pages"]
+            if not result.get("pages") or tp["page"] in by]
     tot = Counter()
     for r in rows:
         for k in ("ref_chars", "errors", "line_errors", "line_chars", "numbers", "numbers_correct", "numbers_missed",

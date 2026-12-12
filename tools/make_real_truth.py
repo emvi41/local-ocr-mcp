@@ -45,7 +45,7 @@ def main() -> None:
                    "cells": [{k: c[k] for k in ("row", "col", "rowspan", "colspan", "text")} for c in t["cells"]]}
                   for t in p.get("tables", []) if t.get("cells")]
         pages.append({"page": p["page"], "lines": lines, "tables": tables, "headings": []})
-    out = {"schema": "truth-1", "note": f"text layer of {PureWindowsPath(r["source"].get("path", "guide")).name if isinstance(r.get('source'), dict) else 'guide'}; "
+    out = {"schema": "truth-1", "margin_not_in_truth": True, "note": f"text layer of {PureWindowsPath(r["source"].get("path", "guide")).name if isinstance(r.get('source'), dict) else 'guide'}; "
            f"{len(pages)} of {len(ok)} text-layer pages, seed {a.seed}", "doc_id": r.get("doc_id"), "pages": pages}
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps({"eligible": len(ok), "rich": len(rich), "pages": [p["page"] for p in pages],
