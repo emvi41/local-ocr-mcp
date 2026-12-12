@@ -312,6 +312,18 @@ jobs:
               }
             }
           }
+      # the raw readings behind those scores (page caches of each variant), to replay a page's checks without OCR
+      - uses: actions/upload-artifact@v4
+        if: matrix.prep == 'on'
+        with:
+          name: truth-ocr-cache
+          path: |
+            ${{ runner.temp }}/wREALTRUTH/docs/*/ocr/*.json
+            ${{ runner.temp }}/wHOLDOUT/docs/*/ocr/*.json
+            ${{ runner.temp }}/wREALTRUTH/truth-bench-*.json
+            ${{ runner.temp }}/wHOLDOUT/truth-bench-*.json
+          retention-days: 7
+          if-no-files-found: warn
 
   # Model choice, on the same zip and the same pages: the package's PP-OCRv5 set-up against PP-OCRv4 Korean as the
   # main reader and against the PP-OCRv6 detectors (PP-OCRv6 recognition has no Korean). Candidate detectors are
