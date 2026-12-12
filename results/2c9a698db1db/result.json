@@ -1,7 +1,7 @@
 {
  "schema": "local-ocr/1",
  "kit": "0.2.0",
- "created": "2026-12-12 04:26:02",
+ "created": "2026-12-12 05:13:02",
  "source": {
   "path": "D:\\a\\local-ocr-mcp\\local-ocr-mcp\\guides\\2026 국민기초 생활보장 사업안내.pdf",
   "name": "2026 국민기초 생활보장 사업안내.pdf",
@@ -267,7 +267,7 @@
   "ocr_pages": 175,
   "check": "same_box"
  },
- "seconds": 1636.4,
+ "seconds": 1695.3,
  "pages": [
   {
    "page": 1,
@@ -34802,7 +34802,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
+    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
    ],
    "tables": [],
    "noise": [
@@ -34831,19 +34831,6 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
-    },
-    {
-     "source": "ocr_noise",
-     "engine": "ppocr",
-     "bbox": [
-      135.33,
-      387.78,
-      139.65,
-      391.62
-     ],
-     "text": "+",
-     "conf": 0.9949,
-     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -35007,7 +34994,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.9327,
+     "conf": 0.932,
      "size": 12.7,
      "running": true
     },
@@ -35070,23 +35057,39 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        175.88,
+        293.47,
+        204.2,
+        310.27
+       ],
+       "fill": 0.263
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+     ]
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+    ]
    },
    "headings": []
   },
@@ -47319,7 +47322,7 @@
       447.77
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -47686,7 +47689,7 @@
       447.77
      ],
      "text": "2",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "size": 28.3,
      "running": true
     },
@@ -47866,8 +47869,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -47882,16 +47900,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -53918,8 +53938,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        182.61,
+        116.14,
+        210.93
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -53946,16 +53981,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,183)"
+    ]
    },
    "headings": [
     {
@@ -61049,7 +61086,7 @@
       347.23
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -61496,7 +61533,7 @@
       347.23
      ],
      "text": "1",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "size": 11.0,
      "running": true
     },
@@ -117730,8 +117767,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -117746,16 +117798,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -120142,8 +120196,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.18,
+        190.77,
+        115.9,
+        219.09
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -120158,16 +120227,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -131772,143 +131843,6 @@
    "tables": [
     {
      "bbox": [
-      104.14,
-      106.91,
-      165.5,
-      116.75
-     ],
-     "rows": 2,
-     "cols": 5,
-     "irregular": 0,
-     "source": "ocr",
-     "header_rows": 0,
-     "cells": [
-      {
-       "row": 0,
-       "col": 0,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        104.14,
-        106.91,
-        113.34,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 1,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        113.34,
-        106.91,
-        124.29,
-        116.75
-       ],
-       "text": "이자소득",
-       "source": "ocr",
-       "conf": 0.9992,
-       "straddle": true,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 2,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        124.29,
-        106.91,
-        140.17,
-        113.03
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": "이자소득산정예시"
-      },
-      {
-       "row": 0,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        140.17,
-        106.91,
-        145.65,
-        113.03
-       ],
-       "text": "1:",
-       "source": "ocr",
-       "conf": 0.6025,
-       "header": false,
-       "check_text": "|:",
-       "reread": true,
-       "numbers_agree": false
-      },
-      {
-       "row": 0,
-       "col": 4,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        145.65,
-        106.91,
-        165.5,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 2,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        124.29,
-        113.03,
-        140.17,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        140.17,
-        113.03,
-        145.65,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      }
-     ]
-    },
-    {
-     "bbox": [
       98.13,
       134.23,
       173.99,
@@ -132527,7 +132461,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 43
+     "line": 41
     },
     {
      "value": "1",
@@ -132543,7 +132477,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 43
+     "line": 41
     },
     {
      "value": "23",
@@ -132559,7 +132493,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 44
+     "line": 42
     },
     {
      "value": "1",
@@ -132575,7 +132509,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 44
+     "line": 42
     },
     {
      "value": "22",
@@ -132591,7 +132525,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 45
+     "line": 43
     },
     {
      "value": "24",
@@ -132607,7 +132541,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 47
+     "line": 45
     },
     {
      "value": "1",
@@ -132623,7 +132557,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 47
+     "line": 45
     },
     {
      "value": "24",
@@ -132639,7 +132573,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 48
+     "line": 46
     },
     {
      "value": "1",
@@ -132655,7 +132589,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 48
+     "line": 46
     },
     {
      "value": "23",
@@ -132671,7 +132605,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 49
+     "line": 47
     },
     {
      "value": "25",
@@ -132687,7 +132621,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 61
+     "line": 59
     },
     {
      "value": "1",
@@ -132703,7 +132637,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 61
+     "line": 59
     },
     {
      "value": "25",
@@ -132719,7 +132653,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 62
+     "line": 60
     },
     {
      "value": "1",
@@ -132735,7 +132669,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 62
+     "line": 60
     },
     {
      "value": "24",
@@ -132751,7 +132685,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 63
+     "line": 61
     },
     {
      "value": "26",
@@ -132767,7 +132701,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 75
+     "line": 73
     },
     {
      "value": "1",
@@ -132783,7 +132717,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 75
+     "line": 73
     },
     {
      "value": "26",
@@ -132799,7 +132733,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 76
+     "line": 74
     },
     {
      "value": "1",
@@ -132815,7 +132749,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 76
+     "line": 74
     },
     {
      "value": "25",
@@ -132831,7 +132765,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 77
+     "line": 75
     },
     {
      "value": "116",
@@ -132847,45 +132781,25 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 79
+     "line": 77
     },
     {
-     "value": "1",
-     "raw": "1",
+     "value": "22",
+     "raw": "22년",
      "bbox": [
-      140.17,
-      106.91,
-      145.65,
-      113.03
+      98.13,
+      134.23,
+      173.99,
+      149.89
      ],
      "bbox_basis": "cell",
-     "conf": 0.6025,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": false,
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
      "table": 0,
      "cell": [
       0,
-      3
-     ]
-    },
-    {
-     "value": "22",
-     "raw": "22년",
-     "bbox": [
-      98.13,
-      134.23,
-      173.99,
-      149.89
-     ],
-     "bbox_basis": "cell",
-     "conf": null,
-     "source": "text_layer",
-     "check": "text_layer",
-     "agree": null,
-     "table": 1,
-     "cell": [
-      0,
       0
      ]
     },
@@ -132903,7 +132817,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       1,
       0
@@ -132923,7 +132837,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       1,
       0
@@ -132943,7 +132857,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       1,
       0
@@ -132963,7 +132877,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       1,
       0
@@ -132983,7 +132897,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 2,
+     "table": 1,
      "cell": [
       0,
       0
@@ -133003,7 +132917,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 2,
+     "table": 1,
      "cell": [
       1,
       0
@@ -133023,7 +132937,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 2,
+     "table": 1,
      "cell": [
       1,
       0
@@ -133043,7 +132957,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 2,
+     "table": 1,
      "cell": [
       1,
       0
@@ -133063,7 +132977,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 2,
+     "table": 1,
      "cell": [
       1,
       0
@@ -133083,7 +132997,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 3,
+     "table": 2,
      "cell": [
       0,
       0
@@ -133103,7 +133017,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 3,
+     "table": 2,
      "cell": [
       1,
       0
@@ -133123,7 +133037,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 3,
+     "table": 2,
      "cell": [
       1,
       0
@@ -133143,7 +133057,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 3,
+     "table": 2,
      "cell": [
       1,
       0
@@ -133163,7 +133077,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 3,
+     "table": 2,
      "cell": [
       1,
       0
@@ -133183,7 +133097,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 4,
+     "table": 3,
      "cell": [
       0,
       0
@@ -133203,7 +133117,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 4,
+     "table": 3,
      "cell": [
       1,
       0
@@ -133223,7 +133137,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 4,
+     "table": 3,
      "cell": [
       1,
       0
@@ -133243,7 +133157,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 4,
+     "table": 3,
      "cell": [
       1,
       0
@@ -133263,6 +133177,46 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
+     "table": 3,
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "value": "22",
+     "raw": "22년",
+     "bbox": [
+      98.13,
+      233.89,
+      165.72,
+      273.73
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "table": 4,
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "value": "23",
+     "raw": "23년",
+     "bbox": [
+      98.13,
+      273.73,
+      165.72,
+      313.63
+     ],
+     "bbox_basis": "cell",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
      "table": 4,
      "cell": [
       1,
@@ -133270,46 +133224,6 @@
      ]
     },
     {
-     "value": "22",
-     "raw": "22년",
-     "bbox": [
-      98.13,
-      233.89,
-      165.72,
-      273.73
-     ],
-     "bbox_basis": "cell",
-     "conf": null,
-     "source": "text_layer",
-     "check": "text_layer",
-     "agree": null,
-     "table": 5,
-     "cell": [
-      0,
-      0
-     ]
-    },
-    {
-     "value": "23",
-     "raw": "23년",
-     "bbox": [
-      98.13,
-      273.73,
-      165.72,
-      313.63
-     ],
-     "bbox_basis": "cell",
-     "conf": null,
-     "source": "text_layer",
-     "check": "text_layer",
-     "agree": null,
-     "table": 5,
-     "cell": [
-      1,
-      0
-     ]
-    },
-    {
      "value": "4",
      "raw": "4월",
      "bbox": [
@@ -133323,7 +133237,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 5,
+     "table": 4,
      "cell": [
       1,
       0
@@ -133343,7 +133257,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 5,
+     "table": 4,
      "cell": [
       1,
       0
@@ -133363,7 +133277,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 5,
+     "table": 4,
      "cell": [
       1,
       0
@@ -133383,7 +133297,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       0,
       0
@@ -133403,7 +133317,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       0,
       0
@@ -133423,7 +133337,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       0,
       0
@@ -133443,7 +133357,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       0,
       0
@@ -133463,7 +133377,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       0,
       0
@@ -133483,7 +133397,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133503,7 +133417,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133523,7 +133437,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133543,7 +133457,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133563,7 +133477,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133583,7 +133497,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133603,7 +133517,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133623,7 +133537,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 6,
+     "table": 5,
      "cell": [
       1,
       0
@@ -133643,7 +133557,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 7,
+     "table": 6,
      "cell": [
       0,
       0
@@ -133663,7 +133577,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 7,
+     "table": 6,
      "cell": [
       1,
       0
@@ -133683,7 +133597,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 7,
+     "table": 6,
      "cell": [
       1,
       0
@@ -133703,7 +133617,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 7,
+     "table": 6,
      "cell": [
       1,
       0
@@ -133723,7 +133637,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 7,
+     "table": 6,
      "cell": [
       1,
       0
@@ -133743,7 +133657,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       0,
       0
@@ -133763,7 +133677,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       0,
       0
@@ -133783,7 +133697,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       0,
       0
@@ -133803,7 +133717,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       0,
       0
@@ -133823,7 +133737,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       0,
       0
@@ -133843,7 +133757,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133863,7 +133777,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133883,7 +133797,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133903,7 +133817,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133923,7 +133837,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133943,7 +133857,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133963,7 +133877,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -133983,7 +133897,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 8,
+     "table": 7,
      "cell": [
       1,
       0
@@ -134003,7 +133917,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 9,
+     "table": 8,
      "cell": [
       0,
       0
@@ -134023,7 +133937,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 9,
+     "table": 8,
      "cell": [
       1,
       0
@@ -134043,7 +133957,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 9,
+     "table": 8,
      "cell": [
       1,
       0
@@ -134063,7 +133977,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 9,
+     "table": 8,
      "cell": [
       1,
       0
@@ -134083,7 +133997,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 9,
+     "table": 8,
      "cell": [
       1,
       0
@@ -134103,7 +134017,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       0,
       0
@@ -134123,7 +134037,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       0,
       0
@@ -134143,7 +134057,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       0,
       0
@@ -134163,7 +134077,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       0,
       0
@@ -134183,7 +134097,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       0,
       0
@@ -134203,7 +134117,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134223,7 +134137,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134243,7 +134157,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134263,7 +134177,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134283,7 +134197,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134303,7 +134217,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134323,7 +134237,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134343,7 +134257,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 10,
+     "table": 9,
      "cell": [
       1,
       0
@@ -134363,7 +134277,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 11,
+     "table": 10,
      "cell": [
       0,
       0
@@ -134383,7 +134297,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 11,
+     "table": 10,
      "cell": [
       1,
       0
@@ -134403,7 +134317,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 11,
+     "table": 10,
      "cell": [
       1,
       0
@@ -134423,7 +134337,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 11,
+     "table": 10,
      "cell": [
       1,
       0
@@ -134443,7 +134357,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 11,
+     "table": 10,
      "cell": [
       1,
       0
@@ -134463,7 +134377,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       0,
       0
@@ -134483,7 +134397,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       0,
       0
@@ -134503,7 +134417,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       0,
       0
@@ -134523,7 +134437,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       0,
       0
@@ -134543,7 +134457,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       0,
       0
@@ -134563,7 +134477,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134583,7 +134497,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134603,7 +134517,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134623,7 +134537,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134643,7 +134557,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134663,7 +134577,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134683,7 +134597,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
@@ -134703,16 +134617,16 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 12,
+     "table": 11,
      "cell": [
       1,
       0
      ]
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n이자소득 산정 예시\n이자소득\n1:\n’22년  이자소득\n’23년  이자소득\n’23년  4월~\n’24년  3월  적용\n‣\n’24년  4월~\n’25년  3월  적용\n‣\n’24년  이자소득\n’25년  4월~\n’26년  3월  적용\n(예정)\n‣\n’25년  이자소득\n’26년  4월~\n’27년  3월  적용\n(예정)\n구분 / 기간\n이자  발생연도  당시  수급자\n이자  발생연도  이후\n신규  수급(권)자\n’22년  이자소득\n’23년  4월~\n’24년  3월  적용\n’23년  이자소득\n’24년  4월∼\n’25년  3월  적용\n⦁(방법1)  ’22년  수급자\n    ‘24만원  감한  이자액/12월’을  ’22년\n수급월 소득인정액에 반영 환수 또는 상계\n⦁(방법2)  ’22년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’23년 4월∼’24년 3월 급여에서  감액\n⦁(방법1)  ’23년  수급자\n    ‘24만원  감한  이자액/12월’을  ’23년\n수급월 소득인정액에 반영 환수 또는 상계\n⦁(방법2)  ’23년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’24년  4월∼’25년  3월 급여에서  감액\n⦁’23년 1월 이후 신규 수급(권)자\n이고 ’23년 1월 이후 이자소득 \n없다면  ’22년  이자소득  삭제, \n미적용\n⦁’24년 1월 이후 신규 수급(권)자\n이고 ’24년 1월 이후 이자소득 \n없다면  ’23년  이자소득  삭제, \n미적용\n’24년  이자소득\n⦁(방법1)  ’24년  수급자\n    ‘24만원  감한  이자액/12월’을  ’24년\n수급월 소득인정액에 반영 환수 또는 상계\n’25년  4월∼\n’26년  3월 \n적용(예정)\n⦁(방법2)  ’24년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’25년  4월∼’26년  3월 급여에서  감액\n⦁’25년 1월 이후 신규 수급(권)자\n이고 ’25년 1월 이후 이자소득 \n없다면  ’24년  이자소득  삭제, \n미적용\n’25년  이자소득\n⦁(방법1)  ’25년  수급자\n    ‘24만원  감한  이자액/12월’을  ’25년\n수급월 소득인정액에 반영 환수 또는 상계\n’26년  4월∼\n’27년  3월 \n적용(예정)\n⦁(방법2)  ’25년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’26년  4월∼’27년  3월 급여에서  감액\n⦁’26년 1월 이후 신규 수급(권)자\n이고 ’26년 1월 이후 이자소득 \n없다면  ’25년  이자소득  삭제, \n미적용\n116",
-   "chars": 853,
-   "ocr_chars": 6,
+   "text": "2026년  국민기초생활보장  사업안내\n이자소득 산정 예시\n’22년  이자소득\n’23년  이자소득\n’23년  4월~\n’24년  3월  적용\n‣\n’24년  4월~\n’25년  3월  적용\n‣\n’24년  이자소득\n’25년  4월~\n’26년  3월  적용\n(예정)\n‣\n’25년  이자소득\n’26년  4월~\n’27년  3월  적용\n(예정)\n구분 / 기간\n이자  발생연도  당시  수급자\n이자  발생연도  이후\n신규  수급(권)자\n’22년  이자소득\n’23년  4월~\n’24년  3월  적용\n’23년  이자소득\n’24년  4월∼\n’25년  3월  적용\n⦁(방법1)  ’22년  수급자\n    ‘24만원  감한  이자액/12월’을  ’22년\n수급월 소득인정액에 반영 환수 또는 상계\n⦁(방법2)  ’22년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’23년 4월∼’24년 3월 급여에서  감액\n⦁(방법1)  ’23년  수급자\n    ‘24만원  감한  이자액/12월’을  ’23년\n수급월 소득인정액에 반영 환수 또는 상계\n⦁(방법2)  ’23년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’24년  4월∼’25년  3월 급여에서  감액\n⦁’23년 1월 이후 신규 수급(권)자\n이고 ’23년 1월 이후 이자소득 \n없다면  ’22년  이자소득  삭제, \n미적용\n⦁’24년 1월 이후 신규 수급(권)자\n이고 ’24년 1월 이후 이자소득 \n없다면  ’23년  이자소득  삭제, \n미적용\n’24년  이자소득\n⦁(방법1)  ’24년  수급자\n    ‘24만원  감한  이자액/12월’을  ’24년\n수급월 소득인정액에 반영 환수 또는 상계\n’25년  4월∼\n’26년  3월 \n적용(예정)\n⦁(방법2)  ’24년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’25년  4월∼’26년  3월 급여에서  감액\n⦁’25년 1월 이후 신규 수급(권)자\n이고 ’25년 1월 이후 이자소득 \n없다면  ’24년  이자소득  삭제, \n미적용\n’25년  이자소득\n⦁(방법1)  ’25년  수급자\n    ‘24만원  감한  이자액/12월’을  ’25년\n수급월 소득인정액에 반영 환수 또는 상계\n’26년  4월∼\n’27년  3월 \n적용(예정)\n⦁(방법2)  ’25년  수급자\n    ‘24만원  감한  이자액/12월’을 \n’26년  4월∼’27년  3월 급여에서  감액\n⦁’26년 1월 이후 신규 수급(권)자\n이고 ’26년 1월 이후 이자소득 \n없다면  ’25년  이자소득  삭제, \n미적용\n116",
+   "chars": 847,
+   "ocr_chars": 0,
    "spans": [
     {
      "source": "text_layer",
@@ -134735,40 +134649,6 @@
      ],
      "text": "이자소득 산정 예시",
      "size": 10.5
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      113.34,
-      106.91,
-      124.29,
-      116.75
-     ],
-     "text": "이자소득",
-     "conf": 0.9992,
-     "table": 0,
-     "cell": [
-      0,
-      1
-     ]
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      140.17,
-      106.91,
-      145.65,
-      113.03
-     ],
-     "text": "1:",
-     "conf": 0.6025,
-     "table": 0,
-     "cell": [
-      0,
-      3
-     ]
     },
     {
      "source": "text_layer",
@@ -135607,25 +135487,8 @@
      "size": 11.0
     }
    ],
-   "source": "mixed",
+   "source": "text_layer",
    "gates": {
-    "cells": {
-     "state": "fail",
-     "numbers": 1,
-     "agree": 0,
-     "disagree": [
-      {
-       "table": 0,
-       "row": 0,
-       "col": 3,
-       "text": "1:",
-       "check": "|:"
-      }
-     ],
-     "reasons": [
-      "표 칸 숫자 확인 실패 1칸: 1행4열 1:↔|:"
-     ]
-    },
     "numbers": {
      "state": "n/a",
      "numbers": 0,
@@ -135656,19 +135519,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
-     "cells": "fail",
      "format": "n/a",
      "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "표 칸 숫자 확인 실패 1칸: 1행4열 1:↔|:"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -192583,8 +192443,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        99.1,
+        116.14,
+        127.42
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -192599,16 +192474,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
+    ]
    },
    "headings": [
     {
@@ -199512,8 +199389,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        99.1,
+        116.14,
+        127.42
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -199528,16 +199420,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,99)"
+    ]
    },
    "headings": [
     {
@@ -255223,7 +255117,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
+    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
    ],
    "tables": [],
    "noise": [
@@ -255252,19 +255146,6 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
-    },
-    {
-     "source": "ocr_noise",
-     "engine": "ppocr",
-     "bbox": [
-      135.33,
-      387.78,
-      139.65,
-      391.62
-     ],
-     "text": "+",
-     "conf": 0.9949,
-     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -255428,7 +255309,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.9327,
+     "conf": 0.932,
      "size": 12.7,
      "running": true
     },
@@ -255491,23 +255372,39 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        175.88,
+        293.47,
+        204.2,
+        310.27
+       ],
+       "fill": 0.263
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+     ]
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+    ]
    },
    "headings": []
   },
@@ -256349,8 +256246,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -256365,16 +256277,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -286295,8 +286209,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -286311,16 +286240,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -295522,8 +295453,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -295538,16 +295484,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -326226,8 +326174,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -326242,16 +326205,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -329740,8 +329705,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -329756,16 +329736,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -345398,8 +345380,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -345414,16 +345411,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -353550,8 +353549,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -353566,16 +353580,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -359631,8 +359647,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -359661,16 +359692,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -369278,8 +369311,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        209.49,
+        116.14,
+        237.8
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -369294,16 +369342,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+    ]
    },
    "headings": [
     {
@@ -378178,8 +378228,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        209.49,
+        116.14,
+        237.8
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -378194,16 +378259,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+    ]
    },
    "headings": [
     {
@@ -383226,7 +383293,7 @@
       471.05
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -383418,7 +383485,7 @@
       471.05
      ],
      "text": "2",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "size": 28.3,
      "running": true
     },
@@ -383549,8 +383616,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        209.49,
+        116.14,
+        237.8
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -383565,16 +383647,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+    ]
    },
    "headings": [
     {
@@ -429169,7 +429253,7 @@
      ]
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\n제9편  서식\n6.  변경사유를  신고하지  않거나  허위로  신고할  경우,  부당하게  지급받은  수당은  환수되고  과태료가  부과될  수 \n있습니다(정지기간 지급 또는 잘못 지급된 경우에는 환수조치).또한 거짓이나 그밖의 부정한 방법으로 수당을 \n지급받은  사람은  1년  이하의  징역  또는  1천만원  이하의  벌금에  처합니다.\n7.  「아동수당법」  제26조에  따라  정당한  사유  없이  제7조제1항에  따른  서류  또는  자료를  제출하지  아니\n하거나  거짓의  서류  또는  자료를  제출한  사람,  조사･질문을  거부･방해  또는  기피하거나  거짓  답변을 \n한  사람에게는  20만원  이하의  과태료를  부과합니다.\n8.  아동수당수급권자는 시중은행･우체국･신협･새마을금고 중앙회 등 금융권에 아동수당 수급자 확인서를 함께 \n제출하여  압류방지통장을  개설할  수  있으며,  개설  후  아동주소지의  읍･면･동  주민센터에  계좌변경  신청을 \n하면  급여가  압류되는  것을  방지할  수  있습니다.\n1.  귀하가  신청한  급여에  대한  조사･심의  결과  아동･청소년복지  대상자  (소년소녀가정보호비  /  그룹홈･\n가정위탁보호비  /  기타)로  결정되었음을  알려드립니다.\n2.  거주지역,  세대구성,  부양의무자,  소득･재산  등에  변동이  있을  시에는  반드시  관할  읍･면  사무소  또는 \n동  주민센터에  신고하셔야  하며,  보장기간  중이라  하더라도  급여대상자  선정기준을  초과할  시에는 \n급여가  중지될  수  있습니다. \n3.  변경사유를  신고하지  않거나  허위로  신고할  경우,  부당하게  지급받은  급여  또는  서비스는  환수할  수 \n있습니다.\n1.  귀하가  신청한  사회서비스  조사･심의  결과  사회서비스  이용권(바우처)  대상자로  결정되었음을  알려\n드립니다.\n    <공  통> \n지원대상\n대상자  성명\n생년월일\n사회서비스명\n정부지원액\n(월)\n본인부담금\n(월)\n본인부담금납부계좌\n이용권  유효기간\n지원내역\n    장애인활동지원수급자인  경우\n활동지원등급\n                                  등급\n종합점수\n                                점\n영역별 \n점수\n일상생활･인지행동(X1)\n사회활동(X2)\n가구･주거특성(X3)\n            점\n            점\n            점\n결정  급여\n  [    ]  활동지원급여        [    ]  특별지원급여      [    ]  긴급활동지원\n월  한도액\n  월       \n                    원\n특별지원급여\n월                            원\n활동지원급여\n월                            원\n긴급활동지원\n월                            원\n본인부담금\n  월       \n                    원\n본인부담금  납부계좌\n급여개시일\n유  효  기  간\n수급자격심의위원회의견\n  *  서비스  제공기관  :  이용안내문  참조\n.          .          .        ~                  .          .          .\n411",
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\n제9편  서식\n6.  변경사유를  신고하지  않거나  허위로  신고할  경우,  부당하게  지급받은  수당은  환수되고  과태료가  부과될  수 \n있습니다(정지기간 지급 또는 잘못 지급된 경우에는 환수조치).또한 거짓이나 그밖의 부정한 방법으로 수당을 \n지급받은  사람은  1년  이하의  징역  또는  1천만원  이하의  벌금에  처합니다.\n7.  「아동수당법」  제26조에  따라  정당한  사유  없이  제7조제1항에  따른  서류  또는  자료를  제출하지  아니\n하거나  거짓의  서류  또는  자료를  제출한  사람,  조사･질문을  거부･방해  또는  기피하거나  거짓  답변을 \n한  사람에게는  20만원  이하의  과태료를  부과합니다.\n8.  아동수당수급권자는 시중은행･우체국･신협･새마을금고 중앙회 등 금융권에 아동수당 수급자 확인서를 함께 \n제출하여  압류방지통장을  개설할  수  있으며,  개설  후  아동주소지의  읍･면･동  주민센터에  계좌변경  신청을 \n하면  급여가  압류되는  것을  방지할  수  있습니다.\n1.  귀하가  신청한  급여에  대한  조사･심의  결과  아동･청소년복지  대상자  (소년소녀가정보호비  /  그룹홈･\n가정위탁보호비  /  기타)로  결정되었음을  알려드립니다.\n2.  거주지역,  세대구성,  부양의무자,  소득･재산  등에  변동이  있을  시에는  반드시  관할  읍･면  사무소  또는 \n동  주민센터에  신고하셔야  하며,  보장기간  중이라  하더라도  급여대상자  선정기준을  초과할  시에는 \n급여가  중지될  수  있습니다. \n3.  변경사유를  신고하지  않거나  허위로  신고할  경우,  부당하게  지급받은  급여  또는  서비스는  환수할  수 \n있습니다.\n1.  귀하가  신청한  사회서비스  조사･심의  결과  사회서비스  이용권(바우처)  대상자로  결정되었음을  알려\n드립니다.\n    <공  통> \n지원대상\n대상자  성명\n생년월일\n사회서비스명\n정부지원액\n(월)\n본인부담금\n(월)\n본인부담금납부계좌\n이용권  유효기간\n지원내역\n    장애인활동지원수급자인  경우\n활동지원등급\n                                  등급\n종합점수\n                                점\n영역별 \n점수\n일상생활･인지행동(X1)\n사회활동(X2)\n가구･주거특성(X3)\n            점\n            점\n            점\n결정  급여\n  [    ]  활동지원급여        [    ]  특별지원급여      [    ]  긴급활동지원\n월  한도액\n  월       \n                    원\n특별지원급여\n월                            원\n긴급활동지원\n월                            원\n본인부담금\n  월       \n                    원\n활동지원급여\n월                            원\n본인부담금  납부계좌\n급여개시일\n유  효  기  간\n수급자격심의위원회의견\n  *  서비스  제공기관  :  이용안내문  참조\n.          .          .        ~                  .          .          .\n411",
    "chars": 892,
    "ocr_chars": 0,
    "spans": [
@@ -429749,28 +429833,6 @@
      "source": "text_layer",
      "bbox": [
       311.04,
-      556.82,
-      352.8,
-      564.8
-     ],
-     "text": "활동지원급여",
-     "size": 8.0
-    },
-    {
-     "source": "text_layer",
-     "bbox": [
-      379.74,
-      556.82,
-      449.7,
-      564.8
-     ],
-     "text": "월                            원",
-     "size": 8.0
-    },
-    {
-     "source": "text_layer",
-     "bbox": [
-      311.04,
       584.06,
       352.8,
       592.04
@@ -429820,6 +429882,28 @@
       605.66
      ],
      "text": "                    원",
+     "size": 8.0
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      311.04,
+      556.82,
+      352.8,
+      564.8
+     ],
+     "text": "활동지원급여",
+     "size": 8.0
+    },
+    {
+     "source": "text_layer",
+     "bbox": [
+      379.74,
+      556.82,
+      449.7,
+      564.8
+     ],
+     "text": "월                            원",
      "size": 8.0
     },
     {
@@ -506638,7 +506722,7 @@
    "plan": "ocr",
    "measured_chars": 0,
    "warnings": [
-    "그림의 일부로 보고 뺀 OCR 줄 7개(글자 8)"
+    "그림의 일부로 보고 뺀 OCR 줄 6개(글자 7)"
    ],
    "tables": [],
    "noise": [
@@ -506667,19 +506751,6 @@
      "text": "'",
      "conf": 0.4111,
      "size": 6.5
-    },
-    {
-     "source": "ocr_noise",
-     "engine": "ppocr",
-     "bbox": [
-      135.33,
-      387.78,
-      139.65,
-      391.62
-     ],
-     "text": "+",
-     "conf": 0.9949,
-     "size": 3.8
     },
     {
      "source": "ocr_noise",
@@ -506843,7 +506914,7 @@
       301.63
      ],
      "text": "GW",
-     "conf": 0.9327,
+     "conf": 0.932,
      "size": 12.7,
      "running": true
     },
@@ -506906,23 +506977,39 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        175.88,
+        293.47,
+        204.2,
+        310.27
+       ],
+       "fill": 0.263
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+     ]
     },
     "table": {
      "state": "n/a"
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (176,293)"
+    ]
    },
    "headings": []
   },
@@ -506933,112 +507020,7 @@
    "warnings": [
     "그림의 일부로 보고 뺀 OCR 줄 2개(글자 2)"
    ],
-   "tables": [
-    {
-     "bbox": [
-      298.5,
-      168.21,
-      352.13,
-      189.93
-     ],
-     "rows": 2,
-     "cols": 5,
-     "irregular": 0,
-     "source": "ocr",
-     "header_rows": 0,
-     "cells": [
-      {
-       "row": 0,
-       "col": 0,
-       "rowspan": 2,
-       "colspan": 2,
-       "bbox": [
-        298.5,
-        168.21,
-        313.73,
-        189.93
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 2,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        313.73,
-        168.21,
-        327.35,
-        189.93
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 3,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        327.35,
-        168.21,
-        339.89,
-        189.93
-       ],
-       "text": "-",
-       "source": "ocr",
-       "conf": 0.2399,
-       "header": false,
-       "check_text": "",
-       "reread": true,
-       "numbers_lost": [
-        "10"
-       ]
-      },
-      {
-       "row": 0,
-       "col": 4,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        339.89,
-        168.21,
-        352.13,
-        184.77
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 4,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        339.89,
-        184.77,
-        352.13,
-        189.93
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      }
-     ]
-    }
-   ],
+   "tables": [],
    "noise": [
     {
      "source": "ocr_noise",
@@ -507067,27 +507049,42 @@
      "size": 12.0
     }
    ],
-   "numbers": [],
-   "text": "-\n부록\n국민기초생활보장수급자 감면제도 안내\n무료 소송제도 지원 이용안내\n서민금융지원 및 채무조정제도 이용안내\n개인파산·회생 소송구조 지정변호사 제도\n한국장학재단 학자금 대출 안내\n압류방지 전용통장\n성년후견제도\nVI\n연도별 최저생계비 및 기준 중위소득\nVIl\n국민기초생활보장제도 연혁",
-   "chars": 126,
-   "ocr_chars": 126,
+   "numbers": [
+    {
+     "value": "10",
+     "raw": "10",
+     "bbox": [
+      299.22,
+      166.05,
+      357.28,
+      192.21
+     ],
+     "bbox_basis": "word",
+     "conf": 0.9996,
+     "source": "ocr",
+     "check": "second_reading",
+     "agree": true,
+     "line": 0,
+     "running": true
+    }
+   ],
+   "text": "제10편\n부록\n국민기초생활보장수급자 감면제도 안내\n무료 소송제도 지원 이용안내\n서민금융지원 및 채무조정제도 이용안내\n개인파산·회생 소송구조 지정변호사 제도\n한국장학재단 학자금 대출 안내\n압류방지 전용통장\nVI\n성년후견제도\n연도별 최저생계비 및 기준 중위소득\nVIl\n국민기초생활보장제도 연혁",
+   "chars": 129,
+   "ocr_chars": 129,
    "spans": [
     {
      "source": "ocr",
      "engine": "ppocr",
      "bbox": [
-      327.35,
-      168.21,
-      339.89,
-      189.93
+      299.22,
+      166.05,
+      357.28,
+      192.21
      ],
-     "text": "-",
-     "conf": 0.2399,
-     "table": 0,
-     "cell": [
-      0,
-      3
-     ]
+     "text": "제10편",
+     "conf": 0.9996,
+     "size": 26.2,
+     "running": true
     },
     {
      "source": "ocr",
@@ -507184,19 +507181,6 @@
      "source": "ocr",
      "engine": "ppocr",
      "bbox": [
-      251.95,
-      538.96,
-      309.29,
-      554.07
-     ],
-     "text": "성년후견제도",
-     "conf": 0.9998,
-     "size": 15.1
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
       231.07,
       540.64,
       244.27,
@@ -507205,6 +507189,19 @@
      "text": "VI",
      "conf": 0.9675,
      "size": 11.0
+    },
+    {
+     "source": "ocr",
+     "engine": "ppocr",
+     "bbox": [
+      251.95,
+      538.96,
+      309.29,
+      554.07
+     ],
+     "text": "성년후견제도",
+     "conf": 0.9998,
+     "size": 15.1
     },
     {
      "source": "ocr",
@@ -507248,23 +507245,6 @@
    ],
    "source": "ocr",
    "gates": {
-    "cells": {
-     "state": "fail",
-     "numbers": 0,
-     "agree": 0,
-     "disagree": [
-      {
-       "table": 0,
-       "row": 0,
-       "col": 3,
-       "text": "-",
-       "check": "읽기 전 10"
-      }
-     ],
-     "reasons": [
-      "표 칸 숫자 확인 실패 1칸: 1행4열 -↔읽기 전 10"
-     ]
-    },
     "numbers": {
      "state": "n/a",
      "numbers": 0,
@@ -507291,18 +507271,15 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "pass",
      "numbers": "n/a",
-     "cells": "fail",
      "format": "pass",
      "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "표 칸 숫자 확인 실패 1칸: 1행4열 -↔읽기 전 10"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -508795,8 +508772,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.18,
+        209.25,
+        115.9,
+        237.56
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -508811,16 +508803,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+    ]
    },
    "headings": [
     {
@@ -514815,8 +514809,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        209.49,
+        116.14,
+        237.8
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -514831,16 +514840,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,209)"
+    ]
    },
    "headings": [
     {
@@ -521619,8 +521630,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        199.89,
+        116.14,
+        228.2
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -521663,16 +521689,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,200)"
+    ]
    },
    "headings": [
     {
@@ -525609,8 +525637,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        191.01,
+        116.14,
+        219.33
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -525625,16 +525668,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,191)"
+    ]
    },
    "headings": [
     {
@@ -529947,7 +529992,7 @@
       619.58
      ],
      "text": "고객의 소리접수: 080-365-5000(핸드폰이용시 02-2008-5000)",
-     "conf": 0.942,
+     "conf": 0.9419,
      "size": 6.7
     },
     {
@@ -531802,8 +531847,23 @@
      "bad": []
     },
     "coverage": {
-     "state": "pass",
-     "pieces": 0
+     "state": "fail",
+     "pieces": 1,
+     "uncovered": [
+      {
+       "bbox": [
+        85.42,
+        181.41,
+        116.14,
+        209.73
+       ],
+       "fill": 1.0,
+       "kind": "badge"
+      }
+     ],
+     "reasons": [
+      "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
+     ]
     },
     "layer": {
      "state": "pass",
@@ -531818,16 +531878,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
      "format": "n/a",
-     "coverage": "pass",
+     "coverage": "fail",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (85,181)"
+    ]
    },
    "headings": [
     {
