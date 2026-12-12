@@ -454,7 +454,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 4
 COVERAGE_VERSION = 3
-GLYPHS_VERSION = 1
+GLYPHS_VERSION = 2
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -607,6 +607,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     uncovered: list[dict] = []
     check_cov = settings["gates"].get("check_coverage", True)
     roman_one = (settings.get("glyphs") or {}).get("roman_one", True)
+    ring_zero = (settings.get("glyphs") or {}).get("ring_zero", True)
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -616,13 +617,15 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
             dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
             res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
             gray = None
-            if roman_one or (n == todo[0] and check_cov):
+            if roman_one or ring_zero or (n == todo[0] and check_cov):
                 try:
                     gray = prep._load_gray(pr["path"])
                 except Exception as e:  # noqa: BLE001  (the checks on the picture are extra)
                     rendered["warnings"].append(f"그림 다시 읽기 실패: {type(e).__name__}: {e}")
             if roman_one and gray is not None:
                 glyphs.roman_one(res["words"], gray)          # 'Ⅰ.' read as '1.' (glyphs.py)
+            if ring_zero and gray is not None:
+                glyphs.ring_zero(res["words"], gray)          # '○ 3개월' read as '03개월' (glyphs.py)
             rot = _rotation(pr, reg)
             for w in raster.to_points(prep.map_words(res["words"], pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"

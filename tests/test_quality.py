@@ -585,12 +585,48 @@ class UnreadInk(unittest.TestCase):
             w = [{"text": "1. 사업 개요", "bbox": [4, 16, 270, 64]}]
             glyphs.roman_one(w, page(draw))
             self.assertEqual(w[0]["text"], want, draw.__name__)
-        small = [{"text": "1. 사업 개요", "bbox": [4, 16, 270, 44]}]
-        glyphs.roman_one(small, page(bar, h=20))
+        small = [{"text": "1. 사업 개요", "bbox": [4, 16, 270, 36]}]
+        glyphs.roman_one(small, page(bar, h=12))
         self.assertEqual(small[0]["text"], "1. 사업 개요")
         other = [{"text": "1.5배 이하", "bbox": [4, 16, 270, 64]}, {"text": "10. 사업", "bbox": [4, 16, 270, 64]}]
         glyphs.roman_one(other, page(bar))
         self.assertEqual([x["text"] for x in other], ["1.5배 이하", "10. 사업"])
+
+    def test_round_bullet_read_as_zero(self):
+        """'○ 3개월 이상' read '03개월 이상' by both readings (guideline p81 on a 200-dpi scan): a round hollow
+        first mark is the bullet; a narrow 0, a 0 touching the next digit ('02.') and a filled dot stay."""
+        import cv2
+        import numpy as np
+        from ocrkit import glyphs
+
+        def page(draw):
+            g = np.full((80, 300), 255, np.uint8)
+            draw(g)
+            for k in range(4):
+                g[20:60, 70 + k * 50:70 + k * 50 + 30] = 0
+            return g
+
+        def ring(g):
+            cv2.circle(g, (25, 42), 14, 0, 2)
+
+        def zero(g):
+            cv2.ellipse(g, (22, 40), (9, 18), 0, 0, 360, 0, 3)
+
+        def zero_two(g):
+            cv2.ellipse(g, (18, 40), (9, 18), 0, 0, 360, 0, 3)
+            g[22:58, 27:50] = 0
+
+        def dot(g):
+            cv2.circle(g, (25, 42), 13, 0, -1)
+
+        for draw, want in ((ring, "○ 3개월 이상"), (zero, "03개월 이상"), (zero_two, "03개월 이상"),
+                           (dot, "03개월 이상")):
+            w = [{"text": "03개월 이상", "bbox": [4, 16, 270, 64]}]
+            glyphs.ring_zero(w, page(draw))
+            self.assertEqual(w[0]["text"], want, draw.__name__)
+        other = [{"text": "0.5배", "bbox": [4, 16, 270, 64]}]
+        glyphs.ring_zero(other, page(ring))
+        self.assertEqual(other[0]["text"], "0.5배")
 
     def test_figure_left_out_before_a_line_read(self):
         # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
