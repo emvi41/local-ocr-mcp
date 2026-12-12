@@ -305,6 +305,45 @@ def roman_figure(figure, digits: str = "1") -> bool:
     return False
 
 
+_ONE_LIKE = {"", "1", "l", "|", "ㅣ", "!", "丨", "I"}
+
+
+def digit_one(figure, min_h: int = 10) -> bool:
+    """A badge figure that is the digit 1 by its shape: one upright stroke with a flag at the top left and
+    nothing reaching right at the top (a 7) or out on both sides alike at the top (the serif of Ⅰ). The strip
+    readings often fail on a lone bar (guideline 2c9a698db1db: the section number 1 in a pink square on 22
+    pages, both readings not agreeing), and Ⅰ, which is never to be read as 1, has no flag."""
+    import cv2
+    import numpy as np
+    f = figure.astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(f, connectivity=8)
+    if n <= 1:
+        return False
+    i = 1 + int(np.argmax(st[1:, 4]))
+    if any(st[j, 4] >= 0.1 * st[i, 4] for j in range(1, n) if j != i):
+        return False                                        # one mark only
+    x, y, w, h = (int(v) for v in st[i][:4])
+    m = lab[y:y + h, x:x + w] == i
+    if h < min_h or h < 1.5 * w:
+        return False
+    mid = m[int(0.4 * h):int(0.85 * h)]
+    cols = [np.nonzero(r)[0] for r in mid if r.any()]
+    if not cols:
+        return False
+    widths = [c[-1] - c[0] + 1 for c in cols]
+    if max(widths) > 1.6 * float(np.median(widths)) or any(len(c) != c[-1] - c[0] + 1 for c in cols):
+        return False                                        # the lower part is one solid stroke
+    left = int(np.median([c[0] for c in cols]))
+    right = int(np.median([c[-1] for c in cols]))
+    stem = right - left + 1
+    top = m[:max(1, int(0.3 * h))]
+    tc = np.nonzero(top.any(axis=0))[0]
+    if len(tc) == 0:
+        return False
+    flag, reach = left - tc[0], tc[-1] - right
+    return flag >= max(2, 0.6 * stem) and reach <= max(1, 0.3 * stem)
+
+
 def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again: list[dict],
                  again_check: list[dict], rows: list, min_conf: float = 0.9) -> int:
     """Put back each badge's figure where both readings of the strip agree on one or two digits with enough
@@ -320,6 +359,17 @@ def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again
         t1, c1 = read(again, y0, y1)
         t2, c2 = read(again_check, y0, y1)
         alone = b["word"] is None
+        agreed = t1 == t2 and min(c1, c2) >= min_conf
+        shape_one = False
+        if not alone and not agreed and "1" in (t1, t2) and {t1, t2} <= _ONE_LIKE \
+                and digit_one(b["figure"]) and not roman_figure(b["figure"], "1"):
+            # the strip readings part on a lone stroke ('1' against '', 'l' or '|', or '1' twice below the
+            # confidence asked): the shape decides when it is the digit 1, a flag at its top left (guideline p47
+            # and 21 other pages: the section number 1 in a pink square); Ⅰ, a serifed or plain bar, is never
+            # taken, and neither is a stroke that no reading took for 1
+            t1 = t2 = "1"
+            c1 = c2 = min_conf
+            shape_one = True
         # alone: a page or item number, never 0 or led by 0 (a letter C or O in a mark read '0')
         if not re.fullmatch(r"[1-9]\d{0,2}" if alone else r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
             roman = any(re.fullmatch(r"[IVXⅠ-Ⅻ]+", t) for t in (t1, t2)) or \
@@ -345,12 +395,12 @@ def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again
             w["text"] = t1 + " " + (w.get("text") or "").lstrip()
         else:                                               # its own word, placed before the one it opens
             inserts.append((b["word"], {"text": t1, "bbox": list(b["bbox"]), "conf": round(min(c1, c2), 4),
-                                        "line": w["line"], "glyph": "badge"}))
+                                        "line": w["line"], "glyph": "badge_one" if shape_one else "badge"}))
         for c in check:
             if c.get("line") == w["line"]:
                 c["text"] = t2 + " " + (c.get("text") or "")
                 break
-        w.setdefault("glyph", "badge")
+        w.setdefault("glyph", "badge_one" if shape_one else "badge")
         n += 1
     for k, nw in sorted(inserts, key=lambda x: -x[0]):
         words.insert(k, nw)

@@ -484,7 +484,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 6
 COVERAGE_VERSION = 6
-GLYPHS_VERSION = 7
+GLYPHS_VERSION = 8
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:

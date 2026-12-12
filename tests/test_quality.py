@@ -732,6 +732,46 @@ class UnreadInk(unittest.TestCase):
                  dict(words[0], bbox=[18, 30, 400, 70]), words[1]]
         self.assertEqual([b["word"] for b in glyphs.find_badges(g, apart)], [2])
 
+    def test_section_one_by_its_shape(self):
+        """The section number 1 in a pink square (guideline p47 and 21 other pages): the strip readings part
+        ('1' against nothing), and the shape decides: a stroke with a flag at its top left is 1. A plain or
+        serifed bar (Ⅰ) and a 7 are not, and a stroke no reading took for 1 stays a question."""
+        import cv2
+        import numpy as np
+        from ocrkit import glyphs
+
+        def badge(draw):
+            g = np.full((120, 400), 255, np.uint8)
+            g[30:90, 20:80] = 169
+            draw(g)
+            g[50:70, 110:380] = 0
+            return g
+        one = badge(lambda g: (cv2.rectangle(g, (46, 40), (56, 80), 255, -1),
+                               cv2.fillPoly(g, [np.array([[46, 40], [56, 40], [36, 52], [36, 46]])], 255)))
+        bar = badge(lambda g: cv2.rectangle(g, (45, 40), (55, 80), 255, -1))
+        seven = badge(lambda g: (cv2.rectangle(g, (34, 40), (62, 47), 255, -1),
+                                 cv2.fillPoly(g, [np.array([[54, 40], [62, 40], [48, 80], [40, 80]])], 255)))
+        words = [{"text": "급여신청 주체", "bbox": [105, 45, 385, 75], "conf": .95, "line": 0}]
+        check = [{"text": "", "bbox": [105, 45, 385, 75], "line": 0, "same_box": True}]
+        res = {}
+        for name, g in (("one", one), ("bar", bar), ("seven", seven)):
+            found = glyphs.find_badges(g, words)
+            self.assertEqual(len(found), 1, name)
+            res[name] = glyphs.digit_one(found[0]["figure"])
+            _, rows = glyphs.badge_strip(found)
+            y = (rows[0][0] + rows[0][1]) / 2
+            w2, c2 = [dict(w) for w in words], [dict(c) for c in check]
+            n = glyphs.apply_badges(w2, c2, found, [{"text": "1", "bbox": [0, y - 9, 30, y + 9], "conf": .8}], [],
+                                    rows)
+            res[name + "_put"] = (n, w2[0]["text"], bool(found[0].get("unread")))
+        self.assertEqual((res["one"], res["bar"], res["seven"]), (True, False, False))
+        self.assertEqual(res["one_put"], (1, "1", False))
+        self.assertEqual(res["bar_put"][:2], (0, "급여신청 주체"))
+        found = glyphs.find_badges(one, words)
+        _, rows = glyphs.badge_strip(found)
+        self.assertEqual(glyphs.apply_badges([dict(words[0])], [dict(check[0])], found, [], [], rows), 0)
+        self.assertTrue(found[0].get("unread"))                 # no reading took it for 1: still a question
+
     def test_page_number_in_a_grey_disc(self):
         """A page number printed white in a light grey disc with no word beside it (guideline p38 '12' on a
         200-dpi scan, left out by the reading): read again and put back as a line of its own in both readings,
