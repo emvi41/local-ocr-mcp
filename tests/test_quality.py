@@ -375,6 +375,20 @@ class FalseHoldGuards(unittest.TestCase):
         self.assertTrue(pipeline._in_tab_column({"bbox": [518, 384, 525, 391]}, frame, tabs2))
         self.assertFalse(pipeline._in_tab_column({"bbox": [505, 384, 512, 391]}, frame, tabs2))
 
+    def test_tab_column_keeps_body_frame_clear(self):
+        # guideline p397 as a picture: one horizontal readings reach into the tab column (x 526.5), so the
+        # frame from line ends alone reaches over three of the five tabs; the tab column pulls it back
+        def L(x0, y0, x1, y1):
+            return {"bbox": [x0, y0, x1, y1]}
+        body = [L(90, 100 + 20 * i, 480, 112 + 20 * i) for i in range(20)] + [L(300, 560, 526.5, 570), L(300, 580, 527, 590)]
+        tabs = [L(526, 134, 535, 150), L(526, 254, 535, 270), L(527, 374, 536, 390), L(524, 612, 536, 632)]
+        frame = pipeline.body_frame([], body + tabs)
+        self.assertGreater(frame[1], 526)
+        fixed = pipeline.tab_column(body + tabs, frame, 1.5)
+        self.assertLess(fixed[1], 524)
+        self.assertTrue(all(pipeline._is_margin(t, fixed, 1.5) for t in tabs))
+        self.assertEqual(pipeline.tab_column(body, frame, 1.5), frame)          # no tabs: frame unchanged
+
     def test_grouped_number_cut_after_comma_is_joined(self):
         from ocrkit import gates
         self.assertEqual(gates.mend_digit_groups("3,008, 132"), "3,008,132")

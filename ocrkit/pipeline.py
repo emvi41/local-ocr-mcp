@@ -194,6 +194,34 @@ def body_frame(layer_lines: list[dict], ocr_lines: list[dict]) -> tuple[float, f
     return x0s[cut], x1s[len(x1s) - 1 - cut]
 
 
+def tab_column(lines: list[dict], frame, ratio: float) -> tuple[float, float] | None:
+    """The body frame kept clear of a column of upright margin tabs. Three or more upright pieces that share one
+    narrow column beyond most of the body's line ends (or before most line starts) are section tabs; a stray
+    horizontal reading inside that column (a piece of a tab) must not widen the body frame over them."""
+    if not frame or not ratio:
+        return frame
+    up = [ln["bbox"] for ln in lines
+          if (ln["bbox"][3] - ln["bbox"][1]) >= ratio * (ln["bbox"][2] - ln["bbox"][0]) > 0]
+    rows = [ln["bbox"] for ln in lines if ln["bbox"][2] - ln["bbox"][0] > ln["bbox"][3] - ln["bbox"][1]]
+    if len(up) < 3 or len(rows) < 3:
+        return frame
+    ends, starts = sorted(b[2] for b in rows), sorted(b[0] for b in rows)
+    q_end, q_start = ends[(3 * len(ends)) // 4], starts[len(starts) // 4]
+    x0, x1 = frame
+    for side in ("right", "left"):
+        col = [b for b in up if (b[0] >= q_end if side == "right" else b[2] <= q_start)]
+        if len(col) < 3:
+            continue
+        lo, hi = min(b[0] for b in col), max(b[2] for b in col)
+        if hi - lo > 3 * max(b[2] - b[0] for b in col):
+            continue                                        # not one narrow column
+        if side == "right" and x1 > lo:
+            x1 = lo - 0.01
+        if side == "left" and x0 < hi:
+            x0 = hi + 0.01
+    return (x0, x1)
+
+
 def _is_margin(ln: dict, frame, ratio: float) -> bool:
     """Upright-standing text outside the body column: section tabs and marks printed in the outer margin.
     It stays in the page text; only the page verdict leaves it out (like running heads)."""
@@ -295,8 +323,8 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
             if run:
                 kept.append(_lines_of(run)[0])
         ocr_spans, gate_words, noise, margin = [], [], [], 0
-        frame = body_frame(layer_lines, ocr_lines)
         ratio = float(g.get("margin_vertical_ratio", 1.5) or 0)
+        frame = tab_column(kept, body_frame(layer_lines, ocr_lines), ratio)
         tab_cols = [ln["bbox"] for ln in kept if _is_margin(ln, frame, ratio)]
         for ln in kept:
             span = {"source": "ocr", "engine": engines_used[0], "bbox": ln["bbox"], "text": ln["text"],
@@ -324,6 +352,12 @@ def assemble(page_row: dict, ocr: dict | None, settings: dict, engines_used: lis
         if secondary:
             chk = [w for w in secondary if not (layer_boxes and _covered(w["bbox"], layer_boxes) >= 0.5)]
         out["tables"] = page_tables(page_row, bool(layer_lines), free, chk)
+        if frame:
+            # a grid wholly outside the body column is the strip of section tabs drawn as boxes, not a table:
+            # its readings stay page lines, where the margin rule applies
+            out["tables"] = [t for t in out["tables"] if not (
+                any(c.get("source") in ("ocr", "mixed") for c in t["cells"])
+                and (t["bbox"][0] >= frame[1] - 2 or t["bbox"][2] <= frame[0] + 2))]
         tboxes = [t["bbox"] for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
         if tboxes:
             ocr_tables = [t for t in out["tables"] if any(c.get("source") in ("ocr", "mixed") for c in t["cells"])]
