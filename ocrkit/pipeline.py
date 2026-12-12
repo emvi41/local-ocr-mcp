@@ -454,7 +454,7 @@ def _merge_spans(layer: list[dict], ocr: list[dict]) -> list[dict]:
 
 TABLES_VERSION = 4
 COVERAGE_VERSION = 3
-GLYPHS_VERSION = 2
+GLYPHS_VERSION = 3
 
 
 def page_numbers(spans: list[dict], tables_: list[dict], secondary, g: dict | None = None) -> list[dict]:
@@ -608,6 +608,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
     check_cov = settings["gates"].get("check_coverage", True)
     roman_one = (settings.get("glyphs") or {}).get("roman_one", True)
     ring_zero = (settings.get("glyphs") or {}).get("ring_zero", True)
+    badges = (settings.get("glyphs") or {}).get("badges", True)
     todo = names[:1] if pair else names
     for n in todo:
         eng = _runner(runners, settings, n, pair and n == "ppocr", threads)
@@ -617,7 +618,7 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
             dpi_eff = reg["dpi"] * (pr["transform"] or {}).get("scale", 1.0)
             res = eng.recognize(pr["path"], dpi_eff, check=True) if pair else eng.recognize(pr["path"], dpi_eff)
             gray = None
-            if roman_one or ring_zero or (n == todo[0] and check_cov):
+            if roman_one or ring_zero or badges or (n == todo[0] and check_cov):
                 try:
                     gray = prep._load_gray(pr["path"])
                 except Exception as e:  # noqa: BLE001  (the checks on the picture are extra)
@@ -626,6 +627,8 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
                 glyphs.roman_one(res["words"], gray)          # 'Ⅰ.' read as '1.' (glyphs.py)
             if ring_zero and gray is not None:
                 glyphs.ring_zero(res["words"], gray)          # '○ 3개월' read as '03개월' (glyphs.py)
+            if badges and pair and gray is not None:
+                _badges(eng, pr, res, gray, rendered["warnings"])  # ❶, a white figure in a pink square
             rot = _rotation(pr, reg)
             for w in raster.to_points(prep.map_words(res["words"], pr["transform"]), reg):
                 w["line"] = f"r{i}.{w['line']}"
@@ -666,6 +669,25 @@ def ocr_page(work, doc_id: str, pdf: str, page_row: dict, settings: dict, status
            "at": time.strftime("%Y-%m-%d %H:%M:%S")}
     store.write_json(cache, rec)
     return words, rendered["warnings"], found_tables, uncovered
+
+
+def _badges(eng, pr: dict, res: dict, gray, warnings: list) -> int:
+    """Figures printed light on a solid mark at a line's start (❶, a section number in a coloured square),
+    which the reading left out: cut out, set dark on white in one strip, read again by both models, and put
+    back only where both read the same one or two digits (glyphs.py)."""
+    try:
+        found = glyphs.find_badges(gray, res["words"])
+        if not found:
+            return 0
+        strip, rows = glyphs.badge_strip(found)
+        path = str(pr["path"]) + ".badges.png"
+        prep._save(path, strip)
+        again = eng.recognize(path, 300, check=True)
+        return glyphs.apply_badges(res["words"], res.setdefault("check", []), found, again["words"],
+                                   again.get("check", []), rows)
+    except Exception as e:  # noqa: BLE001  (an extra reading; the page stands without it)
+        warnings.append(f"번호 표시 다시 읽기 실패: {type(e).__name__}: {e}")
+        return 0
 
 
 def raster_tables(pr: dict, reg: dict, res: dict, settings: dict, eng=None, pair: bool = False) -> list[dict]:

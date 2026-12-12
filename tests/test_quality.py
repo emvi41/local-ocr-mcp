@@ -628,6 +628,45 @@ class UnreadInk(unittest.TestCase):
         glyphs.ring_zero(other, page(ring))
         self.assertEqual(other[0]["text"], "0.5배")
 
+    def test_badge_figure_read_again(self):
+        """A white figure in a black disc or a coloured square at a line's start, left out of the reading
+        (guideline p50 ❷❸, p81 the section number in its pink square): found, read again in a strip, and put
+        back only where both readings agree on digits; a Roman numeral bar in a disc is not taken for a 1."""
+        import cv2
+        import numpy as np
+        from ocrkit import glyphs
+        g = np.full((200, 600), 255, np.uint8)
+        cv2.circle(g, (40, 50), 20, 0, -1)                                    # ❷: black disc, white 2
+        cv2.putText(g, "2", (31, 61), cv2.FONT_HERSHEY_SIMPLEX, 0.9, 255, 3)
+        g[60:68, 80:400] = 0                                                   # the line read after it
+        g[110:150, 20:60] = 169                                                # pink square, white bar (Ⅰ)
+        g[116:144, 37:43] = 255
+        g[160:168, 80:400] = 0
+        words = [{"text": "주 소득자가 사망", "bbox": [70, 30, 400, 70], "conf": .95, "line": 0},
+                 {"text": "조사의 개요", "bbox": [70, 110, 400, 150], "conf": .95, "line": 1}]
+        check = [{"text": "", "bbox": [70, 30, 400, 70], "line": 0, "same_box": True},
+                 {"text": "", "bbox": [70, 110, 400, 150], "line": 1, "same_box": True}]
+        found = glyphs.find_badges(g, words)
+        self.assertEqual([(b["word"], b["inside"]) for b in found], [(0, False), (1, False)])
+        strip, rows = glyphs.badge_strip(found)
+        self.assertEqual(len(rows), 2)
+        self.assertTrue((strip < 128).any())
+
+        def at(row, text, conf=.99):
+            y = (rows[row][0] + rows[row][1]) / 2
+            return {"text": text, "bbox": [40, y - 10, 70, y + 10], "conf": conf}
+        w2, c2 = [dict(w) for w in words], [dict(c) for c in check]
+        n = glyphs.apply_badges(w2, c2, found, [at(0, "2"), at(1, "1")], [at(0, "2"), at(1, "1")], rows)
+        self.assertEqual(n, 1)                                  # the bar read '1' is left out
+        self.assertEqual([w["text"] for w in w2], ["2", "주 소득자가 사망", "조사의 개요"])
+        self.assertEqual(w2[0]["line"], 0)
+        self.assertEqual(c2[0]["text"].split()[0], "2")
+        w3, c3 = [dict(w) for w in words], [dict(c) for c in check]
+        self.assertEqual(glyphs.apply_badges(w3, c3, found, [at(0, "2")], [at(0, "3")], rows), 0)  # disagree
+        self.assertEqual(glyphs.apply_badges(w3, c3, found, [at(0, "2", .5)], [at(0, "2")], rows), 0)
+        read = [dict(words[0], text="2 주 소득자가 사망", bbox=[18, 30, 400, 70]), words[1]]
+        self.assertEqual([b["word"] for b in glyphs.find_badges(g, read)], [1])   # already read: left alone
+
     def test_figure_left_out_before_a_line_read(self):
         # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
         # a bullet or a bracket there is not

@@ -74,6 +74,8 @@ def bar_shaped(mark, min_h: int = 16) -> bool:
         cols = np.nonzero(part.any(axis=0))[0]
         return (cols[0] + cols[-1]) / 2.0
     cm = np.nonzero(mark[int(h * 0.3):max(int(h * 0.7), int(h * 0.3) + 1)].any(axis=0))[0]
+    if cm[-1] - cm[0] + 1 > 1.8 * stem:
+        return False                                        # the middle is not one upright stroke (a 2, a 7)
     stem_c = (cm[0] + cm[-1]) / 2.0
     tol = 0.15 * w
     return abs(centre(top) - centre(bot)) <= tol and abs(centre(top) - stem_c) <= tol \
@@ -133,4 +135,155 @@ def ring_zero(words: list[dict], gray) -> int:
             w["text"] = _LEAD_ZERO.sub(lambda g: g.group(1) + "○ ", w["text"], count=1)
             w["glyph"] = "ring_bullet"
             n += 1
+    return n
+
+
+# ------------------------------------------------------------------ numbers printed light on a solid mark
+
+_NUMBERED = re.compile(r"^\s*(\d|[①-⑳❶-➓])")
+
+
+def find_badges(gray, words: list[dict]) -> list[dict]:
+    """Solid marks (a disc ❶, a coloured square with a white figure) at the start of a line read, whose
+    figure the reading left out. PP-OCRv5 drops most such figures (guideline 2c9a698db1db p50: ❷❸❹❻❼❽ lost,
+    p81 and p336: the section number in its pink square lost), and the check reading of the same box cannot
+    see what the box leaves out. A mark counts when it is about a line high, mostly solid, holds an enclosed
+    light figure, and sits at the left end of a word box (inside it, the word not opening with a figure) or
+    just left of one. Returns [{"bbox", "word", "inside", "figure"}] in picture pixels."""
+    import cv2
+    import numpy as np
+    hs = sorted(w["bbox"][3] - w["bbox"][1] for w in words if w["bbox"][3] > w["bbox"][1])
+    if not hs:
+        return []
+    mh = float(hs[len(hs) // 2])
+    bg = float(np.percentile(gray, 90))
+    solid = (gray < bg - 40).astype(np.uint8)
+    # a thin frame line joined to the mark (a badge drawn at the end of a framed band) is opened away first
+    k = max(3, int(round(0.1 * mh)))
+    core = cv2.morphologyEx(solid, cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(core, connectivity=8)
+    out = []
+    for i in range(1, n):
+        x, y, bw, bh, area = (int(v) for v in st[i])
+        if not (0.5 * mh <= bh <= 4 * mh and 0.6 * bh <= bw <= 2.2 * bh and area >= 0.45 * bw * bh):
+            continue
+        box = solid[y:y + bh, x:x + bw] > 0
+        light = (~box).astype(np.uint8)
+        m, flab, fst, _ = cv2.connectedComponentsWithStats(light, connectivity=4)
+        edge = set(flab[0, :]) | set(flab[-1, :]) | set(flab[:, 0]) | set(flab[:, -1])
+        inner = [j for j in range(1, m) if j not in edge]
+        if not inner or max(fst[j, 3] for j in inner) < 0.35 * bh \
+                or sum(int(fst[j, 4]) for j in inner) < 0.06 * bw * bh:
+            continue
+        figure = np.isin(flab, inner)
+        b = [x, y, x + bw, y + bh]
+        best = None
+        for k, w in enumerate(words):
+            wb = w["bbox"]
+            wh = wb[3] - wb[1]
+            ov = min(b[3], wb[3]) - max(b[1], wb[1])
+            if wh <= 0 or ov < 0.5 * min(bh, wh) or not 0.7 * wh <= bh <= 2.2 * wh:
+                continue
+            inside = wb[0] - 0.2 * wh <= b[0] <= wb[0] + 0.6 * wh and b[2] <= wb[2]
+            gap = wb[0] - b[2]
+            if inside or 0 <= gap <= 2.5 * wh:
+                if best is None or abs(wb[0] - b[0]) < abs(words[best[0]]["bbox"][0] - b[0]):
+                    best = (k, inside)
+        if best is None:
+            continue
+        k, inside = best
+        if inside and _NUMBERED.match(words[k].get("text") or ""):
+            continue                                        # the figure was read
+        if not inside and any(_overlap(b, w["bbox"]) >= 0.5 for w in words):
+            continue                                        # read as a word of its own
+        out.append({"bbox": b, "word": k, "inside": inside, "figure": figure})
+    return out
+
+
+def _overlap(b, wb) -> float:
+    ix = max(0.0, min(b[2], wb[2]) - max(b[0], wb[0]))
+    iy = max(0.0, min(b[3], wb[3]) - max(b[1], wb[1]))
+    return ix * iy / float(max(1, (b[2] - b[0]) * (b[3] - b[1])))
+
+
+def badge_strip(badges: list[dict], height: int = 40, row: int = 96):
+    """One picture holding each badge's figure, dark on white, one per row, for a second reading. Returns the
+    picture (numpy uint8) and each row's [y0, y1]."""
+    import cv2
+    import numpy as np
+    width = 48 + max(int(round(b["figure"].shape[1] * height / b["figure"].shape[0])) for b in badges) + 48
+    canvas = np.full((row * len(badges) + row, max(width, 160)), 255, np.uint8)
+    rows = []
+    for k, b in enumerate(badges):
+        f = b["figure"]
+        ys, xs = np.nonzero(f)
+        f = f[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        scale = height / float(f.shape[0])
+        g = cv2.resize(np.where(f, 0, 255).astype(np.uint8),
+                       (max(1, int(round(f.shape[1] * scale))), height), interpolation=cv2.INTER_AREA)
+        y0 = row // 2 + k * row + (row - height) // 2
+        canvas[y0:y0 + height, 48:48 + g.shape[1]] = g
+        rows.append([row // 2 + k * row, row // 2 + (k + 1) * row])
+    return canvas, rows
+
+
+def roman_figure(figure, digits: str = "1") -> bool:
+    """A badge figure that is a Roman numeral (Ⅰ to Ⅻ in a disc, the contents' part marks), which a reading of
+    1, 11, 4 or 5 would turn into a number the page does not print: one of its marks is a plain or serifed
+    bar, or, for a reading of ones only, its count of upright strokes or of marks differs from the ones read
+    (Ⅱ and Ⅲ are one mark, their bars joined by the serifs)."""
+    import cv2
+    import numpy as np
+    f = figure.astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(f, connectivity=8)
+    if n <= 1:
+        return False
+    top = max(st[1:, 3])
+    big = [i for i in range(1, n) if st[i, 3] >= 0.5 * top]
+    for i in big:
+        x, y, w, h = (int(v) for v in st[i][:4])
+        if bar_shaped(lab[y:y + h, x:x + w] == i, min_h=10):
+            return True
+    if set(digits) == {"1"}:
+        ys = np.nonzero(f.any(axis=1))[0]
+        mid = f[ys[0] + int(0.35 * (ys[-1] - ys[0])):ys[0] + int(0.65 * (ys[-1] - ys[0])) + 1]
+        cols = mid.any(axis=0).astype(np.int8)
+        stems = int(((cols[1:] - cols[:-1]) == 1).sum() + cols[0])
+        if stems != len(digits) or len(big) != len(digits):
+            return True
+    return False
+
+
+def apply_badges(words: list[dict], check: list[dict], badges: list[dict], again: list[dict],
+                 again_check: list[dict], rows: list, min_conf: float = 0.9) -> int:
+    """Put back each badge's figure where both readings of the strip agree on one or two digits with enough
+    confidence: into the word it opens (inside) or as a word of its own before it, on the same line, and into
+    that line's check reading, so the number gate still compares both readings. Returns how many."""
+    def read(ws, y0, y1):
+        hit = [w for w in ws if y0 <= (w["bbox"][1] + w["bbox"][3]) / 2 < y1]
+        text = "".join((w.get("text") or "").replace(" ", "") for w in hit)
+        return text, min((w.get("conf") or 0.0) for w in hit) if hit else 0.0
+    n = 0
+    inserts = []
+    for b, (y0, y1) in zip(badges, rows):
+        t1, c1 = read(again, y0, y1)
+        t2, c2 = read(again_check, y0, y1)
+        if not re.fullmatch(r"\d{1,2}", t1) or t1 != t2 or min(c1, c2) < min_conf:
+            continue
+        if roman_figure(b["figure"], t1):
+            continue                                        # Ⅰ or Ⅱ in a disc (the contents' part marks)
+        w = words[b["word"]]
+        if b["inside"]:
+            w["text"] = t1 + " " + (w.get("text") or "").lstrip()
+        else:                                               # its own word, placed before the one it opens
+            inserts.append((b["word"], {"text": t1, "bbox": list(b["bbox"]), "conf": round(min(c1, c2), 4),
+                                        "line": w["line"], "glyph": "badge"}))
+        for c in check:
+            if c.get("line") == w["line"]:
+                c["text"] = t2 + " " + (c.get("text") or "")
+                break
+        w.setdefault("glyph", "badge")
+        n += 1
+    for k, nw in sorted(inserts, key=lambda x: -x[0]):
+        words.insert(k, nw)
     return n
