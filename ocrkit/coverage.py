@@ -18,6 +18,8 @@ DEFAULTS = {
     "max_fill": 0.8,            # a piece darker than this is a filled box or band, not type (bold type is under 0.65)
     "min_glyphs": 2,            # a line of type is several separate marks of about a letter's size; one blob,
                                 # one filled box or one drawing is not (guideline 2c9a698db1db p142·196·360·505)
+    "lead_marks": True,         # a digit-shaped mark just before a line read, left out of it ('1.' of '1. 성명',
+                                # a white digit in a black disc): too narrow for a line piece, still a number lost
 }
 
 
@@ -65,8 +67,62 @@ def uncovered(gray, boxes: list, opts: dict | None = None) -> list[dict]:
         if o["min_glyphs"] and _glyphs(piece, mh) < o["min_glyphs"]:
             continue
         out.append({"bbox": [float(x), float(y), float(x + bw), float(y + bh)], "fill": round(fill, 3)})
+    if o["lead_marks"]:
+        out += _lead_marks(ink, gray, boxes, mh, out)
     out.sort(key=lambda r: -(r["bbox"][2] - r["bbox"][0]) * (r["bbox"][3] - r["bbox"][1]))
     return out
+
+
+def _lead_marks(ink, gray, boxes: list, mh: float, found: list) -> list[dict]:
+    """Single digit-shaped marks left of a word read on the same row, within two and a half line heights: a
+    narrow upright mark (a figure 1 to 9, with or without its point) or a filled disc with a light figure in
+    it. A hollow square or circle (a bullet) and a small dot are not digit-shaped and are left alone, and so is a
+    mark in a colour or a grey (the edge of a coloured box, a shaded arrow): figures are printed dark."""
+    import cv2
+    import numpy as np
+    n, _, st, _ = cv2.connectedComponentsWithStats((ink > 0).astype(np.uint8), connectivity=8)
+    out = []
+    for i in range(1, n):
+        x, y, bw, bh, area = st[i]
+        if not (0.6 * mh <= bh <= 1.3 * mh):
+            continue
+        fill = area / float(bw * bh)
+        # a figure is at least a third as wide as tall (a thin stroke is a rule or a border piece)
+        narrow = 0.3 * bh <= bw <= 0.8 * bh and fill >= 0.3
+        if narrow:
+            # figures 2 to 9 have ink on the right below the top; an opening bracket (「, [) has none there
+            piece = ink[y:y + bh, x:x + bw]
+            narrow = float((piece[int(0.35 * bh):int(0.85 * bh), bw // 2:] > 0).mean()) >= 0.08
+        if not narrow and bw < 0.3 * bh and fill >= 0.3:
+            # a bare stroke is a figure 1 only with its point beside it ('1.'); alone it may be a border piece
+            narrow = any(st[j, 3] <= 0.35 * bh and st[j, 2] <= 0.35 * bh and 0 <= st[j, 0] - (x + bw) <= 0.6 * mh
+                         and y + 0.6 * bh <= st[j, 1] + st[j, 3] <= y + bh + 0.15 * bh for j in range(1, n) if j != i)
+        disc = 0.8 <= bw / bh <= 1.25 and 0.68 <= fill <= 0.92 and _has_figure(ink[y:y + bh, x:x + bw])
+        if not (narrow or disc):
+            continue
+        sel = ink[y:y + bh, x:x + bw] > 0
+        if float(np.percentile(gray[y:y + bh, x:x + bw][sel], 20)) > 90:
+            continue
+        x1, y1 = x + bw, y + bh
+        if any(f["bbox"][0] <= x and x1 <= f["bbox"][2] and f["bbox"][1] <= y and y1 <= f["bbox"][3] for f in found):
+            continue
+        for b in boxes:
+            ov = min(y1, b[3]) - max(y, b[1])
+            if ov >= 0.5 * bh and 0 <= b[0] - x1 <= 2.5 * mh:
+                out.append({"bbox": [float(x), float(y), float(x1), float(y1)], "fill": round(fill, 3), "kind": "mark"})
+                break
+    return out
+
+
+def _has_figure(piece) -> bool:
+    """A light figure inside a dark disc: an enclosed light area at least a third of the disc's height."""
+    import cv2
+    import numpy as np
+    light = (piece == 0).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(light, connectivity=4)
+    h, w = piece.shape
+    edge = set(lab[0, :]) | set(lab[-1, :]) | set(lab[:, 0]) | set(lab[:, -1])
+    return any(i not in edge and st[i, 3] >= h / 3 for i in range(1, n))
 
 
 def _glyphs(piece, mh: float) -> int:

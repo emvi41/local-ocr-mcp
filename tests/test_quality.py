@@ -548,6 +548,27 @@ class UnreadInk(unittest.TestCase):
         g[ring] = 0                                             # an icon: one shape
         self.assertEqual(coverage.uncovered(g, boxes), [])
 
+    def test_figure_left_out_before_a_line_read(self):
+        # guideline p457 as a picture: '1. 성명:' read as '성명:'; the figure before the line is a lost number,
+        # a bullet or a bracket there is not
+        import cv2
+        import numpy as np
+        from ocrkit import coverage
+
+        def page(lead):
+            g = np.full((120, 900), 255, np.uint8)
+            cv2.putText(g, lead, (30, 70), cv2.FONT_HERSHEY_SIMPLEX, 1.2, 0, 3, cv2.LINE_AA)
+            cv2.putText(g, "name and address", (130, 70), cv2.FONT_HERSHEY_SIMPLEX, 1.2, 0, 3, cv2.LINE_AA)
+            return g, [[112, 44, 440, 72]]
+        for lead in ("2.", "5.", "3"):
+            g, boxes = page(lead)
+            self.assertTrue(any(p.get("kind") == "mark" for p in coverage.uncovered(g, boxes)), lead)
+        for lead in ("-", "(", "[", "o"):
+            g, boxes = page(lead)
+            self.assertFalse(any(p.get("kind") == "mark" for p in coverage.uncovered(g, boxes)), lead)
+        g, boxes = page("2.")
+        self.assertEqual(coverage.uncovered(g, boxes, {"lead_marks": False}), [])
+
 
 if __name__ == "__main__":
     unittest.main()
