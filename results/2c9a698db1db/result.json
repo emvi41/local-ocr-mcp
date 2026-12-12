@@ -1,7 +1,7 @@
 {
  "schema": "local-ocr/1",
  "kit": "0.2.0",
- "created": "2026-12-12 03:27:20",
+ "created": "2026-12-12 04:26:02",
  "source": {
   "path": "D:\\a\\local-ocr-mcp\\local-ocr-mcp\\guides\\2026 국민기초 생활보장 사업안내.pdf",
   "name": "2026 국민기초 생활보장 사업안내.pdf",
@@ -267,7 +267,7 @@
   "ocr_pages": 175,
   "check": "same_box"
  },
- "seconds": 1655.8,
+ "seconds": 1636.4,
  "pages": [
   {
    "page": 1,
@@ -2053,7 +2053,7 @@
      "line": 54
     }
    ],
-   "text": "CONTENTS\n차례|\n2026년 국민기초생활보장 사업안내\n제1편\nⅠ 국민기초생활보장제도  개요\nⅡ 업무처리  프로세스\n제도개요\n1.  시･군･구,  읍･면･동의  역할\n2.  세부  업무처리  절차\n제2편\n2274\n신청  및 \n선정기준\nⅠ 수급자  신청\n1.  급여신청  주체\n2.  급여신청  장소  및  기간\n3.  신청  구비서류\n4.  신청절차\n5.  신청  시  안내사항\n6.  급여신청의  효과\n7.  신청  등록\n8.  급여종류별  새올  민원접수  및  등록\n9.  긴급  생계급여와  긴급복지지원사업  연계  검토\n10.  맞춤형  급여  안내(복지멤버십)  신청\n11.  서민금융지원  등  이용안내\nⅡ 수급자  선정기준\n1.  보장의  단위\n2.  수급자  선정기준\nⅢ 수급권자  범위의  특례  [법  제14조의2]\n1.  개인단위  보장에  따른  수급권자  범위의  특례\n2.  타  법률에  따른  수급권자  범위의  특례\n3.  기타  수급(권)자  범위의  특례\n3\n7\n8\n9\n21\n21\n21\n22\n24\n25\n28\n29\n29\n29\n30\n30\n31\n31\n50\n53\n55\n61\n64\ni",
+   "text": "CONTENTS\n차례│\n2026년 국민기초생활보장 사업안내\n제1편\nⅠ 국민기초생활보장제도  개요\nⅡ 업무처리  프로세스\n제도개요\n1.  시･군･구,  읍･면･동의  역할\n2.  세부  업무처리  절차\n제2편\n2274\n신청  및 \n선정기준\nⅠ 수급자  신청\n1.  급여신청  주체\n2.  급여신청  장소  및  기간\n3.  신청  구비서류\n4.  신청절차\n5.  신청  시  안내사항\n6.  급여신청의  효과\n7.  신청  등록\n8.  급여종류별  새올  민원접수  및  등록\n9.  긴급  생계급여와  긴급복지지원사업  연계  검토\n10.  맞춤형  급여  안내(복지멤버십)  신청\n11.  서민금융지원  등  이용안내\nⅡ 수급자  선정기준\n1.  보장의  단위\n2.  수급자  선정기준\nⅢ 수급권자  범위의  특례  [법  제14조의2]\n1.  개인단위  보장에  따른  수급권자  범위의  특례\n2.  타  법률에  따른  수급권자  범위의  특례\n3.  기타  수급(권)자  범위의  특례\n3\n7\n8\n9\n21\n21\n21\n22\n24\n25\n28\n29\n29\n29\n30\n30\n31\n31\n50\n53\n55\n61\n64\ni",
    "chars": 368,
    "ocr_chars": 32,
    "spans": [
@@ -2079,7 +2079,7 @@
       375.04,
       90.23
      ],
-     "text": "차례|",
+     "text": "차례│",
      "conf": 0.9708,
      "size": 15.1
     },
@@ -2687,30 +2687,9 @@
    "source": "mixed",
    "gates": {
     "numbers": {
-     "state": "fail",
+     "state": "n/a",
      "numbers": 0,
-     "agree": 0,
-     "disagree": [
-      {
-       "value": "1",
-       "text": "차례|",
-       "bbox": [
-        340.49,
-        75.11,
-        378.64,
-        90.23
-       ],
-       "secondary_saw": [
-        "1"
-       ],
-       "kind": "only_check_read"
-      }
-     ],
-     "mode": "same_box",
-     "confirmed_lines": [],
-     "reasons": [
-      "두 엔진 숫자 불일치 1건: 없음↔1"
-     ]
+     "mode": "same_box"
     },
     "confidence": {
      "state": "pass",
@@ -2741,18 +2720,16 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "pass",
-     "numbers": "fail",
+     "numbers": "n/a",
      "format": "pass",
      "coverage": "pass",
      "layer": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "두 엔진 숫자 불일치 1건: 없음↔1"
-    ]
+    "reasons": []
    },
    "headings": [
     {
@@ -3789,7 +3766,7 @@
      "line": 46
     }
    ],
-   "text": "CONTENTS\n차례|\n제3편\n조  사\n조사의  개요\n1.  조사의  목적  및  일반원칙\n2.  조사의  종류\n3.  자료  제출  요구\n4.  조사수행  주체\n5.  조사거부  등에  대한  처리\n6.  유의  및  기타  행정사항\nⅡ 근로능력  판정\n1.  근로능력  있는  수급자\n2.  근로능력  없는  수급자\nⅢ 소득조사\n1.  소득의  의미\n2.  소득평가액산정\n3.  소득유형별  조사방법\nⅣ 재산조사\n1.  재산의  종류\n2.  재산의  조사범위\n3.  재산가액  산정기준\n4.  재산유형별  조사방법\n5.  부채\n6.  재산의  소득환산액\nii\n81\n81\n82\n87\n89\n90\n90\n96\n96\n96\n99\n99\n99\n108\n133\n133\n135\n136\n137\n160\n165",
+   "text": "CONTENTS\n차례│\n제3편\n조  사\n조사의  개요\n1.  조사의  목적  및  일반원칙\n2.  조사의  종류\n3.  자료  제출  요구\n4.  조사수행  주체\n5.  조사거부  등에  대한  처리\n6.  유의  및  기타  행정사항\nⅡ 근로능력  판정\n1.  근로능력  있는  수급자\n2.  근로능력  없는  수급자\nⅢ 소득조사\n1.  소득의  의미\n2.  소득평가액산정\n3.  소득유형별  조사방법\nⅣ 재산조사\n1.  재산의  종류\n2.  재산의  조사범위\n3.  재산가액  산정기준\n4.  재산유형별  조사방법\n5.  부채\n6.  재산의  소득환산액\nii\n81\n81\n82\n87\n89\n90\n90\n96\n96\n96\n99\n99\n99\n108\n133\n133\n135\n136\n137\n160\n165",
    "chars": 248,
    "ocr_chars": 11,
    "spans": [
@@ -3816,7 +3793,7 @@
       110.38,
       90.23
      ],
-     "text": "차례|",
+     "text": "차례│",
      "conf": 0.9897,
      "size": 16.1,
      "running": true
@@ -6929,7 +6906,7 @@
      "line": 51
     }
    ],
-   "text": "CONTENTS\n차례|\nⅢ 급여종류별  세부내용\n1.  생계급여\n2.  이행기  보전액\n3.  주거급여,  교육급여\n4.  해산급여\n5.  장제급여\n제5편\n수급자 \n관리\nⅠ 수급자격  변동사항  등  관리\n1.  수급자  관리  개요\n2.  수급자  증명서  발급\n3.  수급자격  변동사항  등의  확인  및  관리\n4.  중점관리대상자  및  조사정보  제공  관리\n5.  거주지의  변경에  따른  업무처리\nⅡ 의사무능력(미약)자의  급여관리\n1.  목적  및  기본원칙\n2.  급여관리자  지정이  필요한  수급자  범위\n3.  급여관리자  지정･변경  및  급여관리\n4.  급여관리(사용)실태  점검\nⅢ 보장비용의  징수\n1.  부정수급자에  대한  보장비용  징수\n2.  부양의무  불이행자에  대한  보장비용  징수\n3.  정리보류\n4.  소멸시효\n5.  고발조치\niv\n238\n238\n253\n253\n254\n255\n259\n259\n259\n260\n266\n267\n269\n269\n269\n271\n274\n277\n277\n286\n294\n294\n295\niv",
+   "text": "CONTENTS\n차례│\nⅢ 급여종류별  세부내용\n1.  생계급여\n2.  이행기  보전액\n3.  주거급여,  교육급여\n4.  해산급여\n5.  장제급여\n제5편\n수급자 \n관리\nⅠ 수급자격  변동사항  등  관리\n1.  수급자  관리  개요\n2.  수급자  증명서  발급\n3.  수급자격  변동사항  등의  확인  및  관리\n4.  중점관리대상자  및  조사정보  제공  관리\n5.  거주지의  변경에  따른  업무처리\nⅡ 의사무능력(미약)자의  급여관리\n1.  목적  및  기본원칙\n2.  급여관리자  지정이  필요한  수급자  범위\n3.  급여관리자  지정･변경  및  급여관리\n4.  급여관리(사용)실태  점검\nⅢ 보장비용의  징수\n1.  부정수급자에  대한  보장비용  징수\n2.  부양의무  불이행자에  대한  보장비용  징수\n3.  정리보류\n4.  소멸시효\n5.  고발조치\niv\n238\n238\n253\n253\n254\n255\n259\n259\n259\n260\n266\n267\n269\n269\n269\n271\n274\n277\n277\n286\n294\n294\n295\niv",
    "chars": 355,
    "ocr_chars": 13,
    "spans": [
@@ -6956,7 +6933,7 @@
       110.86,
       90.23
      ],
-     "text": "차례|",
+     "text": "차례│",
      "conf": 0.9951,
      "size": 16.1,
      "running": true
@@ -9901,7 +9878,7 @@
      "line": 33
     }
    ],
-   "text": "CONTENTS\n차례|\nⅤ 보장시설  수급자  자립촉진  지원방안\n1.  배  경\n2.  자립적립금  인정요건\n3.  자립적립금에  따른  업무처리\n제7편\n보장기관\nⅠ 보장기관\nⅡ 지방생활보장위원회\n1.  지방생활보장위원회의  조직과  구성\n2.  지방생활보장위원회의  기능\n3.  지방생활보장위원회  개최  및  운영\n4.  지방생활보장위원회  소위원회  설치･운영\nⅢ 이의신청\n1.  이의신청제도의  개요\n2.  시･도지사에  대한  이의신청  절차\n3.  교육급여에  대한  이의신청  신청대행\n4.  보건복지부장관･국토교통부장관에  대한  이의신청  절차\n332\n332\n332\n334\n339\n341\n341\n342\n346\n347\n350\n350\n352\n353\n354\nvi",
+   "text": "CONTENTS\n차례│\nⅤ 보장시설  수급자  자립촉진  지원방안\n1.  배  경\n2.  자립적립금  인정요건\n3.  자립적립금에  따른  업무처리\n제7편\n보장기관\nⅠ 보장기관\nⅡ 지방생활보장위원회\n1.  지방생활보장위원회의  조직과  구성\n2.  지방생활보장위원회의  기능\n3.  지방생활보장위원회  개최  및  운영\n4.  지방생활보장위원회  소위원회  설치･운영\nⅢ 이의신청\n1.  이의신청제도의  개요\n2.  시･도지사에  대한  이의신청  절차\n3.  교육급여에  대한  이의신청  신청대행\n4.  보건복지부장관･국토교통부장관에  대한  이의신청  절차\n332\n332\n332\n334\n339\n341\n341\n342\n346\n347\n350\n350\n352\n353\n354\nvi",
    "chars": 267,
    "ocr_chars": 11,
    "spans": [
@@ -9928,7 +9905,7 @@
       110.38,
       90.23
      ],
-     "text": "차례|",
+     "text": "차례│",
      "conf": 0.9897,
      "size": 16.1,
      "running": true
@@ -12429,144 +12406,7 @@
     "agreeing": 7,
     "applied": false
    },
-   "tables": [
-    {
-     "bbox": [
-      106.3,
-      322.39,
-      156.69,
-      340.15
-     ],
-     "rows": 2,
-     "cols": 5,
-     "irregular": 0,
-     "source": "ocr",
-     "header_rows": 0,
-     "cells": [
-      {
-       "row": 0,
-       "col": 0,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        106.3,
-        322.39,
-        118.53,
-        340.15
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 1,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        118.53,
-        322.39,
-        129.33,
-        340.15
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 2,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        129.33,
-        322.39,
-        140.43,
-        340.15
-       ],
-       "text": "제10편",
-       "source": "ocr",
-       "conf": 0.9994,
-       "straddle": true,
-       "header": false,
-       "check_text": "제10편",
-       "numbers_agree": true
-      },
-      {
-       "row": 0,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        140.43,
-        322.39,
-        150.93,
-        335.47
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 4,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        150.93,
-        322.39,
-        156.69,
-        335.47
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        140.43,
-        335.47,
-        150.93,
-        340.15
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 4,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        150.93,
-        335.47,
-        156.69,
-        340.15
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      }
-     ]
-    }
-   ],
+   "tables": [],
    "numbers": [
     {
      "value": "9",
@@ -12585,6 +12425,22 @@
      "line": 2
     },
     {
+     "value": "10",
+     "raw": "10",
+     "bbox": [
+      118.75,
+      325.54,
+      144.45,
+      342.04
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 4
+    },
+    {
      "value": "393",
      "raw": "393",
      "bbox": [
@@ -12598,7 +12454,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 8
+     "line": 7
     },
     {
      "value": "473",
@@ -12614,7 +12470,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "478",
@@ -12630,7 +12486,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 12
+     "line": 11
     },
     {
      "value": "479",
@@ -12646,7 +12502,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 14
+     "line": 13
     },
     {
      "value": "484",
@@ -12662,7 +12518,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 16
+     "line": 15
     },
     {
      "value": "1",
@@ -12678,7 +12534,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 17
+     "line": 16
     },
     {
      "value": "2",
@@ -12694,7 +12550,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 18
+     "line": 17
     },
     {
      "value": "3",
@@ -12710,7 +12566,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 19
+     "line": 18
     },
     {
      "value": "4",
@@ -12726,7 +12582,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 20
+     "line": 19
     },
     {
      "value": "5",
@@ -12742,7 +12598,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 20
     },
     {
      "value": "484",
@@ -12758,7 +12614,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 22
+     "line": 21
     },
     {
      "value": "484",
@@ -12774,7 +12630,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 23
+     "line": 22
     },
     {
      "value": "484",
@@ -12790,7 +12646,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 24
+     "line": 23
     },
     {
      "value": "485",
@@ -12806,7 +12662,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "485",
@@ -12822,7 +12678,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     },
     {
      "value": "486",
@@ -12838,32 +12694,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
-    },
-    {
-     "value": "10",
-     "raw": "10",
-     "bbox": [
-      129.33,
-      322.39,
-      140.43,
-      340.15
-     ],
-     "bbox_basis": "cell",
-     "conf": 0.9994,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "table": 0,
-     "cell": [
-      0,
-      2
-     ]
+     "line": 27
     }
    ],
-   "text": "CONTENTS\n차례|\n제9편\n서  식\n제10편\n제10편\n부  록\n서  식\n393\nⅠ 국민기초생활보장수급자  감면제도  안내\n473\nⅡ 무료  소송제도  지원  이용안내\n478\nⅢ 서민금융지원  및  채무조정제도  이용안내\n479\nⅣ 개인파산･회생  소송구조  지정변호사  제도\n484\n1.  소송구조  대상자(증명서류)\n2.  소송구조를  받는  소송비용\n3.  소송구조의  이용  절차\n4.  이용자가  받을  수  있는  서비스  범위\n5.  소송구조  지정변호사\n484\n484\n484\n485\n485\nⅤ 한국장학재단  학자금  대출  안내\n486\nviii",
-   "chars": 213,
-   "ocr_chars": 15,
+   "text": "CONTENTS\n차례│\n제9편\n서  식\n제10편\n부  록\n서  식\n393\nⅠ 국민기초생활보장수급자  감면제도  안내\n473\nⅡ 무료  소송제도  지원  이용안내\n478\nⅢ 서민금융지원  및  채무조정제도  이용안내\n479\nⅣ 개인파산･회생  소송구조  지정변호사  제도\n484\n1.  소송구조  대상자(증명서류)\n2.  소송구조를  받는  소송비용\n3.  소송구조의  이용  절차\n4.  이용자가  받을  수  있는  서비스  범위\n5.  소송구조  지정변호사\n484\n484\n484\n485\n485\nⅤ 한국장학재단  학자금  대출  안내\n486\nviii",
+   "chars": 209,
+   "ocr_chars": 11,
    "spans": [
     {
      "source": "ocr",
@@ -12888,7 +12724,7 @@
       110.62,
       90.47
      ],
-     "text": "차례|",
+     "text": "차례│",
      "conf": 0.9907,
      "size": 16.3,
      "running": true
@@ -12925,23 +12761,6 @@
      ],
      "text": "제10편",
      "size": 16.5
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      129.33,
-      322.39,
-      140.43,
-      340.15
-     ],
-     "text": "제10편",
-     "conf": 0.9994,
-     "table": 0,
-     "cell": [
-      0,
-      2
-     ]
     },
     {
      "source": "text_layer",
@@ -13210,11 +13029,6 @@
    ],
    "source": "mixed",
    "gates": {
-    "cells": {
-     "state": "pass",
-     "numbers": 1,
-     "agree": 1
-    },
     "numbers": {
      "state": "n/a",
      "numbers": 0,
@@ -13249,7 +13063,6 @@
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
-     "cells": "pass",
      "format": "n/a",
      "coverage": "pass",
      "layer": "pass",
@@ -13294,8 +13107,26 @@
      "level_basis": "font"
     },
     {
+     "text": "제10편",
+     "line": 4,
+     "bbox": [
+      105.9,
+      325.54,
+      157.3,
+      342.04
+     ],
+     "style": "chapter",
+     "level": 1,
+     "basis": [
+      "numbering:chapter",
+      "font:16.5pt"
+     ],
+     "size": 16.5,
+     "level_basis": "numbering_rank"
+    },
+    {
      "text": "부  록",
-     "line": 6,
+     "line": 5,
      "bbox": [
       110.16,
       376.57,
@@ -13312,7 +13143,7 @@
     },
     {
      "text": "1.  소송구조  대상자(증명서류)",
-     "line": 17,
+     "line": 16,
      "bbox": [
       205.14,
       509.09,
@@ -13329,7 +13160,7 @@
     },
     {
      "text": "2.  소송구조를  받는  소송비용",
-     "line": 18,
+     "line": 17,
      "bbox": [
       205.14,
       525.83,
@@ -13346,7 +13177,7 @@
     },
     {
      "text": "3.  소송구조의  이용  절차",
-     "line": 19,
+     "line": 18,
      "bbox": [
       205.14,
       542.63,
@@ -13363,7 +13194,7 @@
     },
     {
      "text": "4.  이용자가  받을  수  있는  서비스  범위",
-     "line": 20,
+     "line": 19,
      "bbox": [
       205.14,
       559.43,
@@ -13380,7 +13211,7 @@
     },
     {
      "text": "5.  소송구조  지정변호사",
-     "line": 21,
+     "line": 20,
      "bbox": [
       205.14,
       576.17,
@@ -49709,7 +49540,7 @@
    "measured_chars": 559,
    "warnings": [],
    "registration": {
-    "dx": -0.09,
+    "dx": -0.03,
     "dy": -0.87,
     "matches": 26,
     "agreeing": 25,
@@ -49788,23 +49619,6 @@
      "line": 20
     },
     {
-     "value": "5",
-     "raw": "5",
-     "bbox": [
-      85.42,
-      424.01,
-      116.14,
-      452.33
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9992,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 21,
-     "running": true
-    },
-    {
      "value": "4",
      "raw": "4",
      "bbox": [
@@ -49818,7 +49632,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 24,
+     "line": 23,
      "margin": true,
      "running": true
     },
@@ -49836,7 +49650,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "26",
@@ -49852,7 +49666,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "4",
@@ -49868,7 +49682,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "60",
@@ -49884,7 +49698,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     },
     {
      "value": "5",
@@ -49900,7 +49714,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 32,
+     "line": 31,
      "margin": true,
      "running": true
     },
@@ -49918,12 +49732,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 36
+     "line": 35
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  수급자  신청\n다.  신청서  작성\n○ 사회보장급여  신청(변경)서  작성  및  구비서류  안내\n제도개요\n제1편\n‑ 상담과정에서  파악된  정보는  신청서에  기재되어  출력･제공\n ※ 신청서 상의 정보조회 동의 서명을 받은 후 가족관계, 부양의무자 등을 차세대사회보장정보시스템으로 \n조회하여 반영하고, 상담과정에서 얻은 정보를 입력한 신청서를 출력하여 신청인에게 나머지 사항을 \n기재  후  서명하여  제출하도록  함\n라.  신청  접수\n○ 읍･면･동  신청등록  후  시･군･구  즉시  접수처리\n신청 및 선정기준\n제2편\n※  신청서는  원본을  제출받아  등록  원칙,  팩스  등을  통해  사본만을  제출  받지  않도록  유의(법적 다툼  시 \n문제  소지  있음)\n마.  서류보완  안내\n○ 제출한  신청서와  구비서류를  검토하여  누락된  내용이나  서류  보완  요청\n‑ 서류  보완은  향후  조사과정에서  추가될  수  있음을  안내\n4\n5 신청  시  안내사항\n5\n가.  처리기한\n급여의 실시\n제4편\n○ 신청일로부터  30일  내에  민원처리  후  통지예정임을  안내[법  제26조제4항]\n- 특별한 사유가 있는 경우에는 신청일로부터 60일 이내에 통지 가능(통지서에 \n구체적  사유  명시)\n○ 신청 서류 미비로 신청인에게 요청한 서류 보완기간 동안은 민원처리기간이 진행\n되지  않도록  조치\n- 차세대사회보장시스템 등으로 확인 가능한 자료에 대해서는 신청인에게 보완 \n수급자 관리\n제5편\n요청  자제\n- 보완기간은 신청인에게 보완을 요청한 경우에만 적용 가능하며, 차세대사회보장\n시스템으로  통보되는  공적자료의  회신  지연에  대해서는  적용  불가\n25",
-   "chars": 594,
-   "ocr_chars": 35,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  수급자  신청\n다.  신청서  작성\n○ 사회보장급여  신청(변경)서  작성  및  구비서류  안내\n제도개요\n제1편\n‑ 상담과정에서  파악된  정보는  신청서에  기재되어  출력･제공\n ※ 신청서 상의 정보조회 동의 서명을 받은 후 가족관계, 부양의무자 등을 차세대사회보장정보시스템으로 \n조회하여 반영하고, 상담과정에서 얻은 정보를 입력한 신청서를 출력하여 신청인에게 나머지 사항을 \n기재  후  서명하여  제출하도록  함\n라.  신청  접수\n○ 읍･면･동  신청등록  후  시･군･구  즉시  접수처리\n신청 및 선정기준\n제2편\n※  신청서는  원본을  제출받아  등록  원칙,  팩스  등을  통해  사본만을  제출  받지  않도록  유의(법적 다툼  시 \n문제  소지  있음)\n마.  서류보완  안내\n○ 제출한  신청서와  구비서류를  검토하여  누락된  내용이나  서류  보완  요청\n‑ 서류  보완은  향후  조사과정에서  추가될  수  있음을  안내\n4\n5 신청  시  안내사항\n가.  처리기한\n급여의 실시\n제4편\n○ 신청일로부터  30일  내에  민원처리  후  통지예정임을  안내[법  제26조제4항]\n- 특별한 사유가 있는 경우에는 신청일로부터 60일 이내에 통지 가능(통지서에 \n구체적  사유  명시)\n○ 신청 서류 미비로 신청인에게 요청한 서류 보완기간 동안은 민원처리기간이 진행\n되지  않도록  조치\n- 차세대사회보장시스템 등으로 확인 가능한 자료에 대해서는 신청인에게 보완 \n수급자 관리\n제5편\n요청  자제\n- 보완기간은 신청인에게 보완을 요청한 경우에만 적용 가능하며, 차세대사회보장\n시스템으로  통보되는  공적자료의  회신  지연에  대해서는  적용  불가\n25",
+   "chars": 593,
+   "ocr_chars": 34,
    "spans": [
     {
      "source": "text_layer",
@@ -50175,20 +49989,6 @@
      ],
      "text": "5 신청  시  안내사항",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      424.01,
-      116.14,
-      452.33
-     ],
-     "text": "5",
-     "conf": 0.9992,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -50503,7 +50303,7 @@
     },
     {
      "text": "가.  처리기한",
-     "line": 22,
+     "line": 21,
      "bbox": [
       85.02,
       478.57,
@@ -52079,7 +51879,7 @@
    "measured_chars": 501,
    "warnings": [],
    "registration": {
-    "dx": 0.09,
+    "dx": 0.15,
     "dy": -0.98,
     "matches": 20,
     "agreeing": 14,
@@ -52104,23 +51904,6 @@
      "line": 2
     },
     {
-     "value": "7",
-     "raw": "7",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9994,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 3,
-     "running": true
-    },
-    {
      "value": "1",
      "raw": "1",
      "bbox": [
@@ -52134,7 +51917,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 5,
+     "line": 4,
      "margin": true,
      "running": true
     },
@@ -52152,7 +51935,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 9
+     "line": 8
     },
     {
      "value": "8",
@@ -52164,11 +51947,11 @@
       273.08
      ],
      "bbox_basis": "word",
-     "conf": 0.9978,
+     "conf": 0.9973,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 11,
+     "line": 10,
      "running": true
     },
     {
@@ -52185,7 +51968,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 12,
+     "line": 11,
      "margin": true,
      "running": true
     },
@@ -52203,7 +51986,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": false,
-     "line": 18,
+     "line": 17,
      "margin": true,
      "running": true
     },
@@ -52221,7 +52004,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 22
+     "line": 21
     },
     {
      "value": "9",
@@ -52233,11 +52016,11 @@
       512.8
      ],
      "bbox_basis": "word",
-     "conf": 0.9999,
+     "conf": 0.9998,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 23,
+     "line": 22,
      "running": true
     },
     {
@@ -52254,7 +52037,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 25,
+     "line": 24,
      "margin": true,
      "running": true
     },
@@ -52272,7 +52055,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     },
     {
      "value": "01",
@@ -52288,7 +52071,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     },
     {
      "value": "27",
@@ -52304,7 +52087,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "2",
@@ -52320,7 +52103,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "41",
@@ -52336,7 +52119,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "9",
@@ -52352,7 +52135,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 29
+     "line": 28
     },
     {
      "value": "5",
@@ -52368,7 +52151,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 31,
+     "line": 30,
      "margin": true,
      "running": true
     },
@@ -52386,12 +52169,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 32
+     "line": 31
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  수급자  신청\n7 신청  등록\n7\n제도개요\n제1편\n○ 읍･면･동 또는 시･군･구 담당자는 대상자가 제출한 신청서 내용 및 제출서류를 \n차세대사회보장정보시스템에  등록\n‑ 제출된  각종  서류는  차세대사회보장정보시스템에  스캔하여  등록\n8 급여종류별  새올  민원접수  및  등록\n신청 및 선정기준\n8\n제2편\n○ 차세대사회보장정보시스템에 등록 시 새올 민원행정시스템에 민원등록 및 접수\n번호가  급여종류별로  자동  부여\n‑ 수급권자가 통합신청 한 경우에도 민원사무분류번호 및 민원접수번호는 급여\n종류별로  부여\n ※ 단,  교육급여의  경우  민원사무분류번호는  채번되나  처리기한이  있는  민원으로  관리되지는  않음\n4\n‑ 생계급여, 의료급여, 주거급여 민원처리는 시장･군수･구청장이 처리하고 교육\n급여 민원처리는 조사까지만 시장･군수･구청장이 대행하며, 조사 이후는 시･도\n교육감이  담당하여  최종  보장결정  처리\n9 긴급  생계급여와  긴급복지지원사업  연계  검토\n9\n급여의 실시\n제4편\n    *  “제4편  급여의  실시  >  Ⅲ.  급여종류별  세부내용  >  01.  생계급여  >  나.  긴급생계급여,  다.  긴급복지지원과 \n기초생활보장을  동시  신청한  수급자의  급여지급”  참고\n○ 긴급  생계급여：[법  제27조제2항,  시행규칙  제41조]\n○ 긴급복지지원사업  생계･의료･주거･교육급여：「긴급복지지원법」  제9조\n수급자 관리\n제5편\n29",
-   "chars": 538,
-   "ocr_chars": 37,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  수급자  신청\n7 신청  등록\n제도개요\n제1편\n○ 읍･면･동 또는 시･군･구 담당자는 대상자가 제출한 신청서 내용 및 제출서류를 \n차세대사회보장정보시스템에  등록\n‑ 제출된  각종  서류는  차세대사회보장정보시스템에  스캔하여  등록\n8 급여종류별  새올  민원접수  및  등록\n신청 및 선정기준\n8\n제2편\n○ 차세대사회보장정보시스템에 등록 시 새올 민원행정시스템에 민원등록 및 접수\n번호가  급여종류별로  자동  부여\n‑ 수급권자가 통합신청 한 경우에도 민원사무분류번호 및 민원접수번호는 급여\n종류별로  부여\n ※ 단,  교육급여의  경우  민원사무분류번호는  채번되나  처리기한이  있는  민원으로  관리되지는  않음\n4\n‑ 생계급여, 의료급여, 주거급여 민원처리는 시장･군수･구청장이 처리하고 교육\n급여 민원처리는 조사까지만 시장･군수･구청장이 대행하며, 조사 이후는 시･도\n교육감이  담당하여  최종  보장결정  처리\n9 긴급  생계급여와  긴급복지지원사업  연계  검토\n9\n급여의 실시\n제4편\n    *  “제4편  급여의  실시  >  Ⅲ.  급여종류별  세부내용  >  01.  생계급여  >  나.  긴급생계급여,  다.  긴급복지지원과 \n기초생활보장을  동시  신청한  수급자의  급여지급”  참고\n○ 긴급  생계급여：[법  제27조제2항,  시행규칙  제41조]\n○ 긴급복지지원사업  생계･의료･주거･교육급여：「긴급복지지원법」  제9조\n수급자 관리\n제5편\n29",
+   "chars": 537,
+   "ocr_chars": 36,
    "spans": [
     {
      "source": "text_layer",
@@ -52425,20 +52208,6 @@
      ],
      "text": "7 신청  등록",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "text": "7",
-     "conf": 0.9994,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "ocr",
@@ -52539,7 +52308,7 @@
       273.08
      ],
      "text": "8",
-     "conf": 0.9978,
+     "conf": 0.9973,
      "size": 28.3,
      "running": true
     },
@@ -52682,7 +52451,7 @@
       512.8
      ],
      "text": "9",
-     "conf": 0.9999,
+     "conf": 0.9998,
      "size": 28.3,
      "running": true
     },
@@ -52882,7 +52651,7 @@
     },
     {
      "text": "8 급여종류별  새올  민원접수  및  등록",
-     "line": 9,
+     "line": 8,
      "bbox": [
       93.78,
       251.52,
@@ -52899,7 +52668,7 @@
     },
     {
      "text": "9 긴급  생계급여와  긴급복지지원사업  연계  검토",
-     "line": 22,
+     "line": 21,
      "bbox": [
       93.84,
       491.04,
@@ -56898,22 +56667,8 @@
     "layer": {
      "state": "pass",
      "numbers": 23,
-     "disagree": [
-      {
-       "value": "0",
-       "ocr_text": "0부,학생(17세)",
-       "bbox": [
-        119.73,
-        499.12,
-        184.52,
-        512.32
-       ],
-       "layer": [
-        "17"
-       ]
-      }
-     ],
-     "disagree_share": 0.0435,
+     "disagree": [],
+     "disagree_share": 0.0,
      "ocr_only_low_conf": [
       {
        "value": "4",
@@ -61262,7 +61017,7 @@
       245.71,
       287.23
      ],
-     "text": "|",
+     "text": "│",
      "conf": 0.9995,
      "size": 12.5
     }
@@ -75416,7 +75171,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 43,
+     "numbers": 44,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -98177,124 +97932,6 @@
    "tables": [
     {
      "bbox": [
-      223.75,
-      106.55,
-      252.91,
-      116.75
-     ],
-     "rows": 2,
-     "cols": 3,
-     "irregular": 0,
-     "source": "ocr",
-     "header_rows": 0,
-     "cells": [
-      {
-       "row": 0,
-       "col": 0,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        223.75,
-        106.55,
-        233.23,
-        112.91
-       ],
-       "text": "중복",
-       "source": "ocr",
-       "conf": 0.9991,
-       "straddle": true,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 1,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        233.23,
-        106.55,
-        243.67,
-        112.91
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 2,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        243.67,
-        106.55,
-        252.91,
-        112.91
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 0,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        223.75,
-        112.91,
-        233.23,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 1,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        233.23,
-        112.91,
-        243.67,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 2,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        243.67,
-        112.91,
-        252.91,
-        116.75
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      }
-     ]
-    },
-    {
-     "bbox": [
       165.78,
       174.49,
       405.18,
@@ -98678,7 +98315,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 11
+     "line": 10
     },
     {
      "value": "1",
@@ -98694,7 +98331,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 13
+     "line": 12
     },
     {
      "value": "78",
@@ -98710,7 +98347,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 41
+     "line": 40
     },
     {
      "value": "1",
@@ -98726,7 +98363,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       2,
       0
@@ -98746,7 +98383,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       2,
       1
@@ -98766,7 +98403,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       3,
       0
@@ -98786,7 +98423,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       3,
       1
@@ -98806,7 +98443,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       7,
       0
@@ -98826,7 +98463,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       7,
       1
@@ -98846,16 +98483,16 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "table": 1,
+     "table": 0,
      "cell": [
       8,
       1
      ]
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n기초생활보장제도 각종 특례간 중복 인정 여부\n중복\n보장  특례\n가정해체  방지  별도가구\n보장  특례\n그  외  특례* \n가정해체  방지  별도가구\n자립지원  별도가구\n자립지원  별도가구\n수급자  재산범위  특례\n자립지원  별도가구  ( 자녀1 )\n자립지원  별도가구  (자녀2)\n군입대  특례  (자녀1)\n자립지원  별도가구  (자녀2)\n의료급여  특례\n외국인  특례\n그  외  특례*\n수급자  재산범위  특례\n그  외  특례*\n정부해외인턴사업  참가자  특례\n자립지원  별도가구  자녀1(자활소득)\n자활급여  특례\n자립지원  별도가구  자녀2(근로소득)\n자녀1  소득\n부모  소득\n자립지원  별도가구  자녀(근로소득)\n중복인정  여부\n불가\n불가\n인정\n인정\n인정\n불가\n인정\n불가\n불가\n인정\n인정\n* 그 외 특례：의료급여 특례, 수급자 재산범위 특례, 자활급여 특례, 군입대자가 있는 가구에 대한 수급자 선정기준 \n특례,  부양의무자  재산범위  특례  등\n78",
-   "chars": 347,
-   "ocr_chars": 2,
+   "text": "2026년  국민기초생활보장  사업안내\n기초생활보장제도 각종 특례간 중복 인정 여부\n보장  특례\n가정해체  방지  별도가구\n보장  특례\n그  외  특례* \n가정해체  방지  별도가구\n자립지원  별도가구\n자립지원  별도가구\n수급자  재산범위  특례\n자립지원  별도가구  ( 자녀1 )\n자립지원  별도가구  (자녀2)\n군입대  특례  (자녀1)\n자립지원  별도가구  (자녀2)\n의료급여  특례\n외국인  특례\n그  외  특례*\n수급자  재산범위  특례\n그  외  특례*\n정부해외인턴사업  참가자  특례\n자립지원  별도가구  자녀1(자활소득)\n자활급여  특례\n자립지원  별도가구  자녀2(근로소득)\n자녀1  소득\n부모  소득\n자립지원  별도가구  자녀(근로소득)\n중복인정  여부\n불가\n불가\n인정\n인정\n인정\n불가\n인정\n불가\n불가\n인정\n인정\n* 그 외 특례：의료급여 특례, 수급자 재산범위 특례, 자활급여 특례, 군입대자가 있는 가구에 대한 수급자 선정기준 \n특례,  부양의무자  재산범위  특례  등\n78",
+   "chars": 345,
+   "ocr_chars": 0,
    "spans": [
     {
      "source": "text_layer",
@@ -98878,23 +98515,6 @@
      ],
      "text": "기초생활보장제도 각종 특례간 중복 인정 여부",
      "size": 10.5
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      223.75,
-      106.55,
-      233.23,
-      112.91
-     ],
-     "text": "중복",
-     "conf": 0.9991,
-     "table": 0,
-     "cell": [
-      0,
-      0
-     ]
     },
     {
      "source": "text_layer",
@@ -99326,12 +98946,8 @@
      "size": 11.0
     }
    ],
-   "source": "mixed",
+   "source": "text_layer",
    "gates": {
-    "cells": {
-     "state": "n/a",
-     "numbers": 0
-    },
     "numbers": {
      "state": "n/a",
      "numbers": 0,
@@ -99366,7 +98982,6 @@
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
-     "cells": "n/a",
      "format": "n/a",
      "coverage": "pass",
      "layer": "pass",
@@ -99571,30 +99186,9 @@
    "source": "ocr",
    "gates": {
     "numbers": {
-     "state": "fail",
+     "state": "n/a",
      "numbers": 0,
-     "agree": 0,
-     "disagree": [
-      {
-       "value": "1",
-       "text": "IV",
-       "bbox": [
-        280.26,
-        574.23,
-        297.78,
-        590.79
-       ],
-       "secondary_saw": [
-        "1"
-       ],
-       "kind": "only_check_read"
-      }
-     ],
-     "mode": "same_box",
-     "confirmed_lines": [],
-     "reasons": [
-      "두 엔진 숫자 불일치 1건: 없음↔1"
-     ]
+     "mode": "same_box"
     },
     "confidence": {
      "state": "pass",
@@ -99617,17 +99211,15 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "pass",
-     "numbers": "fail",
+     "numbers": "n/a",
      "format": "pass",
      "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "두 엔진 숫자 불일치 1건: 없음↔1"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -103664,7 +103256,7 @@
     "그림의 일부로 보고 뺀 OCR 줄 2개(글자 3)"
    ],
    "registration": {
-    "dx": -0.14,
+    "dx": 0.04,
     "dy": -0.76,
     "matches": 18,
     "agreeing": 14,
@@ -103804,23 +103396,6 @@
      "value": "3",
      "raw": "3",
      "bbox": [
-      85.42,
-      331.15,
-      116.14,
-      359.46
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9997,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 16,
-     "running": true
-    },
-    {
-     "value": "3",
-     "raw": "3",
-     "bbox": [
       525.97,
       373.86,
       536.53,
@@ -103831,7 +103406,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 17,
+     "line": 16,
      "margin": true,
      "running": true
     },
@@ -103849,7 +103424,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 23
+     "line": 22
     },
     {
      "value": "4",
@@ -103865,7 +103440,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 25,
+     "line": 24,
      "margin": true,
      "running": true
     },
@@ -103883,7 +103458,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 27,
+     "line": 26,
      "margin": true,
      "running": true
     },
@@ -103901,12 +103476,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  조사의  개요\n(사) 관할구역  내  사회복지  관련기관에서  생계곤란자  등을  대상으로  실시하는 \n사업의  종류  등\n제도개요\n제1편\n5) 조사결과의  처리\n○ 수급자의 자격, 급여의 종류 및 급여액 등을 변경하고, 부정수급자 등에 대해서는 \n보장비용  징수  등의  행정절차  수행\n○ 동일  보장가구원이  아닌  자가  5인  이상  함께  거주하는  것을  발견  시,  해당 \n지자체  시설담당  공무원에게  통보\n‑ 해당  지자체  시설담당  공무원은  미신고  시설  확인  시  수급자에게  보장시설 \n신청 및 선정기준\n제2편\n안내  및  입소  유도\n3 자료  제출  요구  [시행규칙  제35조]\n3\n제3편\n○ 차세대사회보장정보시스템을 통해 확인되지 않는 자료 또는 조회결과와 실제 \n소득･재산이 다르다고 주장하는 경우에는 이를 입증할 수 있는 자료 제출 요구\n‑ 급여종류별 보장 여부 및 급여내용 결정에 필요한 최소한으로 요구하고, 사회\n보장  정보시스템이나  관계기관으로부터  우선적으로  확보\n○ 필요한 자료의 제출은 기일을 정하여 요구할 수 있고, 정당한 사유 없이 이를 \n2회  이상  거부･방해･기피하는  경우는  급여신청을  각하할  수  있음\n급여의 실시\n제4편\n수급자 관리\n제5편\n87",
-   "chars": 451,
-   "ocr_chars": 37,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  조사의  개요\n(사) 관할구역  내  사회복지  관련기관에서  생계곤란자  등을  대상으로  실시하는 \n사업의  종류  등\n제도개요\n제1편\n5) 조사결과의  처리\n○ 수급자의 자격, 급여의 종류 및 급여액 등을 변경하고, 부정수급자 등에 대해서는 \n보장비용  징수  등의  행정절차  수행\n○ 동일  보장가구원이  아닌  자가  5인  이상  함께  거주하는  것을  발견  시,  해당 \n지자체  시설담당  공무원에게  통보\n‑ 해당  지자체  시설담당  공무원은  미신고  시설  확인  시  수급자에게  보장시설 \n신청 및 선정기준\n제2편\n안내  및  입소  유도\n3 자료  제출  요구  [시행규칙  제35조]\n제3편\n○ 차세대사회보장정보시스템을 통해 확인되지 않는 자료 또는 조회결과와 실제 \n소득･재산이 다르다고 주장하는 경우에는 이를 입증할 수 있는 자료 제출 요구\n‑ 급여종류별 보장 여부 및 급여내용 결정에 필요한 최소한으로 요구하고, 사회\n보장  정보시스템이나  관계기관으로부터  우선적으로  확보\n○ 필요한 자료의 제출은 기일을 정하여 요구할 수 있고, 정당한 사유 없이 이를 \n2회  이상  거부･방해･기피하는  경우는  급여신청을  각하할  수  있음\n급여의 실시\n제4편\n수급자 관리\n제5편\n87",
+   "chars": 450,
+   "ocr_chars": 36,
    "spans": [
     {
      "source": "text_layer",
@@ -104099,20 +103674,6 @@
      ],
      "text": "3 자료  제출  요구  [시행규칙  제35조]",
      "size": 13.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      331.15,
-      116.14,
-      359.46
-     ],
-     "text": "3",
-     "conf": 0.9997,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "ocr",
@@ -139534,7 +139095,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 68,
+     "numbers": 76,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -174432,7 +173993,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 16,
+     "numbers": 17,
      "disagree": [
       {
        "value": "35",
@@ -174451,7 +174012,7 @@
        ]
       }
      ],
-     "disagree_share": 0.0625,
+     "disagree_share": 0.0588,
      "ocr_only_low_conf": [],
      "reasons": []
     },
@@ -181670,10 +181231,10 @@
    "measured_chars": 683,
    "warnings": [],
    "registration": {
-    "dx": -0.03,
+    "dx": 0.27,
     "dy": -0.82,
     "matches": 28,
-    "agreeing": 22,
+    "agreeing": 23,
     "applied": false
    },
    "tables": [],
@@ -181823,23 +181384,6 @@
      "line": 7
     },
     {
-     "value": "5",
-     "raw": "5",
-     "bbox": [
-      85.42,
-      226.04,
-      116.14,
-      254.6
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9992,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 8,
-     "running": true
-    },
-    {
      "value": "1",
      "raw": "1",
      "bbox": [
@@ -181853,7 +181397,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 9
+     "line": 8
     },
     {
      "value": "2",
@@ -181869,7 +181413,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "1",
@@ -181885,7 +181429,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "1",
@@ -181901,7 +181445,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 14
+     "line": 13
     },
     {
      "value": "2",
@@ -181917,7 +181461,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 14
+     "line": 13
     },
     {
      "value": "2",
@@ -181933,7 +181477,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 15
+     "line": 14
     },
     {
      "value": "1",
@@ -181949,7 +181493,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 15
+     "line": 14
     },
     {
      "value": "1",
@@ -181965,7 +181509,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 18
+     "line": 17
     },
     {
      "value": "2",
@@ -181981,7 +181525,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 19
+     "line": 18
     },
     {
      "value": "2",
@@ -181997,7 +181541,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 23
+     "line": 22
     },
     {
      "value": "1",
@@ -182013,7 +181557,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "2025.12",
@@ -182029,7 +181573,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 27
+     "line": 26
     },
     {
      "value": "2027.1",
@@ -182045,7 +181589,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "1",
@@ -182061,7 +181605,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "2",
@@ -182077,7 +181621,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 29
+     "line": 28
     },
     {
      "value": "160",
@@ -182093,12 +181637,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 29
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n(3) 차감액\n(가)  수급(권)자  가구：가구원수에  해당하는  기준  중위소득  50%를  매월  차감\n(나) 의료급여 부양의무자 가구：부양능력판정 가구원수에 해당하는 기준 중위소득 \n100%를  매월  차감\n※ 자연적  소비금액은  차세대사회보장정보시스템에서  자동계산되므로  반드시  차세대사회보장\n정보시스템에  입력하여  관리\n5 부채  [시행령  제5조의4제1항제1호나목]\n5\n1)  정의\n○ 임대보증금 및 「금융실명거래  및 비밀보장에 관한  법률」 제2조제1호에 따른 \n금융회사  등으로부터  받은  대출금  및  주택연금과  농지연금의  누적액\n‑ 그  밖에  보건복지부장관이  정하여  고시하는  금융회사  외  기관  대출금,  법에 \n근거한  공제회  대출금,  법원에  의해  확인된  사채  중  미상환액\n  ※ 금융회사등에는  제도권  금융회사인  제1금융권  또는  제2금융권(법률용어는  아니나  통상적으로 \n시중에서  사용하는  용어)과  「대부업  등의  등록  및  금융이용자  보호에  관한  법률」  제2조제1호에 \n따른  대부(중개)업체도  포함\n금융권의 범위\n•  제1금융권：특수은행,  일반은행,  지방은행\n•  제2금융권：보험회사,  신탁회사,  증권사,  종합금융회사,  상호저축은행,  여신금융회사\n(카드회사,  캐피탈회사,  리스회사,  할부회사,  신기술금융회사)\n•  대부(중개)업체\n    ※  금융회사  등  조회：FINE(금융소비자정보포털)에서  조회  가능\n2)  재산가액에서  차감하는  부채의  범위\n가)  부채의  종류\n(1) 임차인에게 받은 임대보증금(수급(권)자가 주택, 상가 등을 여러 채 보유한 경우 \n한  채에  한해서  인정)\n  ※ 단,  2025.12.31.  기준  여러  채의  주택,  상가  등에  대한  임대보증금  부채를  인정받은  수급자의 \n경우,  2027.1.1.부터  적용(1년  유예)\n(2) 금융회사  대출금\n160",
-   "chars": 684,
-   "ocr_chars": 1,
+   "text": "2026년  국민기초생활보장  사업안내\n(3) 차감액\n(가)  수급(권)자  가구：가구원수에  해당하는  기준  중위소득  50%를  매월  차감\n(나) 의료급여 부양의무자 가구：부양능력판정 가구원수에 해당하는 기준 중위소득 \n100%를  매월  차감\n※ 자연적  소비금액은  차세대사회보장정보시스템에서  자동계산되므로  반드시  차세대사회보장\n정보시스템에  입력하여  관리\n5 부채  [시행령  제5조의4제1항제1호나목]\n1)  정의\n○ 임대보증금 및 「금융실명거래  및 비밀보장에 관한  법률」 제2조제1호에 따른 \n금융회사  등으로부터  받은  대출금  및  주택연금과  농지연금의  누적액\n‑ 그  밖에  보건복지부장관이  정하여  고시하는  금융회사  외  기관  대출금,  법에 \n근거한  공제회  대출금,  법원에  의해  확인된  사채  중  미상환액\n  ※ 금융회사등에는  제도권  금융회사인  제1금융권  또는  제2금융권(법률용어는  아니나  통상적으로 \n시중에서  사용하는  용어)과  「대부업  등의  등록  및  금융이용자  보호에  관한  법률」  제2조제1호에 \n따른  대부(중개)업체도  포함\n금융권의 범위\n•  제1금융권：특수은행,  일반은행,  지방은행\n•  제2금융권：보험회사,  신탁회사,  증권사,  종합금융회사,  상호저축은행,  여신금융회사\n(카드회사,  캐피탈회사,  리스회사,  할부회사,  신기술금융회사)\n•  대부(중개)업체\n    ※  금융회사  등  조회：FINE(금융소비자정보포털)에서  조회  가능\n2)  재산가액에서  차감하는  부채의  범위\n가)  부채의  종류\n(1) 임차인에게 받은 임대보증금(수급(권)자가 주택, 상가 등을 여러 채 보유한 경우 \n한  채에  한해서  인정)\n  ※ 단,  2025.12.31.  기준  여러  채의  주택,  상가  등에  대한  임대보증금  부채를  인정받은  수급자의 \n경우,  2027.1.1.부터  적용(1년  유예)\n(2) 금융회사  대출금\n160",
+   "chars": 683,
+   "ocr_chars": 0,
    "spans": [
     {
      "source": "text_layer",
@@ -182187,20 +181731,6 @@
      ],
      "text": "5 부채  [시행령  제5조의4제1항제1호나목]",
      "size": 13.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      226.04,
-      116.14,
-      254.6
-     ],
-     "text": "5",
-     "conf": 0.9992,
-     "size": 28.6,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -182445,7 +181975,7 @@
      "size": 11.0
     }
    ],
-   "source": "mixed",
+   "source": "text_layer",
    "gates": {
     "numbers": {
      "state": "n/a",
@@ -182466,7 +181996,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 23,
+     "numbers": 25,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -182508,7 +182038,7 @@
     },
     {
      "text": "1)  정의",
-     "line": 9,
+     "line": 8,
      "bbox": [
       90.0,
       274.27,
@@ -182525,7 +182055,7 @@
     },
     {
      "text": "2)  재산가액에서  차감하는  부채의  범위",
-     "line": 23,
+     "line": 22,
      "bbox": [
       90.0,
       552.85,
@@ -182542,7 +182072,7 @@
     },
     {
      "text": "가)  부채의  종류",
-     "line": 24,
+     "line": 23,
      "bbox": [
       95.04,
       579.01,
@@ -182559,7 +182089,7 @@
     },
     {
      "text": "(2) 금융회사  대출금",
-     "line": 29,
+     "line": 28,
      "bbox": [
       100.02,
       671.77,
@@ -184105,7 +183635,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 24,
+     "numbers": 25,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -195160,7 +194690,7 @@
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 2)"
    ],
    "registration": {
-    "dx": -0.27,
+    "dx": -0.14,
     "dy": -0.87,
     "matches": 23,
     "agreeing": 20,
@@ -195396,23 +194926,6 @@
      "line": 14
     },
     {
-     "value": "4",
-     "raw": "4",
-     "bbox": [
-      85.42,
-      322.27,
-      116.14,
-      350.59
-     ],
-     "bbox_basis": "word",
-     "conf": 1.0,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 15,
-     "running": true
-    },
-    {
      "value": "3",
      "raw": "3",
      "bbox": [
@@ -195426,7 +194939,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 17,
+     "line": 16,
      "margin": true,
      "running": true
     },
@@ -195444,7 +194957,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 20
+     "line": 19
     },
     {
      "value": "12",
@@ -195460,7 +194973,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 20
+     "line": 19
     },
     {
      "value": "4",
@@ -195476,7 +194989,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 25,
+     "line": 24,
      "margin": true,
      "running": true
     },
@@ -195494,7 +195007,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 29
+     "line": 28
     },
     {
      "value": "5",
@@ -195510,7 +195023,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 32,
+     "line": 31,
      "margin": true,
      "running": true
     },
@@ -195528,7 +195041,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 33
+     "line": 32
     },
     {
      "value": "175",
@@ -195544,12 +195057,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 33
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅤ.  부양의무자  조사\n그  지분만큼  재산으로  산정하고,  타인에게  명의  변경  시에는  재산산정에서  제외\n○ 「지방세법」  제104조제4호  및  제5호에  따른  항공기  및  선박\n제도개요\n제1편\n○ 「지방세법」  제6조제11호에  따른  입목재산\n○ 「지방세법」  제6조제13호에  따른  어업권  및  양식업권\n○ 「지방세법」  제6조제14호~제18호에  따른  회원권\n‑ 골프회원권, 콘도미니엄 회원권, 종합체육시설 회원권, 승마회원권, 요트회원권 등\n나)  적용  주의사항\n신청 및 선정기준\n제2편\n○ 부채,  금융재산  및  자동차는  반영하지  않으며,  각종  공제  미적용\n4 부양의무자의  소득  또는  재산이  기준을  초과하는  경우\n4\n가.  처리원칙\n제3편\n수\n○ 수급(권)자  가구  소득인정액  만으로는  생계급여  선정기준을  충족하나,  부양\n의무자가  연  소득  1.3억원  또는  일반재산  12억원을  초과하여  생계급여가  선정 \n제외  또는  중지되는  경우에는\n‑ 반드시 개별 가구에 대한 지방생활보장위원회 심의를 실시하여 보장여부 결정 필요\n‑ 지방생활보장위원회에서는 해당 대상자에 대한 보장 여부를 결정하고, 보장 \n급여의 실시\n제4편\n결정 시 ‘부양의무 불이행자에 대한 보장비용 징수 제도’ 운영으로 적극 보장 검토\n※  보장여부  결정  시  필요한  경우  사업팀과  통합조사･관리팀  간의  사례회의  등을  활용\n나.  지방생활보장위원회  심의･의결로  보장  가능한  경우\n1)  부양의무자가  부양을  거부하거나  기피하는  경우\n○ 수급(권)자가  부양의무자로부터  실질적인  부양을  받지  못하여  기준  중위소득 \n수급자 관리\n제5편\n32% 이하의 생활을 하고 있다고 소명하여 시장･군수･구청장이 확인하는 경우\n175",
-   "chars": 642,
-   "ocr_chars": 38,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅤ.  부양의무자  조사\n그  지분만큼  재산으로  산정하고,  타인에게  명의  변경  시에는  재산산정에서  제외\n○ 「지방세법」  제104조제4호  및  제5호에  따른  항공기  및  선박\n제도개요\n제1편\n○ 「지방세법」  제6조제11호에  따른  입목재산\n○ 「지방세법」  제6조제13호에  따른  어업권  및  양식업권\n○ 「지방세법」  제6조제14호~제18호에  따른  회원권\n‑ 골프회원권, 콘도미니엄 회원권, 종합체육시설 회원권, 승마회원권, 요트회원권 등\n나)  적용  주의사항\n신청 및 선정기준\n제2편\n○ 부채,  금융재산  및  자동차는  반영하지  않으며,  각종  공제  미적용\n4 부양의무자의  소득  또는  재산이  기준을  초과하는  경우\n가.  처리원칙\n제3편\n수\n○ 수급(권)자  가구  소득인정액  만으로는  생계급여  선정기준을  충족하나,  부양\n의무자가  연  소득  1.3억원  또는  일반재산  12억원을  초과하여  생계급여가  선정 \n제외  또는  중지되는  경우에는\n‑ 반드시 개별 가구에 대한 지방생활보장위원회 심의를 실시하여 보장여부 결정 필요\n‑ 지방생활보장위원회에서는 해당 대상자에 대한 보장 여부를 결정하고, 보장 \n급여의 실시\n제4편\n결정 시 ‘부양의무 불이행자에 대한 보장비용 징수 제도’ 운영으로 적극 보장 검토\n※  보장여부  결정  시  필요한  경우  사업팀과  통합조사･관리팀  간의  사례회의  등을  활용\n나.  지방생활보장위원회  심의･의결로  보장  가능한  경우\n1)  부양의무자가  부양을  거부하거나  기피하는  경우\n○ 수급(권)자가  부양의무자로부터  실질적인  부양을  받지  못하여  기준  중위소득 \n수급자 관리\n제5편\n32% 이하의 생활을 하고 있다고 소명하여 시장･군수･구청장이 확인하는 경우\n175",
+   "chars": 641,
+   "ocr_chars": 37,
    "spans": [
     {
      "source": "text_layer",
@@ -195731,20 +195244,6 @@
      ],
      "text": "4 부양의무자의  소득  또는  재산이  기준을  초과하는  경우",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      322.27,
-      116.14,
-      350.59
-     ],
-     "text": "4",
-     "conf": 1.0,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -196076,7 +195575,7 @@
     },
     {
      "text": "가.  처리원칙",
-     "line": 16,
+     "line": 15,
      "bbox": [
       85.02,
       376.93,
@@ -196093,7 +195592,7 @@
     },
     {
      "text": "나.  지방생활보장위원회  심의･의결로  보장  가능한  경우",
-     "line": 28,
+     "line": 27,
      "bbox": [
       85.02,
       558.51,
@@ -196110,7 +195609,7 @@
     },
     {
      "text": "1)  부양의무자가  부양을  거부하거나  기피하는  경우",
-     "line": 29,
+     "line": 28,
      "bbox": [
       90.0,
       589.75,
@@ -206905,7 +206404,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 25,
+     "numbers": 26,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -212993,7 +212492,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 16,
+     "numbers": 18,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -257507,7 +257006,7 @@
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
    ],
    "registration": {
-    "dx": 0.1,
+    "dx": 0.16,
     "dy": -0.81,
     "matches": 26,
     "agreeing": 23,
@@ -257807,23 +257306,6 @@
      "line": 22
     },
     {
-     "value": "3",
-     "raw": "3",
-     "bbox": [
-      85.42,
-      477.29,
-      116.14,
-      505.6
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9997,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 23,
-     "running": true
-    },
-    {
      "value": "4",
      "raw": "4",
      "bbox": [
@@ -257837,7 +257319,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 25,
+     "line": 24,
      "margin": true,
      "running": true
     },
@@ -257855,7 +257337,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     },
     {
      "value": "5",
@@ -257871,7 +257353,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 32,
+     "line": 31,
      "margin": true,
      "running": true
     },
@@ -257889,12 +257371,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 35
+     "line": 34
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  급여의  개요\n나.  급여의  보장\n○ 급여변경의 금지[법 제34조]：수급자에 대한 급여는 정당한 사유 없이 이를 \n제도개요\n제1편\n불리하게  변경할  수  없음\n○ 압류금지[법  제35조] \n(1)  수급자에게  지급된  수급품과  이를  받을  권리는  압류할  수  없음\n(2)  급여수급계좌의  예금에  관한  채권은  압류할  수  없음\n다.  수급자의  의무\n신청 및 선정기준\n제2편\n※ [법 제37조] (신고의 의무) 수급자는 거주지역, 세대의 구성 또는 임대차 계약내용이 변동되거나 제22조제1항 \n각호의  사항이  현저하게  변동되었을  때에는  지체  없이  관할  보장기관에  신고하여야  한다\n※ [법  제22조제1항]  (신청에  의한  조사)\n      1.  부양의무자의  유무  및  부양능력  등  부양의무자와  관련된  사항\n2.  수급(권)자  및  부양의무자의  소득･재산에  관한  사항\n3.  수급(권)자의  근로능력,  취업상태,  자활욕구  등  자활지원  계획  수립에  필요한  사항\n4.  그  밖의  수급권자의  생활실태에  관한  사항\n라.  수급권의  양도금지\n○ 수급자는  급여를  받을  권리를  타인에게  양도할  수  없음[법  제36조]\n3 급여의  결정\n3\n급여의 실시\n제4편\n가.  급여의  결정  [법  제26조]\n○ 보장기관장은 급여신청자에 대한 조사 실시 후 그 결과를 검토하여 지체 없이 \n급여실시  여부와  급여내용을  결정하여야  함\n‑ 시･군･구(교육급여는 시･도교육감)에서 사회복지담당 공무원이 조사한 내용을 \n수급자관리\n차세대사회보장정보시스템에 등록 후 해당내용을 검토하여 결정내용(보장적합 \n제5편\n또는  부적합)을  즉시  입력\n ※ 고용임금확인서, 소득신고서, 진단서 또는 소견서, 부채관련 증빙서류, 임대차계약서 등은 반드시 확인\n225",
-   "chars": 647,
-   "ocr_chars": 34,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  급여의  개요\n나.  급여의  보장\n○ 급여변경의 금지[법 제34조]：수급자에 대한 급여는 정당한 사유 없이 이를 \n제도개요\n제1편\n불리하게  변경할  수  없음\n○ 압류금지[법  제35조] \n(1)  수급자에게  지급된  수급품과  이를  받을  권리는  압류할  수  없음\n(2)  급여수급계좌의  예금에  관한  채권은  압류할  수  없음\n다.  수급자의  의무\n신청 및 선정기준\n제2편\n※ [법 제37조] (신고의 의무) 수급자는 거주지역, 세대의 구성 또는 임대차 계약내용이 변동되거나 제22조제1항 \n각호의  사항이  현저하게  변동되었을  때에는  지체  없이  관할  보장기관에  신고하여야  한다\n※ [법  제22조제1항]  (신청에  의한  조사)\n      1.  부양의무자의  유무  및  부양능력  등  부양의무자와  관련된  사항\n2.  수급(권)자  및  부양의무자의  소득･재산에  관한  사항\n3.  수급(권)자의  근로능력,  취업상태,  자활욕구  등  자활지원  계획  수립에  필요한  사항\n4.  그  밖의  수급권자의  생활실태에  관한  사항\n라.  수급권의  양도금지\n○ 수급자는  급여를  받을  권리를  타인에게  양도할  수  없음[법  제36조]\n3 급여의  결정\n급여의 실시\n제4편\n가.  급여의  결정  [법  제26조]\n○ 보장기관장은 급여신청자에 대한 조사 실시 후 그 결과를 검토하여 지체 없이 \n급여실시  여부와  급여내용을  결정하여야  함\n‑ 시･군･구(교육급여는 시･도교육감)에서 사회복지담당 공무원이 조사한 내용을 \n수급자관리\n차세대사회보장정보시스템에 등록 후 해당내용을 검토하여 결정내용(보장적합 \n제5편\n또는  부적합)을  즉시  입력\n ※ 고용임금확인서, 소득신고서, 진단서 또는 소견서, 부채관련 증빙서류, 임대차계약서 등은 반드시 확인\n225",
+   "chars": 646,
+   "ocr_chars": 33,
    "spans": [
     {
      "source": "text_layer",
@@ -258164,20 +257646,6 @@
      ],
      "text": "3 급여의  결정",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      477.29,
-      116.14,
-      505.6
-     ],
-     "text": "3",
-     "conf": 0.9997,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "ocr",
@@ -258493,7 +257961,7 @@
     },
     {
      "text": "가.  급여의  결정  [법  제26조]",
-     "line": 26,
+     "line": 25,
      "bbox": [
       85.02,
       531.85,
@@ -273736,7 +273204,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 75,
+     "numbers": 76,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -281828,7 +281296,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 58,
+     "numbers": 63,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -282651,7 +282119,7 @@
       370.26
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -282693,23 +282161,6 @@
      "line": 67
     },
     {
-     "value": "3",
-     "raw": "3",
-     "bbox": [
-      85.18,
-      577.11,
-      115.9,
-      605.43
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9997,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 68,
-     "running": true
-    },
-    {
      "value": "5",
      "raw": "5",
      "bbox": [
@@ -282723,7 +282174,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 70,
+     "line": 69,
      "margin": true,
      "running": true
     },
@@ -282741,7 +282192,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 72
+     "line": 71
     },
     {
      "value": "9",
@@ -283064,9 +282515,9 @@
      ]
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  급여종류별  세부내용\n해당월\n긴급생계지원금\n기초  생계급여\n해당월\n긴급생계지원\n기초  생계급여\n9월\n9월분：836,444원* 전액\n지급\n제도개요\n제1편\n10월\n-\n-\n9.20.\n500,000원\n(9월분)\n10.20.\n500천원\n(10월분)\n긴급지원이\n더  많아\n미지급\n9월\n9월분：836,444원* 전액\n지급\n전액  지급\n10월\n-\n-\n9.20.\n1,300천원\n(9월분)\n10.20.\n1,300천원\n(10월분)\n464천원\n추가지급\n전액  지급\n* 9월에는 긴급생계지원금이 지급되지 않았으나 8월 지급분이 \n8.14.~9.13.까지 보장하고 있기에 일할계산 시 8월 지급액 \n1,994,600원에서 8월분인 18일에 대한 1,158,156원을 \n차감한  836,444원이  9월분에  해당\n    ‑ 9월분 긴급생계지원금 836,444원은 9월분 기초\n생계급여 500,000원보다 많으므로 9월 기초생계\n신청 및 선정기준\n제2편\n급여  미지급\n* 기초생계급여가 긴급생계지원금보다 많은 경우 8월에 \n7~8월분 기초생계급여를 소급 지급 시 긴급생계지원금 \n해당  월의  일할  지급분과  비교해  차액을  지원\n    ‑ 이에  8월  기초생계급여는  미지급하고  7월,  9월분 \n기초생계급여는  긴급생계지원금의  차액분을  지급\n2 이행기  보전액  (※  2018년  국민기초생활보장사업안내  참조)\n2\n○ 수급자의 다른 조건은 동일하나 맞춤형급여로의 제도개편 때문에 급여가 감소한 \n경우 그 감소한 금액을 보장함으로써, 제도개편 때문에 발생할 수 있는 보장성 \n감소를  방지하고자  개편  과도기에  한시적으로  지급하는  보전액\n○ 이에 따라 권리로 보장하는 급여가 아니고 지속적으로 운영하는 제도도 아니며, \n최초로  결정된  보전액은  고정되어  수급자  개개인에게  나눠지지도  않는  가구 \n단위의  보전액으로  운영됨\n급여의 실시\n제4편\n※ 이행기 보전액에서의 가구란 기초생활보장제도 내에서 보장범위를 결정하기 위한 가구의 개념으로 \n주민등록가구와  다를  수  있음\n3 주거급여,  교육급여\n3\n수급자 관리\n제5편\n국토교통부의  주거급여  사업안내  및  교육부의  교육급여  사업안내  참조\n253",
-   "chars": 815,
-   "ocr_chars": 35,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  급여종류별  세부내용\n해당월\n긴급생계지원금\n기초  생계급여\n해당월\n긴급생계지원\n기초  생계급여\n9월\n9월분：836,444원* 전액\n지급\n제도개요\n제1편\n10월\n-\n-\n9.20.\n500,000원\n(9월분)\n10.20.\n500천원\n(10월분)\n긴급지원이\n더  많아\n미지급\n9월\n9월분：836,444원* 전액\n지급\n전액  지급\n10월\n-\n-\n9.20.\n1,300천원\n(9월분)\n10.20.\n1,300천원\n(10월분)\n464천원\n추가지급\n전액  지급\n* 9월에는 긴급생계지원금이 지급되지 않았으나 8월 지급분이 \n8.14.~9.13.까지 보장하고 있기에 일할계산 시 8월 지급액 \n1,994,600원에서 8월분인 18일에 대한 1,158,156원을 \n차감한  836,444원이  9월분에  해당\n    ‑ 9월분 긴급생계지원금 836,444원은 9월분 기초\n생계급여 500,000원보다 많으므로 9월 기초생계\n신청 및 선정기준\n제2편\n급여  미지급\n* 기초생계급여가 긴급생계지원금보다 많은 경우 8월에 \n7~8월분 기초생계급여를 소급 지급 시 긴급생계지원금 \n해당  월의  일할  지급분과  비교해  차액을  지원\n    ‑ 이에  8월  기초생계급여는  미지급하고  7월,  9월분 \n기초생계급여는  긴급생계지원금의  차액분을  지급\n2 이행기  보전액  (※  2018년  국민기초생활보장사업안내  참조)\n2\n○ 수급자의 다른 조건은 동일하나 맞춤형급여로의 제도개편 때문에 급여가 감소한 \n경우 그 감소한 금액을 보장함으로써, 제도개편 때문에 발생할 수 있는 보장성 \n감소를  방지하고자  개편  과도기에  한시적으로  지급하는  보전액\n○ 이에 따라 권리로 보장하는 급여가 아니고 지속적으로 운영하는 제도도 아니며, \n최초로  결정된  보전액은  고정되어  수급자  개개인에게  나눠지지도  않는  가구 \n단위의  보전액으로  운영됨\n급여의 실시\n제4편\n※ 이행기 보전액에서의 가구란 기초생활보장제도 내에서 보장범위를 결정하기 위한 가구의 개념으로 \n주민등록가구와  다를  수  있음\n3 주거급여,  교육급여\n수급자 관리\n제5편\n국토교통부의  주거급여  사업안내  및  교육부의  교육급여  사업안내  참조\n253",
+   "chars": 814,
+   "ocr_chars": 34,
    "spans": [
     {
      "source": "text_layer",
@@ -283710,7 +283161,7 @@
       370.26
      ],
      "text": "2",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "size": 28.6,
      "running": true
     },
@@ -283847,20 +283298,6 @@
      "source": "ocr",
      "engine": "ppocr",
      "bbox": [
-      85.18,
-      577.11,
-      115.9,
-      605.43
-     ],
-     "text": "3",
-     "conf": 0.9997,
-     "size": 28.3,
-     "running": true
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
       516.85,
       604.47,
       525.97,
@@ -283931,7 +283368,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 45,
+     "numbers": 46,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -285985,30 +285422,9 @@
    "source": "ocr",
    "gates": {
     "numbers": {
-     "state": "fail",
+     "state": "n/a",
      "numbers": 0,
-     "agree": 0,
-     "disagree": [
-      {
-       "value": "1",
-       "text": "IV",
-       "bbox": [
-        248.35,
-        588.15,
-        266.34,
-        604.47
-       ],
-       "secondary_saw": [
-        "1"
-       ],
-       "kind": "only_check_read"
-      }
-     ],
-     "mode": "same_box",
-     "confirmed_lines": [],
-     "reasons": [
-      "두 엔진 숫자 불일치 1건: 없음↔1"
-     ]
+     "mode": "same_box"
     },
     "confidence": {
      "state": "pass",
@@ -286031,17 +285447,15 @@
     }
    },
    "quality": {
-    "gate": "hold",
+    "gate": "pass",
     "states": {
      "confidence": "pass",
-     "numbers": "fail",
+     "numbers": "n/a",
      "format": "pass",
      "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": [
-     "두 엔진 숫자 불일치 1건: 없음↔1"
-    ]
+    "reasons": []
    },
    "headings": []
   },
@@ -296113,7 +295527,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 3,
+     "numbers": 4,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -300347,7 +299761,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 43,
+     "numbers": 45,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -303279,232 +302693,7 @@
     "agreeing": 23,
     "applied": false
    },
-   "tables": [
-    {
-     "bbox": [
-      117.04,
-      306.44,
-      193.04,
-      315.67
-     ],
-     "rows": 2,
-     "cols": 8,
-     "irregular": 0,
-     "source": "ocr",
-     "header_rows": 0,
-     "cells": [
-      {
-       "row": 0,
-       "col": 0,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        117.04,
-        306.44,
-        125.85,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": "",
-       "shaded": true
-      },
-      {
-       "row": 0,
-       "col": 1,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        125.85,
-        306.44,
-        133.53,
-        315.67
-       ],
-       "text": "국고보조금",
-       "source": "ocr",
-       "conf": 0.9997,
-       "straddle": true,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 2,
-       "rowspan": 2,
-       "colspan": 1,
-       "bbox": [
-        133.53,
-        306.44,
-        143.91,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": "",
-       "shaded": true
-      },
-      {
-       "row": 0,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 2,
-       "bbox": [
-        143.91,
-        306.44,
-        163.89,
-        311.47
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": "국고보조금부정수급판례"
-      },
-      {
-       "row": 0,
-       "col": 5,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        163.89,
-        306.44,
-        172.76,
-        311.47
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 0,
-       "col": 6,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        172.76,
-        306.44,
-        181.82,
-        311.47
-       ],
-       "text": "스",
-       "source": "ocr",
-       "conf": 0.1515,
-       "header": false,
-       "check_text": "그",
-       "reread": true
-      },
-      {
-       "row": 0,
-       "col": 7,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        181.82,
-        306.44,
-        193.04,
-        311.47
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 3,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        143.91,
-        311.47,
-        151.53,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 4,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        151.53,
-        311.47,
-        163.89,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": "",
-       "shaded": true
-      },
-      {
-       "row": 1,
-       "col": 5,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        163.89,
-        311.47,
-        172.76,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 6,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        172.76,
-        311.47,
-        181.82,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      },
-      {
-       "row": 1,
-       "col": 7,
-       "rowspan": 1,
-       "colspan": 1,
-       "bbox": [
-        181.82,
-        311.47,
-        193.04,
-        315.67
-       ],
-       "text": "",
-       "source": "ocr",
-       "conf": null,
-       "header": false,
-       "check_text": ""
-      }
-     ]
-    }
-   ],
+   "tables": [],
    "numbers": [
     {
      "value": "3",
@@ -303572,7 +302761,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "2016",
@@ -303588,7 +302777,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "12",
@@ -303604,7 +302793,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "23",
@@ -303620,7 +302809,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "2016",
@@ -303636,7 +302825,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "724",
@@ -303652,7 +302841,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 19
     },
     {
      "value": "4",
@@ -303668,7 +302857,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": false,
-     "line": 22,
+     "line": 20,
      "margin": true,
      "running": true
     },
@@ -303686,7 +302875,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 24
     },
     {
      "value": "75",
@@ -303702,7 +302891,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 24
     },
     {
      "value": "10",
@@ -303718,7 +302907,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 24
     },
     {
      "value": "2",
@@ -303734,7 +302923,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 27
+     "line": 25
     },
     {
      "value": "2",
@@ -303750,7 +302939,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "55",
@@ -303766,7 +302955,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "2",
@@ -303782,7 +302971,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "2016",
@@ -303798,7 +302987,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "12",
@@ -303814,7 +303003,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "29",
@@ -303830,7 +303019,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "2015",
@@ -303846,7 +303035,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "198",
@@ -303862,7 +303051,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "4",
@@ -303878,7 +303067,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 30,
+     "line": 28,
      "margin": true,
      "running": true
     },
@@ -303896,7 +303085,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "2005",
@@ -303912,7 +303101,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "10",
@@ -303928,7 +303117,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "7",
@@ -303944,7 +303133,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "2005",
@@ -303960,7 +303149,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "2652",
@@ -303976,7 +303165,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 32
     },
     {
      "value": "5",
@@ -303992,7 +303181,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 41,
+     "line": 39,
      "margin": true,
      "running": true
     },
@@ -304010,12 +303199,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 42
+     "line": 40
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  보장비용의  징수\n3)  부정수급이  결정된  경우의  조치\n○ 부정수급으로  결정된  경우  중점관리대상자  등록･관리\n제도개요\n제1편\n○ 부정수급으로  결정된  경우  보장비용  징수  및  징수제외,  고발조치  여부  결정\n○ 부정수급으로  결정된  경우  선정기준을  초과하는  자인  급여종류별  중지자에 \n대하여는  부정수급으로  결정된  달의  급여  전액을  중지(선정기준  초과사유 \n발생월의  급여는  지급)\n○ 급여종류별 수급자격은 유지하나 급여액을 변경해야 하는 급여변경자에 대해서는 \n부정수급으로  결정된  달부터  변경된  금액을  지급\n신청 및 선정기준\n제2편\n‑ 보장비용 징수대상 기간은 징수 사유가 발생한 달부터 사유가 종료된 달까지임\n국고보조금 부정수급 판례\n국고보조금\n스\n“거짓이나 그 밖의 부정한 방법”이란 일반적으로 비용을 지원받을 자격이 없는 사람이 그 자격이 \n있는 것처럼 꾸미거나 그 자격 없는 사실을 감추려는 사회통념상 옳지 못한 모든 행위로서 비용지원\n에  관한  의사결정에  영향을  미칠  수  있는  적극적  및  소극적  행위를  말함\n• 판례  1  [국민기초생활  보장법  위반]  광주지방법원(목포지원)  2016.  12.  23,  2016고단724\n4\n    ‑ 피고인은 딸의 명의로 아파트와 승용차를 보유하고 있었고, 사실혼 관계를 유지하며 사실혼 \n배우자에게 매달 생활비를 지원받고 사실혼 파기 시 재산분할 및 위자료를 지급받아 보유 \n중이었으며, 식당을 운영하여 실제로는 사업소득이 있었음에도 속임수나 그 밖의 부정한 \n방법으로  10년간  약  75백  만원의  기초생활보장  급여를  부정수급하였으므로,  징역 10월, \n집행유예  2년,  보호관찰  명령\n• 판례 2 [근로자직업능력 개발법 제55조 제2항 등 위헌소원] 헌법재판소 2016. 12. 29, 2015헌바198\n    ‑ ‘거짓이나 그 밖의 부정한 방법’이란 일반적으로 비용을 지원받을 자격이 없는 사람이 자격이 \n제4편\n있는 것처럼 꾸미거나 그 자격 없는 사실을 감추려는 사회통념상 옳지 못한 모든 행위로서 \n급여의 실시\n비용  지원에  관한  의사결정에  영향을  미칠  수  있는  적극적  및  소극적  행위를  말한다.\n•  판례  3  [주택법  위반]  대법원  2005.  10.  7.  2005도2652\n    ‑ ‘거짓 그 밖의 부정한 방법으로 주택을 공급받거나 받게 하는 행위’라 함은 같은 법에 의하여 \n공급되는  주택을  공급받을  자격이  없는  자가(또는  그러한  자격이  없는  자에게)  그  자격이 \n있는 것으로 가장하는 등 정당성이 결여된 부정한 방법으로 주택을 공급받는(또는 공급받게 \n하는) 행위로서 사회통념상 거짓, 부정으로 인정되는 모든 행위를 말하며 적극적 행위(작위)뿐\n만  아니라  소극적  행위(부작위)도  포함한다고  할  것이다.\n수급자 관리\n제5편\n279",
-   "chars": 1019,
-   "ocr_chars": 40,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  보장비용의  징수\n3)  부정수급이  결정된  경우의  조치\n○ 부정수급으로  결정된  경우  중점관리대상자  등록･관리\n제도개요\n제1편\n○ 부정수급으로  결정된  경우  보장비용  징수  및  징수제외,  고발조치  여부  결정\n○ 부정수급으로  결정된  경우  선정기준을  초과하는  자인  급여종류별  중지자에 \n대하여는  부정수급으로  결정된  달의  급여  전액을  중지(선정기준  초과사유 \n발생월의  급여는  지급)\n○ 급여종류별 수급자격은 유지하나 급여액을 변경해야 하는 급여변경자에 대해서는 \n부정수급으로  결정된  달부터  변경된  금액을  지급\n신청 및 선정기준\n제2편\n‑ 보장비용 징수대상 기간은 징수 사유가 발생한 달부터 사유가 종료된 달까지임\n국고보조금 부정수급 판례\n“거짓이나 그 밖의 부정한 방법”이란 일반적으로 비용을 지원받을 자격이 없는 사람이 그 자격이 \n있는 것처럼 꾸미거나 그 자격 없는 사실을 감추려는 사회통념상 옳지 못한 모든 행위로서 비용지원\n에  관한  의사결정에  영향을  미칠  수  있는  적극적  및  소극적  행위를  말함\n• 판례  1  [국민기초생활  보장법  위반]  광주지방법원(목포지원)  2016.  12.  23,  2016고단724\n4\n    ‑ 피고인은 딸의 명의로 아파트와 승용차를 보유하고 있었고, 사실혼 관계를 유지하며 사실혼 \n배우자에게 매달 생활비를 지원받고 사실혼 파기 시 재산분할 및 위자료를 지급받아 보유 \n중이었으며, 식당을 운영하여 실제로는 사업소득이 있었음에도 속임수나 그 밖의 부정한 \n방법으로  10년간  약  75백  만원의  기초생활보장  급여를  부정수급하였으므로,  징역 10월, \n집행유예  2년,  보호관찰  명령\n• 판례 2 [근로자직업능력 개발법 제55조 제2항 등 위헌소원] 헌법재판소 2016. 12. 29, 2015헌바198\n    ‑ ‘거짓이나 그 밖의 부정한 방법’이란 일반적으로 비용을 지원받을 자격이 없는 사람이 자격이 \n제4편\n있는 것처럼 꾸미거나 그 자격 없는 사실을 감추려는 사회통념상 옳지 못한 모든 행위로서 \n급여의 실시\n비용  지원에  관한  의사결정에  영향을  미칠  수  있는  적극적  및  소극적  행위를  말한다.\n•  판례  3  [주택법  위반]  대법원  2005.  10.  7.  2005도2652\n    ‑ ‘거짓 그 밖의 부정한 방법으로 주택을 공급받거나 받게 하는 행위’라 함은 같은 법에 의하여 \n공급되는  주택을  공급받을  자격이  없는  자가(또는  그러한  자격이  없는  자에게)  그  자격이 \n있는 것으로 가장하는 등 정당성이 결여된 부정한 방법으로 주택을 공급받는(또는 공급받게 \n하는) 행위로서 사회통념상 거짓, 부정으로 인정되는 모든 행위를 말하며 적극적 행위(작위)뿐\n만  아니라  소극적  행위(부작위)도  포함한다고  할  것이다.\n수급자 관리\n제5편\n279",
+   "chars": 1013,
+   "ocr_chars": 34,
    "spans": [
     {
      "source": "text_layer",
@@ -304208,40 +303397,6 @@
      ],
      "text": "국고보조금 부정수급 판례",
      "size": 10.5
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      125.85,
-      306.44,
-      133.53,
-      315.67
-     ],
-     "text": "국고보조금",
-     "conf": 0.9997,
-     "table": 0,
-     "cell": [
-      0,
-      1
-     ]
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      172.76,
-      306.44,
-      181.82,
-      311.47
-     ],
-     "text": "스",
-     "conf": 0.1515,
-     "table": 0,
-     "cell": [
-      0,
-      6
-     ]
     },
     {
      "source": "text_layer",
@@ -304541,10 +303696,6 @@
    ],
    "source": "mixed",
    "gates": {
-    "cells": {
-     "state": "n/a",
-     "numbers": 0
-    },
     "numbers": {
      "state": "n/a",
      "numbers": 0,
@@ -304633,7 +303784,6 @@
     "states": {
      "confidence": "n/a",
      "numbers": "n/a",
-     "cells": "n/a",
      "format": "n/a",
      "coverage": "pass",
      "layer": "pass",
@@ -310068,7 +309218,7 @@
       468.41
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -310347,7 +309497,7 @@
       468.41
      ],
      "text": "2",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -323734,7 +322884,7 @@
    "measured_chars": 655,
    "warnings": [],
    "registration": {
-    "dx": -0.62,
+    "dx": -0.33,
     "dy": -0.87,
     "matches": 25,
     "agreeing": 21,
@@ -323784,7 +322934,7 @@
       127.42
      ],
      "bbox_basis": "word",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -323840,23 +322990,6 @@
      "line": 22
     },
     {
-     "value": "4",
-     "raw": "4",
-     "bbox": [
-      85.42,
-      545.67,
-      116.14,
-      573.99
-     ],
-     "bbox_basis": "word",
-     "conf": 1.0,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 23,
-     "running": true
-    },
-    {
      "value": "5",
      "raw": "5년",
      "bbox": [
@@ -323870,7 +323003,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 24
+     "line": 23
     },
     {
      "value": "96",
@@ -323886,7 +323019,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "294",
@@ -323902,12 +323035,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n3 정리보류\n3\n○ 보장기관은  「지방세징수법」  제106조에  따라  정리보류를  할  수  있음\n‑ 체납처분이  종결되고  체납액에  충당된  배분금액이  그  체납액보다  적을  때\n‑ 체납처분의 목적물인 총재산의 추산가액이 체납처분비에 충당하고 잔여가 생길 \n여지가  없어  체납처분을  중지하였을  때\n‑ 체납자가 행방불명이거나 재산이 없다는 것이 판명되어 징수할 수 없다고 인정될 때\n    ⦁ 단,  정리보류  후  압류할  수  있는  다른  재산을  발견한  때에는  지체  없이 \n그  처분을  취소하고  체납처분을  하여야  함\n○ 보장기관은 보장비용을 납부하여야 할 자가 다음에 해당하는 경우 정리보류를 \n할 수 있음(단, 이 경우 반드시 지방생활보장위원회의 심의･의결을 거쳐야 함)\n‑ 천재지변, 화재, 부도, 파산, 면책 등 재산의 멸실이 있어 실제 징수가 곤란한 경우\n ※ 부도：어음이나 수표를 가진 사람이 기한이 되어도 수표나 어음에 적힌 금액을 발행인이나 금융\n기관으로부터  지불받지  못하는  경우\n  ※ 파산：채무자의  총  재산을  채권자들에게  공평하게  배분하는  재판상  절차\n ※ 면책：파산자의 총 재산을 채무자가 배분 받은 이후에도 상환되지 않는 잔여 채무에 대한 변제책임을 \n재판상의  절차를  통하여  면하게  하는  것\n‑ 보장비용 납부의무자가 사망, 국외이주, 행방불명, 정신질환 등의 사유가 발생한 \n경우\n○ 보장기관은 지방세징수권의 소멸시효(5년)가 완성되었을 때에는 시효완성정리를 \n하여야  함\n4 소멸시효\n4\n○ 보장비용  징수권은  5년간  행사하지  않으면  관련법령의  시효로  인하여  소멸\n- 관련법：「국가재정법」  제96조\n- 보장비용징수  적용대상：수급자  및  부양의무자  모두  적용\n- 소멸시효 기산일은 지급되지 않아야 할 급여가 지급된 날의 다음날부터 기산함\n294",
-   "chars": 657,
-   "ocr_chars": 2,
+   "text": "2026년  국민기초생활보장  사업안내\n3 정리보류\n3\n○ 보장기관은  「지방세징수법」  제106조에  따라  정리보류를  할  수  있음\n‑ 체납처분이  종결되고  체납액에  충당된  배분금액이  그  체납액보다  적을  때\n‑ 체납처분의 목적물인 총재산의 추산가액이 체납처분비에 충당하고 잔여가 생길 \n여지가  없어  체납처분을  중지하였을  때\n‑ 체납자가 행방불명이거나 재산이 없다는 것이 판명되어 징수할 수 없다고 인정될 때\n    ⦁ 단,  정리보류  후  압류할  수  있는  다른  재산을  발견한  때에는  지체  없이 \n그  처분을  취소하고  체납처분을  하여야  함\n○ 보장기관은 보장비용을 납부하여야 할 자가 다음에 해당하는 경우 정리보류를 \n할 수 있음(단, 이 경우 반드시 지방생활보장위원회의 심의･의결을 거쳐야 함)\n‑ 천재지변, 화재, 부도, 파산, 면책 등 재산의 멸실이 있어 실제 징수가 곤란한 경우\n ※ 부도：어음이나 수표를 가진 사람이 기한이 되어도 수표나 어음에 적힌 금액을 발행인이나 금융\n기관으로부터  지불받지  못하는  경우\n  ※ 파산：채무자의  총  재산을  채권자들에게  공평하게  배분하는  재판상  절차\n ※ 면책：파산자의 총 재산을 채무자가 배분 받은 이후에도 상환되지 않는 잔여 채무에 대한 변제책임을 \n재판상의  절차를  통하여  면하게  하는  것\n‑ 보장비용 납부의무자가 사망, 국외이주, 행방불명, 정신질환 등의 사유가 발생한 \n경우\n○ 보장기관은 지방세징수권의 소멸시효(5년)가 완성되었을 때에는 시효완성정리를 \n하여야  함\n4 소멸시효\n○ 보장비용  징수권은  5년간  행사하지  않으면  관련법령의  시효로  인하여  소멸\n- 관련법：「국가재정법」  제96조\n- 보장비용징수  적용대상：수급자  및  부양의무자  모두  적용\n- 소멸시효 기산일은 지급되지 않아야 할 급여가 지급된 날의 다음날부터 기산함\n294",
+   "chars": 656,
+   "ocr_chars": 1,
    "spans": [
     {
      "source": "text_layer",
@@ -323941,7 +323074,7 @@
       127.42
      ],
      "text": "3",
-     "conf": 0.9996,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -324166,20 +323299,6 @@
      "size": 15.0
     },
     {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      545.67,
-      116.14,
-      573.99
-     ],
-     "text": "4",
-     "conf": 1.0,
-     "size": 28.3,
-     "running": true
-    },
-    {
      "source": "text_layer",
      "bbox": [
       101.88,
@@ -324337,7 +323456,7 @@
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
    ],
    "registration": {
-    "dx": 0.1,
+    "dx": 0.15,
     "dy": -0.75,
     "matches": 27,
     "agreeing": 24,
@@ -324429,23 +323548,6 @@
      "line": 14
     },
     {
-     "value": "5",
-     "raw": "5",
-     "bbox": [
-      85.42,
-      261.32,
-      116.14,
-      289.63
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9991,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 15,
-     "running": true
-    },
-    {
      "value": "6",
      "raw": "6월",
      "bbox": [
@@ -324459,7 +323561,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 17
+     "line": 16
     },
     {
      "value": "1000",
@@ -324475,7 +323577,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 17
+     "line": 16
     },
     {
      "value": "49",
@@ -324491,7 +323593,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 18
+     "line": 17
     },
     {
      "value": "53",
@@ -324507,7 +323609,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 19
+     "line": 18
     },
     {
      "value": "1",
@@ -324523,7 +323625,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "31",
@@ -324539,7 +323641,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "7",
@@ -324555,7 +323657,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "31",
@@ -324571,7 +323673,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "4",
@@ -324587,7 +323689,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 27,
+     "line": 26,
      "margin": true,
      "running": true
     },
@@ -324605,7 +323707,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 35,
+     "line": 34,
      "margin": true,
      "running": true
     },
@@ -324623,12 +323725,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 36
+     "line": 35
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  보장비용의  징수\n○ 속임수나  그  밖의  부정한  방법으로  부당한  이득을  얻은  경우,  민사상의  부당 \n이득반환청구권은  소멸시효  10년\n‑ 민사상  부당이득반환청구  적용대상：수급자  적용,  부양의무자  미적용\n제도개요\n제1편\n  ※ 민사상  부당이득반환청구는  법원의  판결에  따르며  소송비용과  기대이득의  비교  필요\n  ※ 민사상의  부당이득반환청구권은  수급자에게만  적용하며,  부양의무자는  부양능력  있는  자가  부양을 \n이행하지 않아 수급자를 지방생활보장위원회의 심의･의결을 거쳐 보장하는 경우 보장비용 징수는 \n가능하나 수급자를 보장하여 급여를 지급하였더라도 부양의무자가 직접 부당이득을 얻은 것은 아니\n기에  부당이득반환청구권은  적용하지  않음\n신청 및 선정기준\n제2편\n5 고발조치\n5\n○ (수사 및 처벌 근거) 「보조금 관리에 관한 법률」 벌칙규정 또는 개별법 벌칙규정\n‑ 부정수급 기간이 6월 이상 또는 부정수급 금액이 1,000만원 이상인 자는 \n[법  제49조]  및  「사회보장급여의  이용·제공  및  수급권자  발굴에  관한  법률」 \n제53조에  따라  반드시  고발조치하여야  함\n‑ 단, 위 기준에 미달하더라도 고의성이 농후하거나, 부정수급을 부인하여 보장비용 \n징수를  거부하는  경우에도  해당\n○ (절차) 수사 의뢰서 또는 고발장을 작성한 뒤 현장점검자료 등 부정수급 관련 증거\n자료를  첨부하여  관할  수사기관(검찰청  또는  경찰서)에  문서로  의뢰\n ※ 시･도에서는 시･군･구의 수사의뢰 및 고발실적을 반기별로 취합하여 보건복지부(기초생활보장과)에 \n제출(제출기한  :  매년  1월  31일,  7월  31일)\n급여의 실시\n제4편\n⦁수사의뢰와 고발：수사의뢰는 단순 수사를 요청하는 것에 그치나, 고발은 피신고자를 처벌해 \n달라는  의사표시를  포함\n    ‑ 수사의뢰：부정수급 관련 처분 전 위반행위가 불명확한 경우 등 부정수급의 적발이 필요한 \n경우  수사기관에  수사를  요청\n    ‑ 고발：부정수급  확정  및  처분  완료  후  벌금  등  사법상  제재를  요구하는  경우  수사기관에 \n부정수급  사실을  신고\n수급자 관리\n제5편\n295",
-   "chars": 780,
-   "ocr_chars": 34,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅢ.  보장비용의  징수\n○ 속임수나  그  밖의  부정한  방법으로  부당한  이득을  얻은  경우,  민사상의  부당 \n이득반환청구권은  소멸시효  10년\n‑ 민사상  부당이득반환청구  적용대상：수급자  적용,  부양의무자  미적용\n제도개요\n제1편\n  ※ 민사상  부당이득반환청구는  법원의  판결에  따르며  소송비용과  기대이득의  비교  필요\n  ※ 민사상의  부당이득반환청구권은  수급자에게만  적용하며,  부양의무자는  부양능력  있는  자가  부양을 \n이행하지 않아 수급자를 지방생활보장위원회의 심의･의결을 거쳐 보장하는 경우 보장비용 징수는 \n가능하나 수급자를 보장하여 급여를 지급하였더라도 부양의무자가 직접 부당이득을 얻은 것은 아니\n기에  부당이득반환청구권은  적용하지  않음\n신청 및 선정기준\n제2편\n5 고발조치\n○ (수사 및 처벌 근거) 「보조금 관리에 관한 법률」 벌칙규정 또는 개별법 벌칙규정\n‑ 부정수급 기간이 6월 이상 또는 부정수급 금액이 1,000만원 이상인 자는 \n[법  제49조]  및  「사회보장급여의  이용·제공  및  수급권자  발굴에  관한  법률」 \n제53조에  따라  반드시  고발조치하여야  함\n‑ 단, 위 기준에 미달하더라도 고의성이 농후하거나, 부정수급을 부인하여 보장비용 \n징수를  거부하는  경우에도  해당\n○ (절차) 수사 의뢰서 또는 고발장을 작성한 뒤 현장점검자료 등 부정수급 관련 증거\n자료를  첨부하여  관할  수사기관(검찰청  또는  경찰서)에  문서로  의뢰\n ※ 시･도에서는 시･군･구의 수사의뢰 및 고발실적을 반기별로 취합하여 보건복지부(기초생활보장과)에 \n제출(제출기한  :  매년  1월  31일,  7월  31일)\n급여의 실시\n제4편\n⦁수사의뢰와 고발：수사의뢰는 단순 수사를 요청하는 것에 그치나, 고발은 피신고자를 처벌해 \n달라는  의사표시를  포함\n    ‑ 수사의뢰：부정수급 관련 처분 전 위반행위가 불명확한 경우 등 부정수급의 적발이 필요한 \n경우  수사기관에  수사를  요청\n    ‑ 고발：부정수급  확정  및  처분  완료  후  벌금  등  사법상  제재를  요구하는  경우  수사기관에 \n부정수급  사실을  신고\n수급자 관리\n제5편\n295",
+   "chars": 779,
+   "ocr_chars": 33,
    "spans": [
     {
      "source": "text_layer",
@@ -324810,20 +323912,6 @@
      ],
      "text": "5 고발조치",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      261.32,
-      116.14,
-      289.63
-     ],
-     "text": "5",
-     "conf": 0.9991,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -351756,7 +350844,7 @@
    "measured_chars": 362,
    "warnings": [],
    "registration": {
-    "dx": -0.2,
+    "dx": 0.1,
     "dy": -0.82,
     "matches": 15,
     "agreeing": 11,
@@ -351806,7 +350894,7 @@
       308.59
      ],
      "bbox_basis": "word",
-     "conf": 0.9998,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -351839,7 +350927,7 @@
       412.02
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -351863,23 +350951,6 @@
      "line": 15
     },
     {
-     "value": "4",
-     "raw": "4",
-     "bbox": [
-      85.42,
-      488.56,
-      116.14,
-      516.88
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9999,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 16,
-     "running": true
-    },
-    {
      "value": "330",
      "raw": "330",
      "bbox": [
@@ -351893,12 +350964,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 18
+     "line": 17
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n사.  보장시설  수급자  관리\n○ 특별자치시장･특별자치도지사･시장･군수･구청장은  보장시설의  장에게  시설\n에서 생활하고 있는 무연고 아동 및 무연고 장애인(지적장애인･자폐성장애인･\n정신장애인)에  대한  신상카드를  반드시  제출토록  할  것\n※ 특별자치시장･특별자치도지사･시장･군수･구청장은 제출받은 신상카드를 확인하여 부모･친인척 등 \n보호자가 불명확한 아동 및 장애인의 신상카드를 「실종아동전문센터」에 송부하여 미아 찾기 사업에 협조\n‑ 실종아동전문센터：https://www.missingchild.or.kr/\n※ 특별자치시장･특별자치도지사･시장･군수･구청장은 동 내용을 보장시설에 반드시 사전에 고지할 것\n2 주거급여\n2\n국토교통부의  주거급여  사업안내  참조\n3 교육급여\n3\n교육부의  교육급여  사업안내  참조\n4 장제급여,  해산급여\n4\n일반  수급자  지급  방법과  동일\n330",
-   "chars": 365,
-   "ocr_chars": 3,
+   "text": "2026년  국민기초생활보장  사업안내\n사.  보장시설  수급자  관리\n○ 특별자치시장･특별자치도지사･시장･군수･구청장은  보장시설의  장에게  시설\n에서 생활하고 있는 무연고 아동 및 무연고 장애인(지적장애인･자폐성장애인･\n정신장애인)에  대한  신상카드를  반드시  제출토록  할  것\n※ 특별자치시장･특별자치도지사･시장･군수･구청장은 제출받은 신상카드를 확인하여 부모･친인척 등 \n보호자가 불명확한 아동 및 장애인의 신상카드를 「실종아동전문센터」에 송부하여 미아 찾기 사업에 협조\n‑ 실종아동전문센터：https://www.missingchild.or.kr/\n※ 특별자치시장･특별자치도지사･시장･군수･구청장은 동 내용을 보장시설에 반드시 사전에 고지할 것\n2 주거급여\n2\n국토교통부의  주거급여  사업안내  참조\n3 교육급여\n3\n교육부의  교육급여  사업안내  참조\n4 장제급여,  해산급여\n일반  수급자  지급  방법과  동일\n330",
+   "chars": 364,
+   "ocr_chars": 2,
    "spans": [
     {
      "source": "text_layer",
@@ -352020,7 +351091,7 @@
       308.59
      ],
      "text": "2",
-     "conf": 0.9998,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -352056,7 +351127,7 @@
       412.02
      ],
      "text": "3",
-     "conf": 0.9997,
+     "conf": 0.9996,
      "size": 28.3,
      "running": true
     },
@@ -352081,20 +351152,6 @@
      ],
      "text": "4 장제급여,  해산급여",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      488.56,
-      116.14,
-      516.88
-     ],
-     "text": "4",
-     "conf": 0.9999,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -354096,7 +353153,7 @@
       373.38
      ],
      "bbox_basis": "word",
-     "conf": 0.9994,
+     "conf": 0.9997,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -354318,7 +353375,7 @@
       373.38
      ],
      "text": "2",
-     "conf": 0.9994,
+     "conf": 0.9997,
      "size": 28.3,
      "running": true
     },
@@ -355097,7 +354154,7 @@
    "measured_chars": 609,
    "warnings": [],
    "registration": {
-    "dx": 0.33,
+    "dx": 0.4,
     "dy": -0.79,
     "matches": 28,
     "agreeing": 20,
@@ -355265,23 +354322,6 @@
      "line": 1
     },
     {
-     "value": "3",
-     "raw": "3",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9997,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 2,
-     "running": true
-    },
-    {
      "value": "70",
      "raw": "70%",
      "bbox": [
@@ -355295,7 +354335,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 4
+     "line": 3
     },
     {
      "value": "1",
@@ -355311,7 +354351,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 7
+     "line": 6
     },
     {
      "value": "2",
@@ -355327,7 +354367,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 8
+     "line": 7
     },
     {
      "value": "1",
@@ -355343,7 +354383,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "500",
@@ -355359,7 +354399,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "6",
@@ -355375,7 +354415,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "400",
@@ -355391,7 +354431,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "7",
@@ -355407,7 +354447,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "350",
@@ -355423,7 +354463,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "8",
@@ -355439,7 +354479,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "320",
@@ -355455,7 +354495,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 10
+     "line": 9
     },
     {
      "value": "1070",
@@ -355471,7 +354511,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 12
+     "line": 11
     },
     {
      "value": "1500",
@@ -355487,7 +354527,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 12
+     "line": 11
     },
     {
      "value": "70",
@@ -355503,7 +354543,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 12
+     "line": 11
     },
     {
      "value": "9",
@@ -355519,7 +354559,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 12
+     "line": 11
     },
     {
      "value": "6",
@@ -355535,7 +354575,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 16
+     "line": 15
     },
     {
      "value": "80",
@@ -355551,7 +354591,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 17
+     "line": 16
     },
     {
      "value": "7",
@@ -355567,7 +354607,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 19
+     "line": 18
     },
     {
      "value": "70",
@@ -355583,7 +354623,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 20
+     "line": 19
     },
     {
      "value": "8",
@@ -355599,7 +354639,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 22
+     "line": 21
     },
     {
      "value": "64",
@@ -355615,7 +354655,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 23
+     "line": 22
     },
     {
      "value": "9",
@@ -355631,7 +354671,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 24
     },
     {
      "value": "2",
@@ -355647,7 +354687,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "500",
@@ -355663,7 +354703,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "6",
@@ -355679,7 +354719,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "370",
@@ -355695,7 +354735,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "7",
@@ -355711,7 +354751,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "350",
@@ -355727,7 +354767,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "8",
@@ -355743,7 +354783,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "300",
@@ -355759,7 +354799,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 27
     },
     {
      "value": "1020",
@@ -355775,7 +354815,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 29
     },
     {
      "value": "1500",
@@ -355791,7 +354831,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 29
     },
     {
      "value": "70",
@@ -355807,7 +354847,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 29
     },
     {
      "value": "9",
@@ -355823,7 +354863,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 29
     },
     {
      "value": "6",
@@ -355839,7 +354879,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 34
+     "line": 33
     },
     {
      "value": "74",
@@ -355855,7 +354895,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 35
+     "line": 34
     },
     {
      "value": "7",
@@ -355871,7 +354911,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 37
+     "line": 36
     },
     {
      "value": "70",
@@ -355887,7 +354927,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 38
+     "line": 37
     },
     {
      "value": "8",
@@ -355903,7 +354943,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 40
+     "line": 39
     },
     {
      "value": "60",
@@ -355919,7 +354959,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 41
+     "line": 40
     },
     {
      "value": "9",
@@ -355935,7 +354975,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 43
+     "line": 42
     },
     {
      "value": "9",
@@ -355951,7 +354991,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 46
+     "line": 45
     },
     {
      "value": "38",
@@ -355967,7 +355007,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 46
+     "line": 45
     },
     {
      "value": "70",
@@ -355983,7 +355023,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 46
+     "line": 45
     },
     {
      "value": "10",
@@ -355999,7 +355039,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 46
+     "line": 45
     },
     {
      "value": "1",
@@ -356015,7 +355055,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 49
+     "line": 48
     },
     {
      "value": "334",
@@ -356031,7 +355071,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 50
+     "line": 49
     },
     {
      "value": "80",
@@ -356154,9 +355194,9 @@
      ]
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n3 자립적립금에  따른  업무처리\n3\n가.  자립적립금에  따른  생계급여  지급방식\n○ 보장시설 수급자의 자립적립금이 근로소득(근로소득평가액 기준)의 70%(당해 \n연도  누적평균)에  미달하는  경우에는  다음  달의  생계급여  전부  제한\n‑ 단, 정기적으로 누계적립률을 새로이 기산하여 적립에 소홀했던 수급자에게도 \n자립적립금 제도 적용의 기회를 부여하기 위하여 미 적립자는 매년 1월부터 \n누계  적립률을  새롭게  기산함(즉,  2월분  생계급여  적용  시부터  반영)\n예시 \n예시 1 매월 소득이 500천원인 수급자가 6월 400천원, 7월 350천원, 8월 320천원을 자립 적립금으로 \n저축한  경우\n→ 누적저축액(1,070천원)/누적소득액(1,500천원)  ≧ 70%  이므로  9월  생계급여  지급가능\n구  분\n당월  적립률\n누계  적립률\n6월\n80%\n80%\n7월\n70%\n75%\n8월\n64%\n71%\n9월  생계급여\n  지급여부\n지급가능\n예시 2 매월  소득이  500천원인  수급자가  6월  370천원,  7월  350천원,  8월  300천원을  자립 \n적립금으로  저축한  경우\n→ 누적저축액(1,020천원)/누적소득액(1,500천원)  ＜  70%이므로  9월  생계급여  지급제외\n구  분\n당월  적립률\n누계  적립률\n6월\n74%\n74%\n7월\n70%\n72%\n8월\n60%\n68%\n9월  생계급여\n  지급여부\n지급불가 \n※ 차후 수급자가 9월에 38만원 이상을 저축하면 누적 적립률이 70% 이상이므로 10월 보장\n시설  생계급여  지급가능\n나.  자립적립금과  수급자격  적용기준\n○ 자립적립금이  1년  이상이  되는  경우에는  동  금액을  재산으로  산정\n334",
-   "chars": 610,
-   "ocr_chars": 1,
+   "text": "2026년  국민기초생활보장  사업안내\n3 자립적립금에  따른  업무처리\n가.  자립적립금에  따른  생계급여  지급방식\n○ 보장시설 수급자의 자립적립금이 근로소득(근로소득평가액 기준)의 70%(당해 \n연도  누적평균)에  미달하는  경우에는  다음  달의  생계급여  전부  제한\n‑ 단, 정기적으로 누계적립률을 새로이 기산하여 적립에 소홀했던 수급자에게도 \n자립적립금 제도 적용의 기회를 부여하기 위하여 미 적립자는 매년 1월부터 \n누계  적립률을  새롭게  기산함(즉,  2월분  생계급여  적용  시부터  반영)\n예시 \n예시 1 매월 소득이 500천원인 수급자가 6월 400천원, 7월 350천원, 8월 320천원을 자립 적립금으로 \n저축한  경우\n→ 누적저축액(1,070천원)/누적소득액(1,500천원)  ≧ 70%  이므로  9월  생계급여  지급가능\n구  분\n당월  적립률\n누계  적립률\n6월\n80%\n80%\n7월\n70%\n75%\n8월\n64%\n71%\n9월  생계급여\n  지급여부\n지급가능\n예시 2 매월  소득이  500천원인  수급자가  6월  370천원,  7월  350천원,  8월  300천원을  자립 \n적립금으로  저축한  경우\n→ 누적저축액(1,020천원)/누적소득액(1,500천원)  ＜  70%이므로  9월  생계급여  지급제외\n구  분\n당월  적립률\n누계  적립률\n6월\n74%\n74%\n7월\n70%\n72%\n8월\n60%\n68%\n9월  생계급여\n  지급여부\n지급불가 \n※ 차후 수급자가 9월에 38만원 이상을 저축하면 누적 적립률이 70% 이상이므로 10월 보장\n시설  생계급여  지급가능\n나.  자립적립금과  수급자격  적용기준\n○ 자립적립금이  1년  이상이  되는  경우에는  동  금액을  재산으로  산정\n334",
+   "chars": 609,
+   "ocr_chars": 0,
    "spans": [
     {
      "source": "text_layer",
@@ -356179,20 +355219,6 @@
      ],
      "text": "3 자립적립금에  따른  업무처리",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "text": "3",
-     "conf": 0.9997,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -356723,7 +355749,7 @@
      "size": 11.0
     }
    ],
-   "source": "mixed",
+   "source": "text_layer",
    "gates": {
     "numbers": {
      "state": "n/a",
@@ -356776,7 +355802,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 50,
+     "numbers": 55,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -356820,7 +355846,7 @@
     },
     {
      "text": "가.  자립적립금에  따른  생계급여  지급방식",
-     "line": 3,
+     "line": 2,
      "bbox": [
       85.02,
       150.49,
@@ -356837,7 +355863,7 @@
     },
     {
      "text": "나.  자립적립금과  수급자격  적용기준",
-     "line": 48,
+     "line": 47,
      "bbox": [
       85.02,
       607.87,
@@ -358736,7 +357762,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 27,
+     "numbers": 28,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -372305,7 +371331,7 @@
       179.24,
       113.26
      ],
-     "text": "|",
+     "text": "│",
      "conf": 0.9994,
      "size": 17.3
     },
@@ -375870,7 +374896,7 @@
    "measured_chars": 656,
    "warnings": [],
    "registration": {
-    "dx": -0.38,
+    "dx": -0.33,
     "dy": -0.69,
     "matches": 25,
     "agreeing": 19,
@@ -375959,23 +374985,6 @@
      "line": 20
     },
     {
-     "value": "4",
-     "raw": "4",
-     "bbox": [
-      85.42,
-      528.88,
-      116.14,
-      557.19
-     ],
-     "bbox_basis": "word",
-     "conf": 1.0,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 21,
-     "running": true
-    },
-    {
      "value": "1",
      "raw": "1개월",
      "bbox": [
@@ -375989,7 +374998,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 24
+     "line": 23
     },
     {
      "value": "362",
@@ -376005,12 +375014,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 26
+     "line": 25
     }
    ],
-   "text": "2026년  국민기초생활보장  사업안내\n4)  수급자  관리  단계\n○ 주민등록식별이  불가능한  경우에  ‘사회복지  전산관리번호’  부여\n‑  급여결정  후  수급자는  ‘사회복지  전산관리번호’를  부여하여  관리\n‑ ‘통합조사표’를 작성하여 접수번호 우측에 ‘사회복지 전산관리번호’를 부기하고, \n‘사회취약계층  기초생활보장  특별보장  관리대장’에  기재하여  별도  관리\n○ 수급기간  중  지속거주요건의  확인\n‑ 실제거주지 내에서 지속적으로 거주하는 사실이 확인되는 경우에는 계속 급여지급\n‑ 실제거주지에서 지속적으로 거주하지 않은 사실이 확인되면 [법 제30조]의 ‘급여의 \n전부나  일부를  거부한  때’로  간주하여  급여의  일부  또는  전부를  중지\n    ⦁실제거주지에서 거주하지 않는 기간이 30일 이상 계속되면 실제 거주하지 \n않는  것으로  간주,  급여의  전부를  중지(실제거주지에서  수급자격  상실)\n    ⦁지속거주요건으로  급여중지시에는  중지사유가  발생한  달부터  미지급\n  ※  지속거주의  확인방법：실제거주(최소거주기간)  확인방법에  준함\n○ 실제거주지  변경  시  관리방안\n‑ 실제거주지에서 타 시･군･구로 이동시 ‘사회복지 전산관리번호가 부기된 수급자 \n증명서’를 제출하면 타 시･군･구에서는 ‘최소거주기간 요건’에 관계없이 연결 급여\n‑ 타 시･군･구에서는 ‘수급자증명서’를 제출받은 날을 거주지 변경일로 간주하여 \n연결  급여\n  ※  거주지  변경에  따른  업무처리에  대해서는  해당부분  참조\n4 쪽방  등  거주자에  대한  보장방안\n4\n가.  보장대상\n○ 쪽방, 만화방, 목욕탕, 여인숙, 비디오방, 고시원, 독서실, 사회복지시설, 미신고\n시설  및  일반  주거  등(병원은  제외)에서  최소거주기간(1개월)  이상  거주하는 \n자로서  급여종류별  선정기준에  해당되는  자\n362",
-   "chars": 657,
-   "ocr_chars": 1,
+   "text": "2026년  국민기초생활보장  사업안내\n4)  수급자  관리  단계\n○ 주민등록식별이  불가능한  경우에  ‘사회복지  전산관리번호’  부여\n‑  급여결정  후  수급자는  ‘사회복지  전산관리번호’를  부여하여  관리\n‑ ‘통합조사표’를 작성하여 접수번호 우측에 ‘사회복지 전산관리번호’를 부기하고, \n‘사회취약계층  기초생활보장  특별보장  관리대장’에  기재하여  별도  관리\n○ 수급기간  중  지속거주요건의  확인\n‑ 실제거주지 내에서 지속적으로 거주하는 사실이 확인되는 경우에는 계속 급여지급\n‑ 실제거주지에서 지속적으로 거주하지 않은 사실이 확인되면 [법 제30조]의 ‘급여의 \n전부나  일부를  거부한  때’로  간주하여  급여의  일부  또는  전부를  중지\n    ⦁실제거주지에서 거주하지 않는 기간이 30일 이상 계속되면 실제 거주하지 \n않는  것으로  간주,  급여의  전부를  중지(실제거주지에서  수급자격  상실)\n    ⦁지속거주요건으로  급여중지시에는  중지사유가  발생한  달부터  미지급\n  ※  지속거주의  확인방법：실제거주(최소거주기간)  확인방법에  준함\n○ 실제거주지  변경  시  관리방안\n‑ 실제거주지에서 타 시･군･구로 이동시 ‘사회복지 전산관리번호가 부기된 수급자 \n증명서’를 제출하면 타 시･군･구에서는 ‘최소거주기간 요건’에 관계없이 연결 급여\n‑ 타 시･군･구에서는 ‘수급자증명서’를 제출받은 날을 거주지 변경일로 간주하여 \n연결  급여\n  ※  거주지  변경에  따른  업무처리에  대해서는  해당부분  참조\n4 쪽방  등  거주자에  대한  보장방안\n가.  보장대상\n○ 쪽방, 만화방, 목욕탕, 여인숙, 비디오방, 고시원, 독서실, 사회복지시설, 미신고\n시설  및  일반  주거  등(병원은  제외)에서  최소거주기간(1개월)  이상  거주하는 \n자로서  급여종류별  선정기준에  해당되는  자\n362",
+   "chars": 656,
+   "ocr_chars": 0,
    "spans": [
     {
      "source": "text_layer",
@@ -376244,20 +375253,6 @@
      "size": 15.0
     },
     {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      528.88,
-      116.14,
-      557.19
-     ],
-     "text": "4",
-     "conf": 1.0,
-     "size": 28.3,
-     "running": true
-    },
-    {
      "source": "text_layer",
      "bbox": [
       85.02,
@@ -376313,7 +375308,7 @@
      "size": 11.0
     }
    ],
-   "source": "mixed",
+   "source": "text_layer",
    "gates": {
     "numbers": {
      "state": "n/a",
@@ -376405,7 +375400,7 @@
     },
     {
      "text": "가.  보장대상",
-     "line": 22,
+     "line": 21,
      "bbox": [
       85.02,
       583.33,
@@ -377607,7 +376602,7 @@
     "그림의 일부로 보고 뺀 OCR 줄 1개(글자 1)"
    ],
    "registration": {
-    "dx": 0.16,
+    "dx": 0.4,
     "dy": -0.88,
     "matches": 26,
     "agreeing": 22,
@@ -377747,23 +376742,6 @@
      "line": 14
     },
     {
-     "value": "7",
-     "raw": "7",
-     "bbox": [
-      85.42,
-      292.99,
-      116.14,
-      321.31
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9955,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 15,
-     "running": true
-    },
-    {
      "value": "8",
      "raw": "8",
      "bbox": [
@@ -377777,7 +376755,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 19,
+     "line": 18,
      "margin": true,
      "running": true
     },
@@ -377795,7 +376773,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 20
     },
     {
      "value": "2",
@@ -377811,7 +376789,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 21
+     "line": 20
     },
     {
      "value": "10",
@@ -377827,7 +376805,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 30,
+     "line": 29,
      "margin": true,
      "running": true
     },
@@ -377845,12 +376823,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 33
+     "line": 32
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  주거가  일정하지  않은  취약계층에  대한  특별보장\n‑ 노숙인 등이 신거주지로 이동한 이후의 보장방법 및 절차는 앞의 ‘3~5항’의 \n해당  사항을  준용하여  처리\n‑  단,  급여기준은  다음을  감안하여  적용\n보장시설\n제6편\n⦁신 거주지 관할 보장기관은 노숙인 등이 신거주지로 이동한 즉시 우선 긴급생계\n급여  실시\n⦁긴급생계급여 실시 후 ‘수급권자 범위’에 해당되는 것으로 확인되는 경우에는 \n앞의 3∼5항(비닐하우스 및 판자촌 거주자, 쪽방 등 거주자, 노숙인자활시설 \n거주자  등)에  해당되는  급여기준을  적용\n보장기관\n제7편\n7 거주불명등록자에  대한  보장방안\n7\n가.  보장대상\n○ 주민등록주소지에  거주불명등록자로  등록된  자로서  보장이  필요한  자\n사회취약계층 특별보장대책\n제8편\n※ 단, 장기병원 입원자나 장기요양시설 입소자는 직권 주민등록 말소나 거주불명등록을 하지 않음에 \n유의(「주민등록법  시행령」  제30조제2항)\n나.  보장기관\n○ 실제  거주지  관할  특별자치시장･특별자치도지사･시장･군수  또는  구청장\n다.  보장방법  및  절차\n○ 실제  거주지  보장기관의  거주여부  확인  및  안내\n‑ 가급적 주민등록 재등록을 하여 거주지 확인이 되도록 설명, 개인적 상황 등에 \n따른 거주불명등록자로 된 경우에도 수급신청은 실제 거주지에서 급여신청을 \n할  수  있음을  안내\n‑ 신청･접수 시 거주불명등록자의 실제거주지 및 연락처, 친･인척 등의 주소 및 \n제10편\n연락처를  확보하여  관리(상담내역  기재  등)\n    ※  거주불명등록자의  실제  거주지는  구체적으로  기재\n365",
-   "chars": 598,
-   "ocr_chars": 34,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nⅠ.  주거가  일정하지  않은  취약계층에  대한  특별보장\n‑ 노숙인 등이 신거주지로 이동한 이후의 보장방법 및 절차는 앞의 ‘3~5항’의 \n해당  사항을  준용하여  처리\n‑  단,  급여기준은  다음을  감안하여  적용\n보장시설\n제6편\n⦁신 거주지 관할 보장기관은 노숙인 등이 신거주지로 이동한 즉시 우선 긴급생계\n급여  실시\n⦁긴급생계급여 실시 후 ‘수급권자 범위’에 해당되는 것으로 확인되는 경우에는 \n앞의 3∼5항(비닐하우스 및 판자촌 거주자, 쪽방 등 거주자, 노숙인자활시설 \n거주자  등)에  해당되는  급여기준을  적용\n보장기관\n제7편\n7 거주불명등록자에  대한  보장방안\n가.  보장대상\n○ 주민등록주소지에  거주불명등록자로  등록된  자로서  보장이  필요한  자\n사회취약계층 특별보장대책\n제8편\n※ 단, 장기병원 입원자나 장기요양시설 입소자는 직권 주민등록 말소나 거주불명등록을 하지 않음에 \n유의(「주민등록법  시행령」  제30조제2항)\n나.  보장기관\n○ 실제  거주지  관할  특별자치시장･특별자치도지사･시장･군수  또는  구청장\n다.  보장방법  및  절차\n○ 실제  거주지  보장기관의  거주여부  확인  및  안내\n‑ 가급적 주민등록 재등록을 하여 거주지 확인이 되도록 설명, 개인적 상황 등에 \n따른 거주불명등록자로 된 경우에도 수급신청은 실제 거주지에서 급여신청을 \n할  수  있음을  안내\n‑ 신청･접수 시 거주불명등록자의 실제거주지 및 연락처, 친･인척 등의 주소 및 \n제10편\n연락처를  확보하여  관리(상담내역  기재  등)\n    ※  거주불명등록자의  실제  거주지는  구체적으로  기재\n365",
+   "chars": 597,
+   "ocr_chars": 33,
    "spans": [
     {
      "source": "text_layer",
@@ -378030,20 +377008,6 @@
      ],
      "text": "7 거주불명등록자에  대한  보장방안",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      292.99,
-      116.14,
-      321.31
-     ],
-     "text": "7",
-     "conf": 0.9955,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -378336,7 +377300,7 @@
     },
     {
      "text": "가.  보장대상",
-     "line": 16,
+     "line": 15,
      "bbox": [
       85.02,
       347.53,
@@ -378353,7 +377317,7 @@
     },
     {
      "text": "나.  보장기관",
-     "line": 22,
+     "line": 21,
      "bbox": [
       85.02,
       442.27,
@@ -378370,7 +377334,7 @@
     },
     {
      "text": "다.  보장방법  및  절차",
-     "line": 24,
+     "line": 23,
      "bbox": [
       85.02,
       507.37,
@@ -379219,7 +378183,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 5,
+     "numbers": 6,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -399221,12 +398185,44 @@
      "line": 77
     },
     {
+     "value": "4",
+     "raw": "4",
+     "bbox": [
+      103.3,
+      603.8,
+      107.25,
+      611.78
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 77
+    },
+    {
      "value": "5",
      "raw": "5",
      "bbox": [
       91.44,
       617.0,
       95.75,
+      624.98
+     ],
+     "bbox_basis": "line_share",
+     "conf": null,
+     "source": "text_layer",
+     "check": "text_layer",
+     "agree": null,
+     "line": 78
+    },
+    {
+     "value": "6",
+     "raw": "6",
+     "bbox": [
+      104.37,
+      617.0,
+      108.68,
       624.98
      ],
      "bbox_basis": "line_share",
@@ -508001,7 +506997,10 @@
        "conf": 0.2399,
        "header": false,
        "check_text": "",
-       "reread": true
+       "reread": true,
+       "numbers_lost": [
+        "10"
+       ]
       },
       {
        "row": 0,
@@ -508250,8 +507249,21 @@
    "source": "ocr",
    "gates": {
     "cells": {
-     "state": "n/a",
-     "numbers": 0
+     "state": "fail",
+     "numbers": 0,
+     "agree": 0,
+     "disagree": [
+      {
+       "table": 0,
+       "row": 0,
+       "col": 3,
+       "text": "-",
+       "check": "읽기 전 10"
+      }
+     ],
+     "reasons": [
+      "표 칸 숫자 확인 실패 1칸: 1행4열 -↔읽기 전 10"
+     ]
     },
     "numbers": {
      "state": "n/a",
@@ -508279,16 +507291,18 @@
     }
    },
    "quality": {
-    "gate": "pass",
+    "gate": "hold",
     "states": {
      "confidence": "pass",
      "numbers": "n/a",
-     "cells": "n/a",
+     "cells": "fail",
      "format": "pass",
      "coverage": "pass",
      "table": "n/a"
     },
-    "reasons": []
+    "reasons": [
+     "표 칸 숫자 확인 실패 1칸: 1행4열 -↔읽기 전 10"
+    ]
    },
    "headings": []
   },
@@ -515806,7 +514820,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 6,
+     "numbers": 7,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],
@@ -522627,8 +521641,8 @@
        ]
       },
       {
-       "value": "055.18",
-       "ocr_text": "055.18민주유공자예우",
+       "value": "55.18",
+       "ocr_text": "○ 55.18민주유공자예우",
        "bbox": [
         100.3,
         421.37,
@@ -522790,7 +521804,7 @@
     "본문 밖 여백의 세로 글자 2줄(편 표시 등)은 글자에 두고 쪽 판정에서 뺌"
    ],
    "registration": {
-    "dx": 0.04,
+    "dx": 0.1,
     "dy": -0.65,
     "matches": 32,
     "agreeing": 23,
@@ -522815,23 +521829,6 @@
      "line": 3
     },
     {
-     "value": "4",
-     "raw": "4",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9999,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 4,
-     "running": true
-    },
-    {
      "value": "6",
      "raw": "6",
      "bbox": [
@@ -522845,7 +521842,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 7,
+     "line": 6,
      "margin": true,
      "running": true
     },
@@ -522863,7 +521860,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 15,
+     "line": 14,
      "margin": true,
      "running": true
     },
@@ -522881,24 +521878,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 18
-    },
-    {
-     "value": "5",
-     "raw": "5",
-     "bbox": [
-      85.42,
-      331.63,
-      116.14,
-      360.18
-     ],
-     "bbox_basis": "word",
-     "conf": 0.9991,
-     "source": "ocr",
-     "check": "second_reading",
-     "agree": true,
-     "line": 19,
-     "running": true
+     "line": 17
     },
     {
      "value": "8",
@@ -522914,7 +521894,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
-     "line": 22,
+     "line": 20,
      "margin": true,
      "running": true
     },
@@ -522932,7 +521912,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 23
     },
     {
      "value": "10",
@@ -522948,7 +521928,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 25
+     "line": 23
     },
     {
      "value": "5",
@@ -522964,7 +521944,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "10",
@@ -522980,7 +521960,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 28
+     "line": 26
     },
     {
      "value": "2",
@@ -522996,7 +521976,7 @@
      "source": "ocr",
      "check": "second_reading",
      "agree": false,
-     "line": 29,
+     "line": 27,
      "margin": true,
      "running": true
     },
@@ -523014,7 +521994,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 30
+     "line": 28
     },
     {
      "value": "611",
@@ -523030,7 +522010,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 31
+     "line": 29
     },
     {
      "value": "5",
@@ -523046,7 +522026,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 31
+     "line": 29
     },
     {
      "value": "5",
@@ -523062,7 +522042,7 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 31
+     "line": 29
     },
     {
      "value": "485",
@@ -523078,12 +522058,12 @@
      "source": "text_layer",
      "check": "text_layer",
      "agree": null,
-     "line": 42
+     "line": 40
     }
    ],
-   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nMINISTRY  OF  HEALTH  AND  WELFARE\nⅣ.  개인파산･회생  소송구조  지정변호사  제도\n4 이용자가  받을  수  있는  서비스  범위\n4\n○ 이용자는 소송구조신청서 작성부터 파산･회생신청, 면책･변제계획인가시까지 \n보장시설\n제6편\n계속하여  소송구조  지정변호사의  도움을  받음\n‑ 소송구조  신청  전  상담  및  소송구조  신청서  작성  제출\n‑ 개인파산･회생 신청서(변제계획 포함) 작성 제출(첨부서류를 검토하였다는 \n확인서를  붙여야  함)\n‑ 재판기일  및  절차,  면책의  효과  등에  관한  안내\n‑ 법원의  보정사항에  대한  보정\n보장기관\n제7편\n○ 개인파산의  경우  면책확정,  개인회생의  경우  변제계획인가결정  확정  후에는 \n일체의  서비스를  제공하지  아니함\n5 소송구조  지정변호사\n5\n○ 지정절차\n사회취약계층 특별보장대책\n제8편\n‑ 각  지방변호사회에  추천의뢰\n‑ 법원에  설치한  ‘소송구조변호사  지정위원회’  심의를  거쳐  각  법원별로  접수 \n사건  수에  대비하여  5~10명을  법원장이  지정\n○ 업무：소송구조신청서  작성부터  개인파산･회생  절차  종료시까지  담당\n‣  개인회생  제도란?\n  ⦁총  채무액이  무담보채무의  경우에는  5억원,  담보부채무의  경우에는  10억원  이하인  개인채무자로서, \n2\n장래  계속적으로  또는  반복하여  수입을  얻을  가능성이  있는  자가  3년간(채무자  회생  및  파산에 \n관한 법률 제611조 제5항 단서의 경우 5년) 일정한 금액을 변제하면 나머지 채무의 면제를 받을 \n수  있는  절차\n‣ 개인파산･면책  제도란?\n  ⦁개인파산이란 개인인 채무자가 개인사업 또는 소비활동의 결과 자신의 재산으로 모든 채무를 변제할 \n수  없는  상태에  빠진  경우  그  채무의  정리를  위하여  스스로  파산신청을  하는  경우\n  ⦁면책이란  자신의  잘못이  아닌  자연재해나  경기변동  등과  같은  불운으로  인하여  파산선고를  받은 \n‘성실하나 불운한’ 채무자에게 새로운 출발이 기회를 주기 위한 것으로서 파산절차를 통하여 변제되지 \n아니하고 남은 채무에 대한 채무자의 변제책임을 파산법윈의 재판에 의하여 면제시킴으로써 채무자의 \n경제적  갱생을  도모하는  것으로  개인에게만  인정되는  제도\n      ※  상세한 내용은 법원 홈페이지(http://www.scourt.go.kr)－전자민원센터－절차안내－개인파산/회생－개인파산 \n및  면책)  또는  서울회생법원  및  지방법원  본원  홈페이지를  이용하여  주시기  바랍니다.\n485",
-   "chars": 908,
-   "ocr_chars": 32,
+   "text": "MINISTRY  OF  HEALTH  AND  WELFARE\nMINISTRY  OF  HEALTH  AND  WELFARE\nⅣ.  개인파산･회생  소송구조  지정변호사  제도\n4 이용자가  받을  수  있는  서비스  범위\n○ 이용자는 소송구조신청서 작성부터 파산･회생신청, 면책･변제계획인가시까지 \n보장시설\n제6편\n계속하여  소송구조  지정변호사의  도움을  받음\n‑ 소송구조  신청  전  상담  및  소송구조  신청서  작성  제출\n‑ 개인파산･회생 신청서(변제계획 포함) 작성 제출(첨부서류를 검토하였다는 \n확인서를  붙여야  함)\n‑ 재판기일  및  절차,  면책의  효과  등에  관한  안내\n‑ 법원의  보정사항에  대한  보정\n보장기관\n제7편\n○ 개인파산의  경우  면책확정,  개인회생의  경우  변제계획인가결정  확정  후에는 \n일체의  서비스를  제공하지  아니함\n5 소송구조  지정변호사\n○ 지정절차\n사회취약계층 특별보장대책\n제8편\n‑ 각  지방변호사회에  추천의뢰\n‑ 법원에  설치한  ‘소송구조변호사  지정위원회’  심의를  거쳐  각  법원별로  접수 \n사건  수에  대비하여  5~10명을  법원장이  지정\n○ 업무：소송구조신청서  작성부터  개인파산･회생  절차  종료시까지  담당\n‣  개인회생  제도란?\n  ⦁총  채무액이  무담보채무의  경우에는  5억원,  담보부채무의  경우에는  10억원  이하인  개인채무자로서, \n2\n장래  계속적으로  또는  반복하여  수입을  얻을  가능성이  있는  자가  3년간(채무자  회생  및  파산에 \n관한 법률 제611조 제5항 단서의 경우 5년) 일정한 금액을 변제하면 나머지 채무의 면제를 받을 \n수  있는  절차\n‣ 개인파산･면책  제도란?\n  ⦁개인파산이란 개인인 채무자가 개인사업 또는 소비활동의 결과 자신의 재산으로 모든 채무를 변제할 \n수  없는  상태에  빠진  경우  그  채무의  정리를  위하여  스스로  파산신청을  하는  경우\n  ⦁면책이란  자신의  잘못이  아닌  자연재해나  경기변동  등과  같은  불운으로  인하여  파산선고를  받은 \n‘성실하나 불운한’ 채무자에게 새로운 출발이 기회를 주기 위한 것으로서 파산절차를 통하여 변제되지 \n아니하고 남은 채무에 대한 채무자의 변제책임을 파산법윈의 재판에 의하여 면제시킴으로써 채무자의 \n경제적  갱생을  도모하는  것으로  개인에게만  인정되는  제도\n      ※  상세한 내용은 법원 홈페이지(http://www.scourt.go.kr)－전자민원센터－절차안내－개인파산/회생－개인파산 \n및  면책)  또는  서울회생법원  및  지방법원  본원  홈페이지를  이용하여  주시기  바랍니다.\n485",
+   "chars": 906,
+   "ocr_chars": 30,
    "spans": [
     {
      "source": "text_layer",
@@ -523128,20 +522108,6 @@
      ],
      "text": "4 이용자가  받을  수  있는  서비스  범위",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      99.1,
-      116.14,
-      127.42
-     ],
-     "text": "4",
-     "conf": 0.9999,
-     "size": 28.3,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -523310,20 +522276,6 @@
      ],
      "text": "5 소송구조  지정변호사",
      "size": 15.0
-    },
-    {
-     "source": "ocr",
-     "engine": "ppocr",
-     "bbox": [
-      85.42,
-      331.63,
-      116.14,
-      360.18
-     ],
-     "text": "5",
-     "conf": 0.9991,
-     "size": 28.6,
-     "running": true
     },
     {
      "source": "text_layer",
@@ -523671,7 +522623,7 @@
     },
     {
      "text": "5 소송구조  지정변호사",
-     "line": 18,
+     "line": 17,
      "bbox": [
       93.84,
       338.4,
@@ -526378,7 +525330,7 @@
       425.69
      ],
      "bbox_basis": "word",
-     "conf": 0.9997,
+     "conf": 0.9995,
      "source": "ocr",
      "check": "second_reading",
      "agree": true,
@@ -526537,7 +525489,7 @@
       425.69
      ],
      "text": "2",
-     "conf": 0.9997,
+     "conf": 0.9995,
      "size": 28.3,
      "running": true
     },
@@ -532855,7 +531807,7 @@
     },
     "layer": {
      "state": "pass",
-     "numbers": 6,
+     "numbers": 9,
      "disagree": [],
      "disagree_share": 0.0,
      "ocr_only_low_conf": [],

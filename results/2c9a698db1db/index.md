@@ -3,14 +3,14 @@
 - sha256: 2c9a698db1dbf1deac1e5c7dbe82ad5f726ae90d9f5e70ba2c59c9a88fcf99dd
 - 쪽: 545 (이번 결과 545)
 - 엔진: ppocr, ppocr_num
-- 품질: hold 11, pass 534
-- 출처: empty 1, mixed 119, ocr 24, text_layer 401
+- 품질: hold 9, pass 536
+- 출처: empty 1, mixed 115, ocr 24, text_layer 405
 
 | 쪽 | 계획 | 출처 | 품질 | 사유 |
 |---|---|---|---|---|
 | 1 | ocr | ocr | hold | 글자로 보이는데 읽지 못한 곳 2곳(줄을 못 찾았을 수 있음): (384,319), (122,497) |
 | 2 | mixed | mixed | pass |  |
-| 3 | mixed | mixed | hold | 두 엔진 숫자 불일치 1건: 없음↔1 |
+| 3 | mixed | mixed | pass |  |
 | 4 | mixed | mixed | pass |  |
 | 5 | mixed | mixed | pass |  |
 | 6 | mixed | mixed | pass |  |
@@ -40,8 +40,7 @@
 | 76 | mixed | mixed | pass |  |
 | 87 | mixed | mixed | pass |  |
 | 95 | mixed | mixed | pass |  |
-| 104 | mixed | mixed | pass |  |
-| 105 | ocr | ocr | hold | 두 엔진 숫자 불일치 1건: 없음↔1 |
+| 105 | ocr | ocr | pass |  |
 | 106 | ocr | ocr | pass |  |
 | 108 | mixed | mixed | pass |  |
 | 113 | mixed | mixed | pass |  |
@@ -55,7 +54,6 @@
 | 165 | mixed | mixed | pass |  |
 | 171 | mixed | mixed | pass |  |
 | 177 | mixed | mixed | pass |  |
-| 186 | mixed | mixed | pass |  |
 | 191 | mixed | mixed | pass |  |
 | 196 | mixed | mixed | pass |  |
 | 197 | mixed | mixed | pass |  |
@@ -80,7 +78,7 @@
 | 275 | mixed | mixed | pass |  |
 | 279 | mixed | mixed | pass |  |
 | 281 | mixed | mixed | pass |  |
-| 283 | ocr | ocr | hold | 두 엔진 숫자 불일치 1건: 없음↔1 |
+| 283 | ocr | ocr | pass |  |
 | 284 | ocr | ocr | pass |  |
 | 285 | mixed | mixed | pass |  |
 | 286 | mixed | mixed | pass |  |
@@ -108,7 +106,7 @@
 | 349 | mixed | mixed | pass |  |
 | 356 | mixed | mixed | pass |  |
 | 358 | mixed | mixed | pass |  |
-| 360 | mixed | mixed | hold | 글자로 보이는데 읽지 못한 곳 3곳(줄을 못 찾았을 수 있음): (372,374), (431,300), (376,489) |
+| 360 | mixed | text_layer | hold | 글자로 보이는데 읽지 못한 곳 3곳(줄을 못 찾았을 수 있음): (372,374), (431,300), (376,489) |
 | 362 | mixed | text_layer | hold | 글자로 보이는데 읽지 못한 곳 1곳(줄을 못 찾았을 수 있음): (432,179) |
 | 363 | ocr | ocr | pass |  |
 | 364 | ocr | ocr | pass |  |
@@ -123,7 +121,6 @@
 | 382 | ocr | ocr | pass |  |
 | 383 | mixed | mixed | pass |  |
 | 385 | mixed | mixed | pass |  |
-| 388 | mixed | mixed | pass |  |
 | 389 | mixed | mixed | pass |  |
 | 390 | mixed | mixed | pass |  |
 | 391 | mixed | mixed | pass |  |
@@ -141,7 +138,7 @@
 | 419 | ocr | ocr | pass |  |
 | 420 | ocr | ocr | pass |  |
 | 496 | ocr | ocr | pass |  |
-| 497 | ocr | ocr | pass |  |
+| 497 | ocr | ocr | hold | 표 칸 숫자 확인 실패 1칸: 1행4열 -↔읽기 전 10 |
 | 498 | ocr | ocr | pass |  |
 | 499 | mixed | mixed | pass |  |
 | 505 | mixed | mixed | pass |  |
