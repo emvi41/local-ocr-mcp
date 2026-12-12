@@ -563,6 +563,18 @@ class CheckPathTests(unittest.TestCase):
         ok = gates.number_agreement(prim[:2], chk[:1])
         self.assertEqual((ok["state"], ok["agree"]), ("pass", 1))
 
+    def test_latin_roman_run_is_numbering(self):
+        # guideline p105: a part's title page lists I .. V in pink circles; the first model reads Latin 'I',
+        # the digit-only check model reads '1'. A run of such lines is numbering, one 'I' alone is not
+        def chk(t, line, y):
+            return {"text": t, "bbox": [0, y, 60, y + 10], "conf": .8, "line": line, "same_box": True}
+        prim = [W("I", 0, 0, 8, 10, line=0), W("조사의 개요", 12, 0, 60, 10, line=0),
+                W("IV", 0, 20, 10, 30, line=1), W("재산조사", 12, 20, 60, 30, line=1)]
+        r = gates.number_agreement(prim, [chk("1 조사의 개요", 0, 0), chk("IV 재산조사", 1, 20)], None, {})
+        self.assertEqual((r["state"], r.get("disagree", [])), ("n/a", []))   # no number on the page, none missed
+        alone = gates.number_agreement(prim[:2], [chk("1 조사의 개요", 0, 0)], None, {})
+        self.assertEqual(alone["state"], "fail")
+
     def test_check_reading_point_and_bullet(self):
         # the check model drops the point of 4.17% and reads the bullet ○ as a zero: the digits still agree,
         # and the pairing by digits is kept in the result for a person to see

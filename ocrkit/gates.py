@@ -47,9 +47,22 @@ def digits_key(n: str) -> str:
 ZERO_LIKE = "○◯◦"
 
 
-def _roman_values(text: str) -> list[str]:
-    """Values of the Unicode Roman numeral signs in text (Ⅰ U+2160 .. ⅻ U+217B): '1' for Ⅰ, '2' for Ⅱ."""
-    out = []
+_LATIN_ROMAN = re.compile(r"^\s*([IVX]{1,4})\s*[.．]?\s*(?=$|[^A-Za-z.．])")
+_ROMAN_VAL = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10,
+              "XI": 11, "XII": 12}
+
+
+def latin_roman(text: str) -> str | None:
+    """The value of a Roman numeral written in Latin capitals that opens a line on its own ('IV 재산조사')."""
+    m = _LATIN_ROMAN.match(text or "")
+    v = _ROMAN_VAL.get(m.group(1)) if m else None
+    return str(v) if v else None
+
+
+def _roman_values(text: str, latin: bool = False) -> list[str]:
+    """Values of the Unicode Roman numeral signs in text (Ⅰ U+2160 .. ⅻ U+217B): '1' for Ⅰ, '2' for Ⅱ. With
+    latin, also a Latin-capital numeral opening the line (the caller decides the page has a run of them)."""
+    out = [latin_roman(text)] if latin and latin_roman(text) else []
     for ch in text or "":
         if 0x2160 <= ord(ch) <= 0x217B:
             v = unicodedata.numeric(ch, None)
@@ -112,7 +125,7 @@ def match_numbers(mine, theirs, g: dict | None = None, text: str = "", check_tex
             bullets -= 1
         mine, theirs = +mine, +theirs
     if theirs:
-        for v in _roman_values(text):
+        for v in _roman_values(text, bool(g.get("_latin_roman"))):
             if theirs.get(v, 0) > 0:
                 theirs[v] -= 1
         theirs = +theirs
@@ -213,6 +226,13 @@ def _line_agreement(primary: list[dict], secondary: list[dict], primary_all: lis
         by_line[w["line"]].append(w)
     full = Counter(w["line"] for w in (primary_all or primary))
     check = {o["line"]: o for o in secondary}
+    # Roman numerals in Latin capitals ('I', 'IV') are numbering, not numbers, when the page holds a run of
+    # them opening lines (a contents list or a part's title page); the digit-only check model reads 'I' as '1'
+    lines_all = defaultdict(list)
+    for w in (primary_all or primary):
+        lines_all[w["line"]].append(w["text"])
+    if sum(1 for ts in lines_all.values() if latin_roman(" ".join(ts))) >= 2:
+        g = dict(g, _latin_roman=True)
     total, agree, disagree, by_digits, confirmed = 0, 0, [], [], []
     for line, ws in by_line.items():
         mine = Counter(n for w in ws for n in numbers(w["text"]))
